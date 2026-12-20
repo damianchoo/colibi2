@@ -63,14 +63,15 @@
     }
     .ball-available {
       background-image: url("brillantesbrilla.gif"), radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E0F2FE 52%, #60A5FA 82%, #1D4ED8 100%);
-      background-size: contain, cover;
+      background-size: 100% 100%, cover;
       background-position: center;
       background-repeat: no-repeat;
       background-color: transparent;
-      border-color: transparent;
+      border: 0;
       border-radius: 9999px;
       aspect-ratio: 1 / 1;
-      overflow: visible;
+      padding: 0;
+      overflow: hidden;
       color: #0F172A;
       text-shadow: 0 1px 3px rgba(255, 255, 255, 0.95), 0 0 6px rgba(255, 255, 255, 0.9);
       animation: orbGlow 2.2s ease-in-out infinite;
