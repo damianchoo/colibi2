@@ -63,12 +63,14 @@
     }
     .ball-available {
       background-image: url("brillantesbrilla.gif"), radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E0F2FE 52%, #60A5FA 82%, #1D4ED8 100%);
-      background-size: cover, cover;
+      background-size: contain, cover;
       background-position: center;
       background-repeat: no-repeat;
-      background-color: #DBEAFE;
-      border-color: #3B82F6;
+      background-color: transparent;
+      border-color: transparent;
       border-radius: 9999px;
+      aspect-ratio: 1 / 1;
+      overflow: visible;
       color: #0F172A;
       text-shadow: 0 1px 3px rgba(255, 255, 255, 0.95), 0 0 6px rgba(255, 255, 255, 0.9);
       animation: orbGlow 2.2s ease-in-out infinite;
@@ -936,12 +938,12 @@
         const key = String(i).padStart(pad, '0');
         const info = r.numbers[key];
         const isSel = selected.includes(key);
-        let cls = 'ball-available cursor-pointer font-extrabold h-12 sm:h-14';
+        let cls = 'ball-available cursor-pointer font-extrabold w-full aspect-square max-w-[60px] mx-auto';
         let dis = '';
         if (isSel) {
-          cls = 'bg-clay text-paper border-clay font-bold shadow-md scale-[1.03] rounded-full h-12 sm:h-14';
+          cls = 'bg-clay text-paper border-clay font-bold shadow-md scale-[1.03] rounded-full w-full aspect-square max-w-[60px] mx-auto';
         } else if (info.status !== 'available' || r.finishedAt) {
-          cls = 'bg-stone/60 text-muted/70 border-stone cursor-not-allowed line-through rounded-xl h-12 sm:h-14';
+          cls = 'bg-stone/60 text-muted/70 border-stone cursor-not-allowed line-through rounded-full w-full aspect-square max-w-[60px] mx-auto';
           dis = 'disabled';
         }
         html += `<button onclick="toggleNum('${key}')" ${dis} class="num-cell border-2 text-xs sm:text-sm font-bold flex items-center justify-center ${cls}">${key}</button>`;
