@@ -175,14 +175,38 @@
     <!-- Login Admin -->
     <section id="admin-login" class="max-w-sm mx-auto my-8 bg-paper border-2 border-stone rounded-3xl p-5 shadow-lg space-y-3">
       <div class="text-center space-y-1">
-        <h2 class="font-display text-2xl font-bold text-ink">Panel Administrador</h2>
-        <p class="text-xs text-muted font-medium">Ingresá tu contraseña para gestionar tus sorteos</p>
+        <h2 class="font-display text-2xl font-bold text-ink">Panel Organizador</h2>
+        <p class="text-xs text-muted font-medium">Ingresá con tu usuario o creá tu cuenta para manejar tus propias rifas</p>
       </div>
-      <form onsubmit="handleLogin(event)" class="space-y-3">
+
+      <!-- Pestañas Ingresar / Crear cuenta -->
+      <div class="grid grid-cols-2 gap-1 bg-linen p-1 rounded-xl border border-stone text-xs font-bold">
+        <button type="button" id="tab-login" onclick="setAuthTab('login')" class="py-1.5 rounded-lg bg-clay text-paper shadow-sm transition">
+          Ingresar
+        </button>
+        <button type="button" id="tab-register" onclick="setAuthTab('register')" class="py-1.5 rounded-lg text-muted hover:text-ink transition">
+          Crear cuenta
+        </button>
+      </div>
+
+      <!-- Formulario de Ingreso -->
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3">
+        <input id="login-user" type="text" placeholder="Usuario (ej: admin o tu usuario)" class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
         <input id="login-pass" type="password" placeholder="Contraseña (demo: rifaya2026)" class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" required />
         <p id="login-err" class="hidden text-xs font-bold text-coral"></p>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-clay hover:bg-claydark text-paper text-sm font-extrabold shadow-sm transition">
           Ingresar
+        </button>
+      </form>
+
+      <!-- Formulario de Registro -->
+      <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3">
+        <input id="reg-name" type="text" placeholder="Tu nombre (ej: Juan Pérez)" class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" required />
+        <input id="reg-user" type="text" placeholder="Elegí un usuario (sin espacios)" class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" required />
+        <input id="reg-pass" type="password" placeholder="Elegí una contraseña" class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" required />
+        <p id="reg-err" class="hidden text-xs font-bold text-coral"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-sage hover:brightness-95 text-paper text-sm font-extrabold shadow-sm transition">
+          Crear mi cuenta
         </button>
       </form>
       <div class="pt-3 border-t border-stone space-y-2">
@@ -274,11 +298,15 @@
           <!-- Top Bar -->
           <div class="bg-[#0F2447] text-white px-4 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-xs font-bold text-white/85">
+              <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold" aria-label="Abrir menú">☰</button>
               <span class="hidden sm:inline">Panel de Control ·</span>
               <span id="admin-alias-label" class="text-pop">Alias: --</span>
             </div>
             <div class="flex items-center gap-2.5">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">
+              <button type="button" onclick="shareRaffleLink()" class="px-3 py-1 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-bold transition">
+                🔗 Copiar link de rifa
+              </button>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sistema Online
               </span>
               <span id="admin-account-badge" class="hidden px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-bold"></span>
@@ -676,7 +704,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'colibri_rifas_v1';
+    const STORAGE_KEY = 'colibri_rifas_v2_clean';
     const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000;
 
     // SVG de respaldo (se muestra si el archivo externo no se encuentra en la vista previa)
@@ -717,45 +745,11 @@
     }
 
     function defaultState() {
-      const d = new Date();
-      d.setDate(d.getDate() + 5);
-      const numbers = buildEmptyNumbers();
-      const buyers = [
-        { id: 'b1', name: 'Martín Gómez', phone: '3624 213341', numbers: ['03', '17', '42'], amount: 15000, status: 'paid' },
-        { id: 'b2', name: 'Sofía Martínez', phone: '11 55329901', numbers: ['07', '25'], amount: 10000, status: 'paid' },
-        { id: 'b3', name: 'Valentina Ruiz', phone: '341 5127743', numbers: ['19', '64'], amount: 10000, status: 'reserved' },
-      ];
-      buyers.forEach(b => b.numbers.forEach(n => {
-        numbers[n] = { status: b.status === 'paid' ? 'sold' : 'reserved', buyerId: b.id };
-      }));
       return {
         adminPass: 'rifaya2026',
-        activeRaffleId: 'r1',
-        raffles: [
-          {
-            id: 'r1',
-            title: 'iPhone 16 Pro Max 256GB',
-            price: 5000,
-            drawDate: d.toISOString().slice(0, 10),
-            drawTime: '21:00',
-            bank: 'Banco / Billetera Virtual',
-            alias: 'colibri.sorteos.mp',
-            holder: 'Damián Veronese',
-            whatsapp: '+54 9 362 400-0000',
-            coverPhoto: '',
-            coverFit: 'contain',
-            qrPhoto: '',
-            prizes: [
-              { name: 'iPhone 16 Pro Max', photo: '', fit: 'contain' },
-              { name: 'Auriculares Bluetooth', photo: '', fit: 'contain' },
-            ],
-            numbers,
-            buyers,
-            lastWinner: { name: 'Andrea Morales', number: '47' },
-            winners: [],
-            finishedAt: null,
-          }
-        ],
+        users: [],
+        activeRaffleId: null,
+        raffles: [],
       };
     }
 
@@ -795,32 +789,63 @@
     let tempQrPhoto = '';
     let tempPrizes = [];
     let drawQueue = [];
-    let lastDrawnWinner = null;
     let lastReceiptDataUrl = '';
     let lastReceiptFilename = '';
-
-    function save() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
-    }
+    let lastDrawnWinner = null;
 
     function ars(n) {
       return '$' + Number(n || 0).toLocaleString('es-AR');
     }
 
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage', e);
+      }
+    }
+
+    let toastTimer = null;
     function toast(msg) {
       const el = document.getElementById('toast');
       if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function closeModal(id) {
       const el = document.getElementById(id);
       if (el) el.classList.add('hidden');
+    }
+
+    function shareRaffleLink(raffleId) {
+      const id = raffleId || state.activeRaffleId || (getRaffle() && getRaffle().id);
+      if (!id) return toast('Primero creá una rifa para compartir el link');
+      const url = new URL(window.location.href);
+      url.hash = '';
+      url.searchParams.set('rifa', id);
+      const link = url.toString();
+
+      const ta = document.createElement('textarea');
+      ta.value = link;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('🔗 Link de la rifa copiado para compartir');
+      } catch {
+        toast('Link: ' + link);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function toggleAdminSidebar() {
+      const aside = document.querySelector('#admin-panel aside');
+      if (aside) aside.classList.toggle('hidden');
     }
 
     function selectRaffle(id) {
@@ -1249,11 +1274,68 @@
     }
 
     /* ================= ADMIN ================= */
+    function setAuthTab(tab) {
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+      if (!loginForm || !regForm) return;
+      if (tab === 'register') {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabReg.className = 'py-1.5 rounded-lg bg-sage text-paper shadow-sm transition';
+        tabLogin.className = 'py-1.5 rounded-lg text-muted hover:text-ink transition';
+      } else {
+        regForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        tabLogin.className = 'py-1.5 rounded-lg bg-clay text-paper shadow-sm transition';
+        tabReg.className = 'py-1.5 rounded-lg text-muted hover:text-ink transition';
+      }
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const username = document.getElementById('reg-user').value.trim().toLowerCase().replace(/\s+/g, '');
+      const password = document.getElementById('reg-pass').value;
+      const err = document.getElementById('reg-err');
+
+      if (!name || !username || !password) {
+        err.textContent = 'Completá todos los campos.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!Array.isArray(state.users)) state.users = [];
+      if (username === 'admin' || state.users.some(u => u.username === username)) {
+        err.textContent = 'Ese usuario ya existe. Elegí otro.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const newUser = { id: 'u_' + Date.now(), name, username, password };
+      state.users.push(newUser);
+      save();
+
+      isAdmin = true;
+      adminProvider = name;
+      currentOwnerId = newUser.id;
+      state.activeRaffleId = null;
+      err.classList.add('hidden');
+      document.getElementById('reg-name').value = '';
+      document.getElementById('reg-user').value = '';
+      document.getElementById('reg-pass').value = '';
+      toast(`🎉 ¡Cuenta creada! Bienvenido/a ${name}`);
+      renderAdmin();
+    }
+
     function handleLogin(e) {
       e.preventDefault();
+      const username = (document.getElementById('login-user')?.value || '').trim().toLowerCase();
       const pass = document.getElementById('login-pass').value;
       const err = document.getElementById('login-err');
-      if (pass === state.adminPass) {
+
+      // Login administrador principal (solo contraseña o usuario "admin")
+      if ((!username || username === 'admin') && pass === state.adminPass) {
         isAdmin = true;
         adminProvider = 'Administrador';
         currentOwnerId = 'admin';
@@ -1262,10 +1344,26 @@
         err.classList.add('hidden');
         document.getElementById('login-pass').value = '';
         renderAdmin();
-      } else {
-        err.textContent = 'Contraseña incorrecta (rifaya2026)';
-        err.classList.remove('hidden');
+        return;
       }
+
+      // Login de organizador registrado
+      const found = (state.users || []).find(u => u.username === username && u.password === pass);
+      if (found) {
+        isAdmin = true;
+        adminProvider = found.name || found.username;
+        currentOwnerId = found.id;
+        const firstOwned = getOwnerRaffles()[0];
+        state.activeRaffleId = firstOwned ? firstOwned.id : null;
+        err.classList.add('hidden');
+        document.getElementById('login-pass').value = '';
+        toast(`✅ Hola ${found.name}!`);
+        renderAdmin();
+        return;
+      }
+
+      err.textContent = 'Usuario o contraseña incorrectos.';
+      err.classList.remove('hidden');
     }
 
     function socialLogin(provider) {
@@ -1377,6 +1475,7 @@
             </div>
             <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
               <p class="font-display text-base font-bold text-ink">${ars(rev)}</p>
+              <button type="button" onclick="event.stopPropagation(); shareRaffleLink('${item.id}');" class="px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-[#0066FF] hover:text-white text-sky-700 text-xs font-bold transition" title="Copiar link de esta rifa">🔗</button>
               <button type="button" onclick="event.stopPropagation(); selectRaffle('${item.id}'); openEditModal();" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#0066FF] hover:text-white text-slate-700 text-xs font-bold transition" title="Editar rifa">✏️</button>
             </div>
           </div>
@@ -2119,12 +2218,111 @@
         });
       });
       const handleHashRoute = () => {
+        const params = new URLSearchParams(window.location.search);
+        const linkedRaffleId = params.get('rifa');
+        if (linkedRaffleId && state.raffles.some(r => r.id === linkedRaffleId)) {
+          state.activeRaffleId = linkedRaffleId;
+        }
         const isAdminHash = window.location.hash === '#admin';
         switchMode(isAdminHash ? 'admin' : 'player');
       };
       window.addEventListener('hashchange', handleHashRoute);
       handleHashRoute();
     });
+  </script>
+
+  <!-- Sincronización en tiempo real en la nube (Firestore) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'colibri-rifas';
+    const hasCloudConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+
+    if (hasCloudConfig) {
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const stateRef = doc(db, 'artifacts', appId, 'public', 'data', 'appState', 'main');
+
+        let cloudReady = false;
+        let isApplyingRemote = false;
+
+        // Autenticar primero antes de leer o escribir
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        if (auth.currentUser) {
+          cloudReady = true;
+
+          // Guardar en la nube cada vez que se llame a save()
+          const originalSave = window.save;
+          window.save = function () {
+            if (typeof originalSave === 'function') originalSave();
+            if (!cloudReady || isApplyingRemote || !auth.currentUser) return;
+            const payload = {
+              adminPass: state.adminPass,
+              usersJson: JSON.stringify(state.users || []),
+              activeRaffleId: state.activeRaffleId,
+              rafflesJson: JSON.stringify(state.raffles || []),
+              updatedAt: Date.now(),
+            };
+            setDoc(stateRef, payload, { merge: true }).catch((err) => {
+              console.warn('Error guardando en la nube:', err);
+            });
+          };
+
+          // Escuchar cambios en tiempo real para todos los dispositivos
+          onSnapshot(
+            stateRef,
+            (snap) => {
+              if (!snap.exists()) {
+                // Si no hay datos aún en la nube, subir el estado inicial
+                window.save();
+                return;
+              }
+              const data = snap.data();
+              if (!data || !data.rafflesJson) return;
+              try {
+                const remoteRaffles = JSON.parse(data.rafflesJson);
+                isApplyingRemote = true;
+                state.adminPass = data.adminPass || state.adminPass;
+                if (data.usersJson) state.users = JSON.parse(data.usersJson);
+                state.raffles = cleanupExpiredRaffles({ raffles: remoteRaffles }).raffles;
+
+                // Mantener la rifa del link (?rifa=ID) si existe
+                const params = new URLSearchParams(window.location.search);
+                const linkedRaffleId = params.get('rifa');
+                if (linkedRaffleId && state.raffles.some(r => r.id === linkedRaffleId)) {
+                  state.activeRaffleId = linkedRaffleId;
+                } else if (!state.raffles.some(r => r.id === state.activeRaffleId)) {
+                  state.activeRaffleId = data.activeRaffleId || state.raffles[0]?.id || null;
+                }
+
+                if (typeof originalSave === 'function') originalSave();
+                if (typeof renderPlayer === 'function') renderPlayer();
+                if (isAdmin && typeof renderAdmin === 'function') renderAdmin();
+              } catch (err) {
+                console.warn('Error aplicando datos de la nube:', err);
+              } finally {
+                isApplyingRemote = false;
+              }
+            },
+            (err) => {
+              console.warn('Error de conexión en tiempo real:', err);
+            }
+          );
+        }
+      } catch (err) {
+        console.warn('No se pudo iniciar la sincronización en la nube:', err);
+      }
+    }
   </script>
 </body>
 </html>
