@@ -69,12 +69,12 @@
 
   <!-- HEADER JUVENIL -->
   <header class="border-b-2 border-stone bg-paper/90 backdrop-blur-md sticky top-0 z-30 shadow-sm">
-    <div class="max-w-3xl mx-auto px-5 h-20 flex items-center justify-between">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
       <button onclick="switchMode('player')" class="flex items-center text-left group" aria-label="Colibrí">
-        <span class="rifa-logo-slot h-14 w-auto min-w-[140px] max-w-[200px] block transition-transform group-hover:scale-105"></span>
+        <span class="rifa-logo-slot h-12 w-auto min-w-[130px] max-w-[190px] block transition-transform group-hover:scale-105"></span>
       </button>
 
-      <div id="mode-switcher" class="hidden items-center gap-2 bg-linen p-1 rounded-full border border-stone">
+      <div id="mode-switcher" class="flex items-center gap-1.5 bg-linen p-1 rounded-full border border-stone">
         <button id="nav-player" onclick="switchMode('player')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-clay text-paper shadow-sm transition">
           🎟️ Participar
         </button>
@@ -86,73 +86,65 @@
   </header>
 
   <!-- ========================================================= -->
-  <!-- VISTA: JUGADOR / COMPRADOR (Pública)                      -->
+  <!-- VISTA: PARTICIPANTES (Página principal)                   -->
   <!-- ========================================================= -->
-  <main id="player-view" class="max-w-3xl w-full mx-auto px-4 sm:px-5 py-6 sm:py-8 space-y-6 flex-1">
-    <div id="player-raffle-tabs" class="hidden flex flex-wrap gap-2 justify-center"></div>
+  <main id="player-view" class="max-w-3xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-4 space-y-3 flex-1">
+    <div id="player-raffle-tabs" class="hidden flex flex-wrap justify-center gap-2"></div>
 
     <!-- Portada e info principal -->
     <section class="bg-paper border-2 border-stone rounded-3xl overflow-hidden shadow-md">
       <div id="player-cover-wrap" class="hidden bg-linen border-b-2 border-stone">
-        <img id="player-cover-img" src="" alt="Portada del sorteo" class="w-full max-h-64 sm:max-h-72 object-contain mx-auto bg-linen p-2" />
+        <img id="player-cover-img" src="" alt="Portada del sorteo" class="w-full max-h-56 sm:max-h-64 object-contain mx-auto bg-linen p-1.5" />
       </div>
-      <div class="p-5 sm:p-6 text-center space-y-2">
-        <span id="player-date-label" class="inline-block px-3 py-1 rounded-full bg-pop/30 text-ink text-[11px] font-extrabold uppercase tracking-wider">Sorteo abierto</span>
+      <div class="p-4 text-center space-y-1">
+        <span id="player-date-label" class="inline-block px-3 py-0.5 rounded-full bg-pop/30 text-ink text-[11px] font-extrabold uppercase tracking-wider">Sorteo abierto</span>
         <h1 id="player-title" class="font-display text-2xl sm:text-3xl font-bold text-ink">Cargando sorteo...</h1>
-        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
           <span id="player-price" class="text-xl font-extrabold text-clay">$0 ARS</span>
           <span class="text-stone">•</span>
           <span id="player-avail-text" class="text-sm font-bold text-sage">0 disponibles</span>
         </div>
-        <p id="player-last-winner" class="text-xs font-semibold text-muted pt-1"></p>
+        <p id="player-last-winner" class="text-xs font-semibold text-muted"></p>
       </div>
     </section>
 
     <!-- Premios -->
-    <section class="space-y-3">
+    <section class="space-y-2">
       <h2 class="font-display text-lg font-bold text-ink text-center">🎁 Premios del sorteo</h2>
-      <div id="player-prizes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div id="player-prizes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
     </section>
 
-    <!-- Grilla de números -->
-    <section class="bg-paper border-2 border-stone rounded-3xl p-4 sm:p-6 shadow-md space-y-4">
+    <!-- Selección de números -->
+    <section class="bg-paper border-2 border-stone rounded-3xl p-4 shadow-md space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="font-display text-lg font-bold text-ink">Elegí tus números</h2>
-          <p class="text-xs text-muted font-medium">Tocá los números libres para reservarlos</p>
+        <h2 class="font-display text-lg font-bold text-ink">Elegí tus números</h2>
+        <div class="flex items-center gap-2 text-[11px] font-bold text-muted">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-paper border border-stone"></span>Libre</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-clay"></span>Elegido</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-stone"></span>Ocupado</span>
         </div>
-        <button type="button" onclick="pickRandom()" class="px-4 py-2 rounded-full bg-pop hover:brightness-95 text-ink text-xs font-extrabold shadow-sm transition active:scale-95">
-          🎲 Elegir al azar
-        </button>
       </div>
 
-      <div id="number-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+      <div id="number-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
 
-      <!-- Barra de resumen / compra -->
-      <div class="sticky bottom-3 bg-ink text-paper rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl border-2 border-pop/80">
-        <div class="min-w-0">
-          <p class="text-[11px] uppercase tracking-wider text-pop font-extrabold">Tus números</p>
-          <p id="selected-summary" class="text-sm font-bold truncate">Ningún número elegido</p>
+      <div class="pt-3 border-t-2 border-stone flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs space-y-0.5">
+          <p class="text-muted font-semibold">Números elegidos: <span id="selected-summary" class="text-ink font-extrabold">Ningún número elegido</span></p>
+          <p class="text-sm font-extrabold text-clay">Total: <span id="selected-total">$0</span></p>
         </div>
-        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-          <div class="text-right">
-            <p class="text-[10px] uppercase tracking-wider text-paper/70 font-bold">Total</p>
-            <p id="selected-total" class="font-display text-xl font-bold text-pop">$0</p>
-          </div>
-          <button id="btn-open-pay" onclick="openPayModal()" disabled class="px-5 py-2.5 rounded-xl bg-clay hover:bg-claydark disabled:opacity-40 disabled:cursor-not-allowed text-paper text-xs sm:text-sm font-extrabold shadow-md transition active:scale-95">
-            Reservar y Pagar
-          </button>
-        </div>
+        <button id="btn-open-pay" type="button" onclick="openPayModal()" disabled class="px-5 py-2.5 rounded-2xl bg-sage hover:brightness-95 disabled:opacity-40 disabled:cursor-not-allowed text-paper text-sm font-extrabold shadow-md transition">
+          Reservar números
+        </button>
       </div>
     </section>
   </main>
 
   <!-- ========================================================= -->
-  <!-- VISTA: ADMINISTRADOR (Acceso con #admin en la URL)        -->
+  <!-- VISTA: ADMINISTRADOR (Acceso con #admin o 5 toques logo)  -->
   <!-- ========================================================= -->
-  <main id="admin-view" class="hidden max-w-3xl w-full mx-auto px-4 sm:px-5 py-6 sm:py-8 space-y-6 flex-1">
+  <main id="admin-view" class="hidden w-full flex-1">
     <!-- Login Admin -->
-    <section id="admin-login" class="max-w-sm mx-auto bg-paper border-2 border-stone rounded-3xl p-6 shadow-lg space-y-4">
+    <section id="admin-login" class="max-w-sm mx-auto my-8 bg-paper border-2 border-stone rounded-3xl p-5 shadow-lg space-y-3">
       <div class="text-center space-y-1">
         <h2 class="font-display text-2xl font-bold text-ink">Panel Administrador</h2>
         <p class="text-xs text-muted font-medium">Ingresá tu contraseña para gestionar tus sorteos</p>
@@ -164,71 +156,317 @@
           Ingresar
         </button>
       </form>
-      <div class="pt-2 border-t border-stone text-center">
-        <button type="button" onclick="socialLogin('Google')" class="text-xs font-bold text-muted hover:text-clay">
-          Entrar en modo demo rápido
+      <div class="pt-3 border-t border-stone space-y-2">
+        <p class="text-[11px] font-bold text-muted text-center uppercase tracking-wider">O ingresá con tu cuenta</p>
+        <button type="button" onclick="socialLogin('Google')" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white border-2 border-stone hover:border-clay text-ink text-xs font-extrabold shadow-sm transition active:scale-[0.98]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.5-5.5 3.5-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 2.9 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.8H12z"/>
+          </svg>
+          Continuar con Google
+        </button>
+        <button type="button" onclick="socialLogin('Facebook')" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#1877F2] hover:brightness-95 text-white text-xs font-extrabold shadow-sm transition active:scale-[0.98]">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/>
+          </svg>
+          Continuar con Facebook
+        </button>
+        <button type="button" onclick="socialLogin('TikTok')" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#0F172A] hover:brightness-110 text-white text-xs font-extrabold shadow-sm transition active:scale-[0.98]">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+          Continuar con TikTok
         </button>
       </div>
     </section>
 
-    <!-- Panel Admin -->
-    <section id="admin-panel" class="hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-display text-2xl font-bold text-ink">Mis Sorteos</h2>
-          <p id="admin-alias-label" class="text-xs font-bold text-muted">Alias: --</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="openNewRaffleModal()" class="px-4 py-2 rounded-full bg-clay hover:bg-claydark text-paper text-xs font-extrabold shadow-sm transition">
-            + Agregar Rifa
-          </button>
-          <button type="button" onclick="logoutAdmin()" class="px-4 py-2 rounded-full border-2 border-stone hover:border-coral hover:text-coral text-muted text-xs font-bold transition">
-            Salir
-          </button>
-        </div>
-      </div>
+    <!-- Panel Admin Estilo Dashboard -->
+    <section id="admin-panel" class="hidden w-full min-h-[calc(100vh-4rem)] bg-[#EEF4FB]">
+      <div class="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+        <!-- Sidebar Izquierda -->
+        <aside class="w-full lg:w-60 bg-[#0A1931] text-white shrink-0 flex flex-col justify-between p-4 shadow-xl">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between lg:justify-center pb-2 border-b border-white/10">
+              <div class="flex items-center gap-2">
+                <span class="rifa-logo-slot h-10 w-auto block"></span>
+              </div>
+              <button type="button" onclick="logoutAdmin()" class="lg:hidden px-3 py-1 rounded-full bg-white/10 text-[11px] font-bold hover:bg-coral">
+                Salir
+              </button>
+            </div>
+            <nav class="flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0 text-xs font-bold">
+              <button type="button" onclick="setAdminSection('inicio')" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#0066FF] to-[#00A3FF] text-white shadow-md whitespace-nowrap">
+                <span>🏠</span><span>Inicio</span>
+              </button>
+              <button type="button" onclick="setAdminSection('rifas')" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
+                <span>🎟️</span><span>Mis Rifas</span>
+              </button>
+              <button type="button" onclick="openDrawModal()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
+                <span>🏆</span><span>Sorteos</span>
+              </button>
+              <button type="button" onclick="toast('Sección Donaciones lista próximamente')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
+                <span>❤️</span><span>Donaciones</span>
+              </button>
+              <button type="button" onclick="setAdminSection('usuarios')" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
+                <span>👥</span><span>Usuarios</span>
+              </button>
+              <button type="button" onclick="setAdminSection('usuarios')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
+                <span>💳</span><span>Pagos</span>
+              </button>
+              <button type="button" onclick="toast('Reportes actualizados en tiempo real')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
+                <span>📊</span><span>Reportes</span>
+              </button>
+              <button type="button" onclick="openEditModal()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
+                <span>⚙️</span><span>Configuración</span>
+              </button>
+              <button type="button" onclick="switchMode('player')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
+                <span>🌐</span><span>Ver Tienda</span>
+              </button>
+            </nav>
+          </div>
+          <div class="hidden lg:block pt-4 border-t border-white/10 space-y-3">
+            <button type="button" onclick="toast('Soporte Colibrí disponible por WhatsApp')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-white/75 hover:bg-white/10 text-xs font-bold">
+              <span>❓</span><span>Ayuda y Soporte</span>
+            </button>
+            <div class="flex items-center justify-between gap-2 bg-white/10 rounded-xl p-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm shrink-0">👤</span>
+                <div class="min-w-0">
+                  <p id="admin-sidebar-user" class="text-xs font-extrabold truncate">Admin</p>
+                  <p class="text-[10px] text-white/60">Administrador</p>
+                </div>
+              </div>
+              <button type="button" onclick="logoutAdmin()" title="Cerrar sesión" class="text-white/70 hover:text-coral text-sm font-bold px-1">⏻</button>
+            </div>
+          </div>
+        </aside>
 
-      <div id="admin-raffle-tabs" class="flex flex-wrap gap-2"></div>
-      <div id="admin-finished-banner" class="hidden bg-pop/30 border-2 border-pop rounded-2xl px-4 py-2.5 text-xs font-extrabold text-ink text-center"></div>
+        <!-- Contenido Principal del Dashboard -->
+        <div class="flex-1 min-w-0 flex flex-col">
+          <!-- Top Bar -->
+          <div class="bg-[#0F2447] text-white px-4 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-bold text-white/85">
+              <span class="hidden sm:inline">Panel de Control ·</span>
+              <span id="admin-alias-label" class="text-pop">Alias: --</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sistema Online
+              </span>
+              <span id="admin-account-badge" class="hidden px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-bold"></span>
+              <button type="button" onclick="logoutAdmin()" title="Salir" class="w-8 h-8 rounded-full bg-white/10 hover:bg-coral flex items-center justify-center text-xs transition">⏻</button>
+            </div>
+          </div>
 
-      <!-- KPIs -->
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-paper border-2 border-stone rounded-2xl p-4 text-center">
-          <p class="text-[11px] font-bold text-muted uppercase">Recaudado</p>
-          <p id="kpi-rev" class="font-display text-xl sm:text-2xl font-bold text-sage">$0</p>
-        </div>
-        <div class="bg-paper border-2 border-stone rounded-2xl p-4 text-center">
-          <p class="text-[11px] font-bold text-muted uppercase">Pagados</p>
-          <p id="kpi-sold" class="font-display text-xl sm:text-2xl font-bold text-clay">0 / 100</p>
-        </div>
-        <div class="bg-paper border-2 border-stone rounded-2xl p-4 text-center">
-          <p class="text-[11px] font-bold text-muted uppercase">Reservados</p>
-          <p id="kpi-resv" class="font-display text-xl sm:text-2xl font-bold text-amber-500">0</p>
-        </div>
-      </div>
+          <div class="p-3 sm:p-5 space-y-4 max-w-6xl w-full mx-auto">
+            <!-- Banner de Bienvenida -->
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#CBE8FF] via-[#E6F4FF] to-[#99D6FF] border border-sky-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+              <div class="flex items-center gap-3 z-10">
+                <span class="text-4xl">👋</span>
+                <div>
+                  <h2 id="admin-welcome-title" class="font-display text-2xl sm:text-3xl font-bold text-[#0A1931]">¡Hola Admin!</h2>
+                  <p class="text-xs sm:text-sm font-semibold text-slate-600">Bienvenido al panel de control de Rifas Colibrí</p>
+                </div>
+              </div>
+              <div class="bg-[#3B82F6] text-white rounded-2xl px-4 py-2.5 text-xs font-bold shadow-md flex flex-col gap-1 shrink-0 z-10">
+                <div class="flex items-center gap-2"><span>📅</span><span id="admin-clock-date">Hoy: --</span></div>
+                <div class="flex items-center gap-2"><span>🕒</span><span id="admin-clock-time">--:-- hs</span></div>
+              </div>
+            </div>
 
-      <!-- Acciones -->
-      <div class="flex flex-wrap gap-2">
-        <button type="button" onclick="openEditModal()" class="px-4 py-2 rounded-xl bg-linen border-2 border-stone hover:border-clay text-ink text-xs font-extrabold transition">
-          ✏️ Editar rifa y premios
-        </button>
-        <button type="button" onclick="openDrawModal()" class="px-4 py-2 rounded-xl bg-coral hover:brightness-95 text-paper text-xs font-extrabold shadow-sm transition">
-          🎰 Realizar Sorteo
-        </button>
-      </div>
+            <div id="admin-finished-banner" class="hidden bg-pop/30 border-2 border-pop rounded-2xl px-4 py-2.5 text-xs font-extrabold text-ink text-center"></div>
 
-      <!-- Compradores -->
-      <div class="bg-paper border-2 border-stone rounded-3xl overflow-hidden shadow-sm">
-        <div class="px-4 py-3 border-b-2 border-stone bg-linen">
-          <h3 class="font-display text-base font-bold text-ink">Compradores y Reservas</h3>
+            <!-- 4 Tarjetas KPI de Colores -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="rounded-2xl bg-gradient-to-br from-[#00A3FF] to-[#0055FF] text-white p-4 shadow-md flex items-center gap-3">
+                <span class="text-3xl sm:text-4xl">🎟️</span>
+                <div>
+                  <p id="kpi-raffles-count" class="font-display text-2xl sm:text-3xl font-bold leading-none">0</p>
+                  <p class="text-[11px] sm:text-xs font-bold text-white/90 mt-1">Rifas Activas</p>
+                  <p class="text-[10px] font-bold text-emerald-200 mt-0.5">↑ En línea</p>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-gradient-to-br from-[#10B981] to-[#047857] text-white p-4 shadow-md flex items-center gap-3">
+                <span class="text-3xl sm:text-4xl">👥</span>
+                <div>
+                  <p id="kpi-buyers-count" class="font-display text-2xl sm:text-3xl font-bold leading-none">0</p>
+                  <p class="text-[11px] sm:text-xs font-bold text-white/90 mt-1">Compradores</p>
+                  <p id="kpi-resv" class="text-[10px] font-bold text-emerald-100 mt-0.5">0 reservados</p>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-gradient-to-br from-[#FACC15] to-[#EA580C] text-white p-4 shadow-md flex items-center gap-3">
+                <span class="text-3xl sm:text-4xl">💰</span>
+                <div class="min-w-0">
+                  <p id="kpi-rev" class="font-display text-xl sm:text-2xl font-bold leading-none truncate">$0</p>
+                  <p class="text-[11px] sm:text-xs font-bold text-white/95 mt-1">Ventas Totales</p>
+                  <p id="kpi-sold" class="text-[10px] font-bold text-yellow-100 mt-0.5">0 / 100 pagados</p>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#6D28D9] text-white p-4 shadow-md flex items-center gap-3">
+                <span class="text-3xl sm:text-4xl">🏆</span>
+                <div>
+                  <p id="kpi-draws-count" class="font-display text-2xl sm:text-3xl font-bold leading-none">0</p>
+                  <p class="text-[11px] sm:text-xs font-bold text-white/90 mt-1">Sorteos Realizados</p>
+                  <p class="text-[10px] font-bold text-purple-200 mt-0.5">↑ Actualizado</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gráficos: Ventas y Actividad + Métodos de Pago -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+              <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-display text-base font-bold text-ink flex items-center gap-2">📊 Ventas y Actividad</h3>
+                  <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-full text-[11px] font-bold">
+                    <span class="px-2.5 py-1 rounded-full text-slate-600">7 días</span>
+                    <span class="px-2.5 py-1 rounded-full bg-[#0066FF] text-white shadow-sm">30 días</span>
+                    <span class="px-2.5 py-1 rounded-full text-slate-600 hidden sm:inline">90 días</span>
+                  </div>
+                </div>
+                <div class="w-full overflow-hidden">
+                  <svg viewBox="0 0 600 185" class="w-full h-44" role="img" aria-label="Gráfico de ventas y actividad">
+                    <defs>
+                      <linearGradient id="gradBlue" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#0066FF" stop-opacity="0.28"/>
+                        <stop offset="100%" stop-color="#0066FF" stop-opacity="0.02"/>
+                      </linearGradient>
+                      <linearGradient id="gradGreen" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+                        <stop offset="100%" stop-color="#10B981" stop-opacity="0.02"/>
+                      </linearGradient>
+                    </defs>
+                    <g stroke="#E2E8F0" stroke-width="1">
+                      <line x1="40" y1="25" x2="585" y2="25"/>
+                      <line x1="40" y1="68" x2="585" y2="68"/>
+                      <line x1="40" y1="112" x2="585" y2="112"/>
+                      <line x1="40" y1="155" x2="585" y2="155"/>
+                    </g>
+                    <path d="M40 105 L130 82 L220 90 L310 68 L400 76 L490 62 L580 35 L580 155 L40 155 Z" fill="url(#gradBlue)"/>
+                    <path d="M40 105 L130 82 L220 90 L310 68 L400 76 L490 62 L580 35" fill="none" stroke="#0066FF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M40 132 L130 120 L220 122 L310 108 L400 114 L490 98 L580 82 L580 155 L40 155 Z" fill="url(#gradGreen)"/>
+                    <path d="M40 132 L130 120 L220 122 L310 108 L400 114 L490 98 L580 82" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <g fill="#64748B" font-size="11" font-weight="600" text-anchor="middle">
+                      <text x="40" y="176">Dic 14</text><text x="130" y="176">Dic 15</text><text x="220" y="176">Dic 16</text>
+                      <text x="310" y="176">Dic 17</text><text x="400" y="176">Dic 18</text><text x="490" y="176">Dic 19</text><text x="580" y="176">Dic 20</text>
+                    </g>
+                    <g fill="#FFFFFF" stroke="#0066FF" stroke-width="3">
+                      <circle cx="40" cy="105" r="4.5"/><circle cx="130" cy="82" r="4.5"/><circle cx="220" cy="90" r="4.5"/>
+                      <circle cx="310" cy="68" r="4.5"/><circle cx="400" cy="76" r="4.5"/><circle cx="490" cy="62" r="4.5"/><circle cx="580" cy="35" r="5"/>
+                    </g>
+                    <g fill="#FFFFFF" stroke="#10B981" stroke-width="2.5">
+                      <circle cx="40" cy="132" r="4"/><circle cx="130" cy="120" r="4"/><circle cx="220" cy="122" r="4"/>
+                      <circle cx="310" cy="108" r="4"/><circle cx="400" cy="114" r="4"/><circle cx="490" cy="98" r="4"/><circle cx="580" cy="82" r="4.5"/>
+                    </g>
+                  </svg>
+                </div>
+                <div class="flex items-center justify-center gap-5 text-xs font-bold text-slate-600">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0066FF]"></span> Ventas</span>
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span> Compradores</span>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+                <h3 class="font-display text-base font-bold text-ink flex items-center gap-2">💳 Métodos de Pago</h3>
+                <div class="flex items-center justify-center gap-4">
+                  <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+                    <svg viewBox="0 0 36 36" class="w-32 h-32 -rotate-90">
+                      <circle cx="18" cy="18" r="14" fill="none" stroke="#E2E8F0" stroke-width="5"/>
+                      <circle cx="18" cy="18" r="14" fill="none" stroke="#0066FF" stroke-width="5" stroke-dasharray="77 100"/>
+                      <circle cx="18" cy="18" r="14" fill="none" stroke="#9333EA" stroke-width="5" stroke-dasharray="7 100" stroke-dashoffset="-77"/>
+                      <circle cx="18" cy="18" r="14" fill="none" stroke="#10B981" stroke-width="5" stroke-dasharray="5 100" stroke-dashoffset="-84"/>
+                    </svg>
+                    <div class="absolute text-center">
+                      <p class="font-display text-xl font-bold text-ink leading-none">88%</p>
+                      <p class="text-[9px] font-bold text-slate-500">Mercado Pago</p>
+                    </div>
+                  </div>
+                  <div class="space-y-2 text-xs font-bold text-slate-700">
+                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#0066FF]"></span>Mercado Pago · 88%</p>
+                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#9333EA]"></span>Transferencia · 7%</p>
+                    <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>Otros · 5%</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mis Rifas + Actividad Reciente -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+              <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-display text-base font-bold text-ink flex items-center gap-2">🎟️ Mis Rifas</h3>
+                  <button type="button" onclick="openNewRaffleModal()" class="px-3.5 py-1.5 rounded-xl bg-[#0066FF] hover:bg-claydark text-white text-xs font-extrabold shadow-sm transition">
+                    + Crear Nueva Rifa
+                  </button>
+                </div>
+                <div id="admin-raffle-tabs" class="space-y-2.5"></div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-display text-base font-bold text-ink flex items-center gap-1.5">⚡ Actividad Reciente</h3>
+                </div>
+                <div id="admin-activity-feed" class="space-y-3 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Herramientas Rápidas + Resumen General -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <h3 class="font-display text-base font-bold text-ink flex items-center gap-2">🔧 Herramientas Rápidas</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button type="button" onclick="openNewRaffleModal()" class="p-3 rounded-2xl bg-[#10B981] hover:brightness-95 text-white text-xs font-extrabold flex flex-col items-center gap-1 shadow-sm transition">
+                    <span class="text-xl">+</span><span>Crear Rifa</span>
+                  </button>
+                  <button type="button" onclick="openDrawModal()" class="p-3 rounded-2xl bg-[#0066FF] hover:brightness-95 text-white text-xs font-extrabold flex flex-col items-center gap-1 shadow-sm transition">
+                    <span class="text-xl">🏆</span><span>Realizar Sorteo</span>
+                  </button>
+                  <button type="button" onclick="openEditModal()" class="p-3 rounded-2xl bg-[#7C3AED] hover:brightness-95 text-white text-xs font-extrabold flex flex-col items-center gap-1 shadow-sm transition">
+                    <span class="text-xl">✏️</span><span>Editar Rifa</span>
+                  </button>
+                  <button type="button" onclick="switchMode('player')" class="p-3 rounded-2xl bg-[#F97316] hover:brightness-95 text-white text-xs font-extrabold flex flex-col items-center gap-1 shadow-sm transition">
+                    <span class="text-xl">🎟️</span><span>Ver Tienda</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <h3 class="font-display text-base font-bold text-ink flex items-center gap-2">⭐ Resumen General</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <p class="text-[11px] font-bold text-slate-500">Rifas</p>
+                    <p id="sum-raffles" class="font-display text-lg font-bold text-ink">0</p>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <p class="text-[11px] font-bold text-slate-500">Participantes</p>
+                    <p id="sum-buyers" class="font-display text-lg font-bold text-ink">0</p>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <p class="text-[11px] font-bold text-slate-500">Ventas</p>
+                    <p id="sum-sales" class="font-display text-base font-bold text-ink truncate">$0</p>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <p class="text-[11px] font-bold text-slate-500">Conversión</p>
+                    <p id="sum-conversion" class="font-display text-lg font-bold text-emerald-600">0%</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lista de Compradores / Pagos -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-display text-base font-bold text-ink">👥 Compradores y Pagos</h3>
+                <button type="button" onclick="openEditModal()" class="text-xs font-bold text-[#0066FF] hover:underline">✏️ Editar rifa</button>
+              </div>
+              <div id="admin-buyers-list" class="divide-y divide-slate-100"></div>
+            </div>
+          </div>
         </div>
-        <div id="admin-buyers-list" class="divide-y divide-stone"></div>
       </div>
     </section>
   </main>
 
   <!-- ========================================================= -->
-  <!-- MODAL: PAGO Y COMPROBANTE                                 -->
+  <!-- MODAL: PAGO / RESERVA                                     -->
   <!-- ========================================================= -->
   <div id="pay-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-paper border-2 border-stone rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl animate-fade-up">
@@ -237,57 +475,73 @@
         <button type="button" onclick="closeModal('pay-modal')" class="text-xs font-bold text-muted hover:text-ink px-2 py-1">Cerrar ✕</button>
       </div>
 
-      <div class="bg-linen border-2 border-stone rounded-2xl p-4 space-y-2 text-sm">
-        <div class="flex justify-between"><span class="text-muted font-semibold">Números</span><span id="pay-nums" class="font-extrabold text-clay"></span></div>
-        <div class="flex justify-between"><span class="text-muted font-semibold">Total</span><span id="pay-total" class="font-extrabold text-ink"></span></div>
-        <div class="border-t border-stone pt-2 space-y-1">
-          <p id="pay-bank-label" class="text-xs font-extrabold text-ink">Banco / Billetera Virtual</p>
-          <div class="flex items-center justify-between gap-2 bg-paper border border-stone rounded-xl px-3 py-2">
-            <span id="pay-alias" class="text-xs font-extrabold text-clay truncate"></span>
-            <button type="button" onclick="copyAlias()" class="shrink-0 px-2.5 py-1 rounded-full bg-clay text-paper text-[11px] font-bold">Copiar</button>
-          </div>
-          <p class="text-[11px] text-muted font-medium">Titular: <span id="pay-holder" class="font-bold text-ink"></span></p>
-        </div>
-        <div id="pay-qr-wrap" class="hidden pt-2 text-center">
-          <img id="pay-qr-img" src="" alt="QR de pago" class="w-40 h-40 mx-auto object-contain rounded-xl border border-stone bg-white p-1" />
-        </div>
-      </div>
-
       <form id="pay-form" onsubmit="confirmReservation(event)" class="space-y-3">
-        <input id="buyer-name" type="text" placeholder="Tu nombre y apellido" required class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
-        <input id="buyer-phone" type="tel" placeholder="Tu WhatsApp" required class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
-        <button type="submit" class="w-full py-3 rounded-2xl bg-sage hover:brightness-95 text-paper text-sm font-extrabold shadow-md transition active:scale-95">
-          Confirmar y descargar comprobante
+        <div class="bg-linen border-2 border-stone rounded-2xl p-3 text-center space-y-1">
+          <p class="text-[11px] font-bold text-muted uppercase">Números seleccionados</p>
+          <p id="pay-nums" class="font-display text-2xl font-bold text-clay">--</p>
+          <p class="text-sm font-extrabold text-ink">Total: <span id="pay-total">$0 ARS</span></p>
+        </div>
+
+        <div class="bg-paper border-2 border-stone rounded-2xl p-3 space-y-1.5 text-xs">
+          <p class="font-extrabold text-ink" id="pay-bank-label">Banco / Billetera Virtual</p>
+          <div class="flex items-center justify-between gap-2 bg-linen px-3 py-2 rounded-xl border border-stone">
+            <span id="pay-alias" class="font-extrabold text-clay truncate">--</span>
+            <button type="button" onclick="copyAlias()" class="shrink-0 px-2.5 py-1 rounded-full bg-clay text-paper font-bold text-[11px]">Copiar</button>
+          </div>
+          <p class="text-muted font-medium">Titular: <span id="pay-holder" class="text-ink font-bold">--</span></p>
+        </div>
+
+        <button type="button" onclick="openMercadoPago()" class="w-full py-2.5 px-4 rounded-2xl bg-[#009EE3] hover:brightness-95 text-white text-sm font-extrabold shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm2.07-7.75-.9.92C13.45 9.9 13 10.5 13 12h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
+          </svg>
+          Pagar con Mercado Pago
+        </button>
+
+        <div id="pay-qr-wrap" class="hidden text-center">
+          <img id="pay-qr-img" src="" alt="QR de pago" class="w-36 h-36 mx-auto rounded-2xl border-2 border-stone object-contain bg-white p-1" />
+        </div>
+
+        <input id="buyer-name" type="text" required placeholder="Tu nombre y apellido" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        <input id="buyer-phone" type="tel" required placeholder="Tu WhatsApp (ej: 3624 123456)" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+
+        <button type="submit" class="w-full py-3 rounded-2xl bg-sage hover:brightness-95 text-paper text-sm font-extrabold shadow-md transition">
+          ✅ Confirmar reserva y descargar comprobante
         </button>
       </form>
 
-      <div id="pay-success-panel" class="hidden text-center space-y-3 bg-sage/10 border-2 border-sage/30 rounded-2xl p-4">
-        <p class="font-display text-lg font-bold text-sage">¡Reserva registrada! 🎉</p>
-        <p class="text-xs text-ink font-medium">Se descargó <span id="pay-receipt-filename" class="font-bold"></span>. Envialo por WhatsApp junto al comprobante de transferencia.</p>
+      <div id="pay-success-panel" class="hidden text-center space-y-3 py-2">
+        <div class="text-5xl">🎉</div>
+        <h3 class="font-display text-2xl font-bold text-ink">¡Reserva registrada!</h3>
+        <p class="text-xs text-muted font-medium">Se descargó tu comprobante: <span id="pay-receipt-filename" class="font-bold text-ink">comprobante.png</span></p>
         <div class="flex flex-col gap-2">
-          <a id="btn-send-wa" href="#" target="_blank" rel="noopener" class="w-full py-2.5 rounded-xl bg-sage hover:brightness-95 text-paper text-sm font-extrabold shadow-sm">
-            Enviar por WhatsApp
-          </a>
-          <button type="button" onclick="downloadLastReceipt()" class="text-xs font-bold text-clay hover:underline">
-            Descargar comprobante nuevamente
+          <button type="button" onclick="downloadLastReceipt()" class="w-full py-2.5 rounded-2xl bg-clay hover:bg-claydark text-paper text-sm font-extrabold shadow-sm transition">
+            📥 Descargar comprobante
           </button>
+          <button type="button" onclick="printLastReceipt()" class="w-full py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-ink text-sm font-extrabold shadow-sm transition">
+            🖨️ Imprimir comprobante
+          </button>
+          <button type="button" onclick="closeModal('pay-modal')" class="text-xs font-bold text-muted hover:text-ink py-1">Listo</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL: AGREGAR / EDITAR RIFA                              -->
+  <!-- MODAL: EDITAR / CREAR RIFA                                -->
   <!-- ========================================================= -->
   <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-paper border-2 border-stone rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl animate-fade-up">
       <div class="flex items-center justify-between">
         <h3 id="edit-modal-heading" class="font-display text-xl font-bold text-ink">Editar rifa ✏️</h3>
-        <button type="button" onclick="closeModal('edit-modal')" class="text-xs font-bold text-muted hover:text-ink">Cerrar ✕</button>
+        <button type="button" onclick="closeModal('edit-modal')" class="text-xs font-bold text-muted hover:text-ink px-2 py-1">Cerrar ✕</button>
       </div>
       <form onsubmit="saveConfig(event)" class="space-y-3">
-        <input id="cfg-title" type="text" placeholder="Título del sorteo" required class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div>
+          <label class="text-[10px] font-bold text-muted uppercase">Título del sorteo</label>
+          <input id="cfg-title" type="text" required placeholder="Ej: iPhone 16 Pro Max 256GB" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div>
             <label class="text-[10px] font-bold text-muted uppercase">Precio (ARS)</label>
             <input id="cfg-price" type="number" min="100" required class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
@@ -295,6 +549,10 @@
           <div>
             <label class="text-[10px] font-bold text-muted uppercase">Fecha sorteo</label>
             <input id="cfg-date" type="date" class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-muted uppercase">Hora sorteo</label>
+            <input id="cfg-time" type="time" value="21:00" class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
           </div>
           <div>
             <label class="text-[10px] font-bold text-muted uppercase">Cant. números</label>
@@ -308,6 +566,10 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input id="cfg-holder" type="text" placeholder="Titular de la cuenta" required class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
           <input id="cfg-whatsapp" type="text" placeholder="WhatsApp (+54 9 ...)" required class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-muted uppercase">Link de pago Mercado Pago (opcional)</label>
+          <input id="cfg-mp-link" type="url" placeholder="https://mpago.la/..." class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
         </div>
 
         <!-- Portada -->
@@ -453,6 +715,7 @@
             title: 'iPhone 16 Pro Max 256GB',
             price: 5000,
             drawDate: d.toISOString().slice(0, 10),
+            drawTime: '21:00',
             bank: 'Banco / Billetera Virtual',
             alias: 'colibri.sorteos.mp',
             holder: 'Damián Veronese',
@@ -503,17 +766,21 @@
     let selected = [];
     let isAdmin = false;
     let adminProvider = '';
+    let currentOwnerId = null;
     let editingMode = 'edit'; // 'edit' | 'new'
-    let tempPrizes = [];
     let tempCoverPhoto = '';
     let tempCoverFit = 'contain';
     let tempQrPhoto = '';
-    let lastReceiptDataUrl = '';
-    let lastReceiptFilename = '';
+    let tempPrizes = [];
     let drawQueue = [];
     let lastDrawnWinner = null;
+    let lastReceiptDataUrl = '';
+    let lastReceiptFilename = '';
+
     function save() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
     }
 
     function ars(n) {
@@ -522,58 +789,63 @@
 
     function toast(msg) {
       const el = document.getElementById('toast');
+      if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    function switchMode(mode) {
-      const pView = document.getElementById('player-view');
-      const aView = document.getElementById('admin-view');
-      const navP = document.getElementById('nav-player');
-      const navA = document.getElementById('nav-admin');
-      if (!pView || !aView) return;
-      if (mode === 'player') {
-        pView.classList.remove('hidden');
-        aView.classList.add('hidden');
-        if (navP) navP.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-clay text-paper shadow-sm transition';
-        if (navA) navA.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink transition';
-        renderPlayer();
-      } else {
-        pView.classList.add('hidden');
-        aView.classList.remove('hidden');
-        if (navA) navA.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-clay text-paper shadow-sm transition';
-        if (navP) navP.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink transition';
-        renderAdmin();
-      }
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
     }
 
     function selectRaffle(id) {
       state.activeRaffleId = id;
       selected = [];
       save();
-      renderPlayer();
       renderAdmin();
+      renderPlayer();
     }
 
-    /* ================= JUGADOR ================= */
+    function switchMode(mode) {
+      const playerView = document.getElementById('player-view');
+      const adminView = document.getElementById('admin-view');
+      const navPlayer = document.getElementById('nav-player');
+      const navAdmin = document.getElementById('nav-admin');
+      if (!playerView || !adminView) return;
+
+      if (mode === 'admin') {
+        playerView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        if (navAdmin) navAdmin.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-clay text-paper shadow-sm transition';
+        if (navPlayer) navPlayer.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink transition';
+        renderAdmin();
+      } else {
+        adminView.classList.add('hidden');
+        playerView.classList.remove('hidden');
+        if (navPlayer) navPlayer.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-clay text-paper shadow-sm transition';
+        if (navAdmin) navAdmin.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink transition';
+        renderPlayer();
+      }
+    }
+
     function renderPlayer() {
       cleanupExpiredRaffles(state);
       const tabsEl = document.getElementById('player-raffle-tabs');
-      if (state.raffles.length > 1) {
-        tabsEl.classList.remove('hidden');
-        tabsEl.innerHTML = state.raffles.map(r => `
-          <button onclick="selectRaffle('${r.id}')" class="px-4 py-1.5 rounded-full text-xs font-bold border-2 transition ${r.id === state.activeRaffleId ? 'bg-clay text-paper border-clay' : 'bg-paper text-ink border-stone hover:border-clay'}">
-            ${r.title}
-          </button>
-        `).join('');
-      } else {
-        tabsEl.classList.add('hidden');
+      if (tabsEl) {
+        if (state.raffles.length > 1) {
+          tabsEl.classList.remove('hidden');
+          tabsEl.innerHTML = state.raffles.map(item => `
+            <button onclick="selectRaffle('${item.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border-2 transition ${item.id === state.activeRaffleId ? 'bg-clay text-paper border-clay' : 'bg-paper text-ink border-stone hover:border-clay'}">
+              ${item.title}
+            </button>
+          `).join('');
+        } else {
+          tabsEl.classList.add('hidden');
+          tabsEl.innerHTML = '';
+        }
       }
 
       const r = getRaffle();
@@ -601,34 +873,33 @@
       document.getElementById('player-title').textContent = r.title;
       document.getElementById('player-price').textContent = ars(r.price) + ' ARS';
       const [y, m, d] = (r.drawDate || '').split('-');
-      document.getElementById('player-date-label').textContent = d ? `Sorteo · ${d}/${m}/${y}` : 'Sorteo abierto';
-
+      const timeTxt = r.drawTime ? ` · ${r.drawTime} hs` : '';
+      document.getElementById('player-date-label').textContent = d ? `Sorteo · ${d}/${m}/${y}${timeTxt}` : (r.drawTime ? `Sorteo · ${r.drawTime} hs` : 'Sorteo abierto');
       const avail = Object.values(r.numbers).filter(x => x.status === 'available').length;
       document.getElementById('player-avail-text').textContent = `${avail} disponibles`;
 
-      // Render up to 5 prizes with photos — 1° PREMIO resaltado a ancho completo
       const prizes = (r.prizes || []).slice(0, 5);
       document.getElementById('player-prizes-grid').innerHTML = prizes.map((p, idx) => {
         const isFirst = idx === 0;
         if (isFirst) {
           return `
-            <div class="sm:col-span-2 bg-gradient-to-br from-amber-50 via-white to-sky-50 border-2 border-amber-400 rounded-3xl p-4 text-center flex flex-col items-center gap-3 shadow-md">
-              <span class="px-3 py-1 rounded-full bg-amber-400 text-ink text-[11px] font-black uppercase tracking-wider shadow-sm">
+            <div class="sm:col-span-2 bg-gradient-to-br from-amber-50 via-white to-sky-50 border-2 border-amber-400 rounded-3xl p-3 text-center flex flex-col items-center gap-2 shadow-md">
+              <span class="px-3 py-0.5 rounded-full bg-amber-400 text-ink text-[11px] font-black uppercase tracking-wider shadow-sm">
                 ⭐ 1° PREMIO MAYOR
               </span>
               ${p.photo
-                ? `<img src="${p.photo}" alt="${p.name}" class="w-full max-h-56 object-contain rounded-2xl bg-white p-2 border border-amber-200" onerror="this.style.display='none'" />`
-                : `<div class="w-full h-36 rounded-2xl bg-paper border border-dashed border-amber-300 flex items-center justify-center text-5xl">🏆</div>`
+                ? `<img src="${p.photo}" alt="${p.name}" class="w-full max-h-52 object-contain rounded-2xl bg-white p-1 border border-amber-200" onerror="this.style.display='none'" />`
+                : `<div class="w-full h-28 rounded-2xl bg-paper border border-dashed border-amber-300 flex items-center justify-center text-5xl">🏆</div>`
               }
               <p class="font-display text-xl sm:text-2xl font-bold text-ink leading-tight">${p.name}</p>
             </div>
           `;
         }
         return `
-          <div class="bg-linen border-2 border-stone rounded-2xl p-3 text-left flex flex-col gap-2">
+          <div class="bg-linen border-2 border-stone rounded-2xl p-2.5 text-left flex flex-col gap-1.5">
             ${p.photo
-              ? `<img src="${p.photo}" alt="${p.name}" class="w-full h-32 object-contain rounded-xl bg-white p-1.5" onerror="this.style.display='none'" />`
-              : `<div class="w-full h-32 rounded-xl bg-paper border border-dashed border-stone flex items-center justify-center text-3xl">🎁</div>`
+              ? `<img src="${p.photo}" alt="${p.name}" class="w-full h-28 object-contain rounded-xl bg-white p-1" onerror="this.style.display='none'" />`
+              : `<div class="w-full h-28 rounded-xl bg-paper border border-dashed border-stone flex items-center justify-center text-3xl">🎁</div>`
             }
             <p class="text-xs font-extrabold text-ink leading-tight">${idx + 1}° Premio: ${p.name}</p>
           </div>
@@ -676,397 +947,254 @@
 
     function toggleNum(key) {
       const r = getRaffle();
-      if (!r || r.finishedAt || r.numbers[key]?.status !== 'available') return;
+      if (!r || r.finishedAt) return;
+      const info = r.numbers[key];
+      if (!info || info.status !== 'available') return;
       const idx = selected.indexOf(key);
-      if (idx === -1) selected.push(key);
-      else selected.splice(idx, 1);
+      if (idx >= 0) selected.splice(idx, 1);
+      else selected.push(key);
       renderPlayer();
-    }
-
-    function pickRandom() {
-      const r = getRaffle();
-      if (!r || r.finishedAt) return toast('Este sorteo ya finalizó');
-      const avail = Object.keys(r.numbers).filter(k => r.numbers[k].status === 'available' && !selected.includes(k));
-      if (!avail.length) return toast('No quedan números libres');
-      const chosen = avail[Math.floor(Math.random() * avail.length)];
-      selected.push(chosen);
-      renderPlayer();
-      toast(`🎲 Agregado el N° ${chosen}`);
     }
 
     function openPayModal() {
       const r = getRaffle();
       if (!r || !selected.length) return;
-      document.getElementById('pay-nums').textContent = selected.slice().sort().join(', ');
-      document.getElementById('pay-total').textContent = ars(selected.length * r.price) + ' ARS';
-      const bankLabel = document.getElementById('pay-bank-label');
-      if (bankLabel) bankLabel.textContent = r.bank || 'Banco o Billetera Virtual';
+      const sorted = selected.slice().sort();
+      document.getElementById('pay-nums').textContent = sorted.join(', ');
+      document.getElementById('pay-total').textContent = ars(sorted.length * r.price) + ' ARS';
+      document.getElementById('pay-bank-label').textContent = r.bank || 'Banco / Billetera Virtual';
       document.getElementById('pay-alias').textContent = r.alias;
       document.getElementById('pay-holder').textContent = r.holder;
+
       const qrWrap = document.getElementById('pay-qr-wrap');
       const qrImg = document.getElementById('pay-qr-img');
-      if (qrWrap && qrImg) {
-        if (r.qrPhoto) {
-          qrImg.src = r.qrPhoto;
-          qrWrap.classList.remove('hidden');
-        } else {
-          qrImg.src = '';
-          qrWrap.classList.add('hidden');
-        }
+      if (r.qrPhoto) {
+        qrImg.src = r.qrPhoto;
+        qrWrap.classList.remove('hidden');
+      } else {
+        qrImg.src = '';
+        qrWrap.classList.add('hidden');
       }
+
       document.getElementById('pay-form').classList.remove('hidden');
       document.getElementById('pay-success-panel').classList.add('hidden');
       document.getElementById('pay-modal').classList.remove('hidden');
     }
 
     function copyAlias() {
-      const alias = document.getElementById('pay-alias')?.textContent || '';
-      if (!alias) return;
+      const text = document.getElementById('pay-alias').textContent;
+      if (!text) return;
       const ta = document.createElement('textarea');
-      ta.value = alias;
+      ta.value = text;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
       try {
         document.execCommand('copy');
-        toast('📋 Alias copiado: ' + alias);
+        toast('📋 Alias copiado');
       } catch {
-        toast('No se pudo copiar el alias');
+        toast('Copiá el alias manualmente');
       }
       document.body.removeChild(ta);
     }
 
-    function drawRoundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
+    function openMercadoPago() {
+      const r = getRaffle();
+      if (!r) return;
+      if (r.mpLink && r.mpLink.trim()) {
+        window.open(r.mpLink.trim(), '_blank', 'noopener,noreferrer');
+        toast('💙 Abriendo link de Mercado Pago...');
+      } else {
+        copyAlias();
+        window.open('https://www.mercadopago.com.ar/', '_blank', 'noopener,noreferrer');
+        toast('📋 Alias copiado · Abriendo Mercado Pago');
+      }
     }
 
-    function loadImageSafe(src) {
+    function generateReceiptPNG(r, buyer) {
       return new Promise((resolve) => {
-        if (!src) return resolve(null);
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
-      });
-    }
+        const W = 1125;
+        const H = 2436;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
 
-    function drawContainedImage(ctx, img, x, y, w, h) {
-      const ratio = Math.min(w / img.width, h / img.height);
-      const dw = img.width * ratio;
-      const dh = img.height * ratio;
-      const dx = x + (w - dw) / 2;
-      const dy = y + (h - dh) / 2;
-      ctx.drawImage(img, dx, dy, dw, dh);
-    }
+        const drawContent = (bgImg) => {
+          if (bgImg) {
+            ctx.drawImage(bgImg, 0, 0, W, H);
+          } else {
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, '#F59E0B');
+            grad.addColorStop(0.14, '#FFFFFF');
+            grad.addColorStop(0.92, '#FFFFFF');
+            grad.addColorStop(1, '#2563EB');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+          }
 
-    async function generateReceiptPNG(buyer, raffle) {
-      const canvas = document.createElement('canvas');
-      const prizesWithPhotos = (raffle.prizes || []).filter(p => p.photo).slice(0, 5);
-      const hasPrizePhotos = prizesWithPhotos.length > 0;
-      const bgImg = await loadImageSafe(RECEIPT_BG_SRC);
+          const drawRoundRect = (x, y, w, h, rad) => {
+            ctx.beginPath();
+            ctx.moveTo(x + rad, y);
+            ctx.arcTo(x + w, y, x + w, y + h, rad);
+            ctx.arcTo(x + w, y + h, x, y + h, rad);
+            ctx.arcTo(x, y + h, x, y, rad);
+            ctx.arcTo(x, y, x + w, y, rad);
+            ctx.closePath();
+          };
 
-      canvas.width = 1125;
-      canvas.height = 2436;
-      const ctx = canvas.getContext('2d');
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#1D4ED8';
+          ctx.font = 'bold 42px Inter, sans-serif';
+          ctx.fillText('COMPROBANTE DE RESERVA', W / 2, 420);
 
-      if (bgImg) {
-        // Usa la plantilla vertical 1125x2436 subida como fondo exacto
-        ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
-      } else {
-        // Respaldo visual si la imagen no está en la misma carpeta
-        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        grad.addColorStop(0, '#F59E0B');
-        grad.addColorStop(0.14, '#FFFFFF');
-        grad.addColorStop(0.92, '#FFFFFF');
-        grad.addColorStop(1, '#0054C7');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-
-      // 1) TÍTULO DE COMPROBANTE
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#0054C7';
-      ctx.font = '800 34px Inter, Arial, sans-serif';
-      ctx.fillText('COMPROBANTE DE RESERVA', 562.5, 420);
-
-      // 2) RECUADRO DESTACADO: Número(s) comprado(s)
-      drawRoundRect(ctx, 100, 470, 925, 220, 44);
-      ctx.fillStyle = '#FEF08A';
-      ctx.fill();
-      ctx.strokeStyle = '#F59E0B';
-      ctx.lineWidth = 6;
-      ctx.stroke();
-
-      ctx.fillStyle = '#92400E';
-      ctx.font = '800 28px Inter, Arial, sans-serif';
-      ctx.fillText('TU NÚMERO COMPRADO', 562.5, 535);
-      ctx.fillStyle = '#172554';
-      const numsText = buyer.numbers.join(' · ');
-      ctx.font = numsText.length > 22
-        ? '900 52px Fredoka, Inter, Arial, sans-serif'
-        : '900 76px Fredoka, Inter, Arial, sans-serif';
-      ctx.fillText(numsText, 562.5, 632);
-
-      // 3) RECUADRO DE DATOS PERSONALES Y DE PAGO
-      drawRoundRect(ctx, 100, 740, 925, hasPrizePhotos ? 1080 : 1220, 44);
-      ctx.fillStyle = 'rgba(248, 251, 255, 0.96)';
-      ctx.fill();
-      ctx.strokeStyle = '#BFDBFE';
-      ctx.lineWidth = 5;
-      ctx.stroke();
-
-      const dateStr = new Date().toLocaleString('es-AR', {
-        day: '2-digit', month: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit',
-      });
-
-      const rows = [
-        { label: 'Sorteo', value: String(raffle.title || 'Sorteo').slice(0, 28), color: '#0F172A', size: 36 },
-        { label: 'Comprador', value: buyer.name || '-', color: '#0F172A', size: 38 },
-        { label: 'WhatsApp', value: buyer.phone || '-', color: '#0F172A', size: 36 },
-        { label: 'Total a transferir', value: ars(buyer.amount) + ' ARS', color: '#0054C7', size: 44 },
-        { label: 'Banco / Billetera', value: raffle.bank || 'Transferencia', color: '#0F172A', size: 32 },
-        { label: 'Alias / CBU', value: raffle.alias, color: '#0F172A', size: 36 },
-        { label: 'Titular', value: raffle.holder, color: '#0F172A', size: 34 },
-        { label: 'Fecha y hora', value: dateStr, color: '#475569', size: 30 },
-      ];
-
-      let y = 845;
-      const stepY = hasPrizePhotos ? 120 : 138;
-      rows.forEach((row, idx) => {
-        ctx.fillStyle = '#64748B';
-        ctx.font = '700 28px Inter, Arial, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(row.label, 150, y);
-
-        ctx.fillStyle = row.color;
-        ctx.font = `800 ${row.size}px Inter, Arial, sans-serif`;
-        ctx.textAlign = 'right';
-        ctx.fillText(String(row.value).slice(0, 30), 975, y);
-
-        if (idx < rows.length - 1) {
-          ctx.beginPath();
-          ctx.moveTo(150, y + 40);
-          ctx.lineTo(975, y + 40);
-          ctx.strokeStyle = '#E2E8F0';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
-        y += stepY;
-      });
-
-      // 4) MINIATURAS DE LOS PREMIOS
-      if (hasPrizePhotos) {
-        const by = 1885;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#172554';
-        ctx.font = '800 28px Inter, Arial, sans-serif';
-        ctx.fillText('PREMIOS DEL SORTEO', 562.5, by - 26);
-
-        const count = prizesWithPhotos.length;
-        const gap = 18;
-        const maxW = 920;
-        const boxW = Math.min(180, Math.floor((maxW - gap * (count - 1)) / count));
-        const boxH = 150;
-        const startX = (canvas.width - (boxW * count + gap * (count - 1))) / 2;
-
-        const loaded = await Promise.all(prizesWithPhotos.map(p => loadImageSafe(p.photo)));
-        loaded.forEach((img, idx) => {
-          const bx = startX + idx * (boxW + gap);
-          drawRoundRect(ctx, bx, by, boxW, boxH, 20);
-          ctx.fillStyle = '#FFFFFF';
+          // Recuadro amarillo superior: números comprados
+          drawRoundRect(95, 470, W - 190, 220, 36);
+          ctx.fillStyle = '#FEF08A';
           ctx.fill();
-          ctx.strokeStyle = idx === 0 ? '#F59E0B' : '#CBD5E1';
-          ctx.lineWidth = idx === 0 ? 5 : 3;
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = '#F59E0B';
           ctx.stroke();
-          if (img) drawContainedImage(ctx, img, bx + 8, by + 8, boxW - 16, boxH - 16);
-        });
-      }
 
-      // 5) PIE DE COMPROBANTE
-      drawRoundRect(ctx, 130, 2110, 865, 130, 65);
-      ctx.fillStyle = '#FEF08A';
-      ctx.fill();
-      ctx.strokeStyle = '#F59E0B';
-      ctx.lineWidth = 5;
-      ctx.stroke();
+          ctx.fillStyle = '#92400E';
+          ctx.font = 'bold 30px Inter, sans-serif';
+          ctx.fillText(buyer.numbers.length > 1 ? 'TUS NÚMEROS COMPRADOS' : 'TU NÚMERO COMPRADO', W / 2, 535);
+          ctx.fillStyle = '#172554';
+          ctx.font = buyer.numbers.length > 5 ? 'bold 52px Inter, sans-serif' : 'bold 76px Inter, sans-serif';
+          ctx.fillText(buyer.numbers.join(' · '), W / 2, 635);
 
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#78350F';
-      ctx.font = '800 28px Inter, Arial, sans-serif';
-      ctx.fillText('Enviá esta imagen al WhatsApp del organizador', 562.5, 2168);
-      ctx.fillStyle = '#0054C7';
-      ctx.font = 'bold 24px Inter, Arial, sans-serif';
-      ctx.fillText('Colibrí de la suerte · Comprobante oficial', 562.5, 2210);
+          // Recuadro blanco central: datos personales y de pago
+          drawRoundRect(95, 740, W - 190, 1220, 40);
+          ctx.fillStyle = 'rgba(255,255,255,0.94)';
+          ctx.fill();
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#93C5FD';
+          ctx.stroke();
 
-      return canvas.toDataURL('image/png');
+          const rows = [
+            ['Sorteo', r.title],
+            ['Comprador', buyer.name],
+            ['WhatsApp', buyer.phone],
+            ['Total a transferir', ars(buyer.amount) + ' ARS'],
+            ['Banco / Billetera', r.bank || 'Banco / Billetera Virtual'],
+            ['Alias / CBU', r.alias],
+            ['Titular', r.holder],
+            ['Fecha y hora', new Date().toLocaleString('es-AR')],
+          ];
+
+          let y = 850;
+          rows.forEach(([label, val], i) => {
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#64748B';
+            ctx.font = '600 32px Inter, sans-serif';
+            ctx.fillText(label, 145, y);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = i === 3 ? '#1D4ED8' : '#0F172A';
+            ctx.font = i === 3 ? 'bold 42px Inter, sans-serif' : 'bold 34px Inter, sans-serif';
+            ctx.fillText(String(val || '-'), W - 145, y);
+
+            if (i < rows.length - 1) {
+              ctx.strokeStyle = '#E2E8F0';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(145, y + 40);
+              ctx.lineTo(W - 145, y + 40);
+              ctx.stroke();
+            }
+            y += 140;
+          });
+
+          // Aviso inferior
+          drawRoundRect(125, 2100, W - 250, 145, 36);
+          ctx.fillStyle = '#FEF08A';
+          ctx.fill();
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#F59E0B';
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#78350F';
+          ctx.font = 'bold 32px Inter, sans-serif';
+          ctx.fillText('Colibrí de la suerte · Comprobante oficial', W / 2, 2168);
+          ctx.fillStyle = '#1D4ED8';
+          ctx.font = 'bold 26px Inter, sans-serif';
+          ctx.fillText('Conservá este comprobante para el sorteo', W / 2, 2212);
+
+          resolve(canvas.toDataURL('image/png'));
+        };
+
+        const bg = new Image();
+        bg.onload = () => drawContent(bg);
+        bg.onerror = () => drawContent(null);
+        bg.src = RECEIPT_BG_SRC;
+      });
     }
 
-    async function generateWinnerCardPNG(winnerData, raffle) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 800;
-      canvas.height = 960;
-      const ctx = canvas.getContext('2d');
-
-      // Fondo degradado festivo
-      const bg = ctx.createLinearGradient(0, 0, 800, 960);
-      bg.addColorStop(0, '#0F172A');
-      bg.addColorStop(0.5, '#1E3A8A');
-      bg.addColorStop(1, '#0284C7');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, 800, 960);
-
-      // Marco dorado interior
-      drawRoundRect(ctx, 28, 28, 744, 904, 34);
-      ctx.strokeStyle = '#FACC15';
-      ctx.lineWidth = 6;
-      ctx.stroke();
-
-      // Encabezado
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#FACC15';
-      ctx.font = '900 24px Inter, Arial, sans-serif';
-      ctx.fillText('COLIBRÍ', 400, 92);
-
-      // Logotipo colibri color.svg con fondo transparente en la esquina superior derecha de la tarjeta
-      const winnerLogo = await loadImageSafe(LOGO_SRC);
-      if (winnerLogo) {
-        drawContainedImage(ctx, winnerLogo, 646, 48, 108, 72);
-      }
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 52px Fredoka, Inter, Arial, sans-serif';
-      ctx.fillText('¡FELICITACIONES!', 400, 158);
-
-      // Etiqueta premio
-      drawRoundRect(ctx, 180, 186, 440, 48, 24);
-      ctx.fillStyle = '#FACC15';
-      ctx.fill();
-      ctx.fillStyle = '#0F172A';
-      ctx.font = '900 22px Inter, Arial, sans-serif';
-      ctx.fillText(`${winnerData.prizeIndex + 1}° PREMIO`, 400, 218);
-
-      // Foto del premio (sin recortes)
-      drawRoundRect(ctx, 100, 260, 600, 340, 28);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fill();
-      const prizeImg = await loadImageSafe(winnerData.prizePhoto);
-      if (prizeImg) {
-        drawContainedImage(ctx, prizeImg, 118, 278, 564, 304);
-      } else {
-        ctx.font = '120px serif';
-        ctx.fillText('🏆', 400, 465);
-      }
-
-      // Nombre del premio
-      ctx.fillStyle = '#E0F2FE';
-      ctx.font = 'bold 28px Fredoka, Inter, Arial, sans-serif';
-      ctx.fillText(String(winnerData.prizeName || 'Premio').slice(0, 38), 400, 648);
-
-      // Datos del ganador (sin celular)
-      drawRoundRect(ctx, 90, 682, 620, 186, 26);
-      ctx.fillStyle = 'rgba(255,255,255,0.14)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(250,204,21,0.7)';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      ctx.fillStyle = '#FDE68A';
-      ctx.font = '800 18px Inter, Arial, sans-serif';
-      ctx.fillText('GANADOR/A', 400, 722);
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 44px Fredoka, Inter, Arial, sans-serif';
-      ctx.fillText(String(winnerData.name || 'Participante').slice(0, 26), 400, 778);
-
-      ctx.fillStyle = '#FACC15';
-      ctx.font = '900 32px Inter, Arial, sans-serif';
-      ctx.fillText(`N° ${winnerData.number}`, 400, 832);
-
-      ctx.fillStyle = '#CBD5E1';
-      ctx.font = '600 18px Inter, Arial, sans-serif';
-      ctx.fillText(`${raffle.title} · ${new Date().toLocaleDateString('es-AR')}`, 400, 904);
-
-      return canvas.toDataURL('image/png');
-    }
-
-    async function downloadLastWinnerCard() {
-      const r = getRaffle();
-      if (!r || !lastDrawnWinner) return;
-      const dataUrl = await generateWinnerCardPNG(lastDrawnWinner, r);
-      triggerDownload(dataUrl, `ganador-premio-${lastDrawnWinner.prizeIndex + 1}-n${lastDrawnWinner.number}.png`);
-      toast('🎉 Imagen de felicitación descargada');
-    }
-
-    async function downloadWinnerCardByIndex(idx) {
-      const r = getRaffle();
-      if (!r || !r.winners || !r.winners[idx]) return;
-      const w = r.winners[idx];
-      const dataUrl = await generateWinnerCardPNG(w, r);
-      triggerDownload(dataUrl, `ganador-premio-${w.prizeIndex + 1}-n${w.number}.png`);
-      toast('🎉 Imagen de felicitación descargada');
-    }
-
-    function triggerDownload(dataUrl, filename) {
+    function downloadLastReceipt() {
+      if (!lastReceiptDataUrl) return;
       const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = filename;
+      a.href = lastReceiptDataUrl;
+      a.download = lastReceiptFilename || 'comprobante-colibri.png';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
     }
 
-    function downloadLastReceipt() {
-      if (!lastReceiptDataUrl || !lastReceiptFilename) return;
-      triggerDownload(lastReceiptDataUrl, lastReceiptFilename);
-      toast('📥 Imagen PNG descargada');
+    function printLastReceipt() {
+      if (!lastReceiptDataUrl) return toast('No hay comprobante para imprimir');
+      const win = window.open('', '_blank');
+      if (!win) return toast('Permití ventanas emergentes para imprimir');
+      win.document.write(`<!DOCTYPE html><html><head><title>Imprimir Comprobante - Colibrí</title><style>body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f8fafc;}img{max-width:100%;max-height:100vh;object-fit:contain;}@media print{body{background:#fff;}}</style></head><body><img src="${lastReceiptDataUrl}" onload="window.print();" /></body></html>`);
+      win.document.close();
     }
 
     async function confirmReservation(e) {
       e.preventDefault();
       const r = getRaffle();
-      if (!r) return;
+      if (!r || !selected.length) return;
       const name = document.getElementById('buyer-name').value.trim();
       const phone = document.getElementById('buyer-phone').value.trim();
-      const nums = selected.slice().sort();
-      const amount = nums.length * r.price;
-      const id = 'b' + Date.now();
-      const buyer = { id, name, phone, numbers: nums, amount, status: 'reserved' };
+      if (!name || !phone) return;
+
+      const sorted = selected.slice().sort();
+      const buyer = {
+        id: 'b' + Date.now(),
+        name,
+        phone,
+        numbers: sorted,
+        amount: sorted.length * r.price,
+        status: 'reserved',
+      };
 
       r.buyers.unshift(buyer);
-      nums.forEach(n => { r.numbers[n] = { status: 'reserved', buyerId: id }; });
-      save();
-
-      // Generar y descargar automáticamente la imagen PNG del comprobante
-      const code = String(Date.now()).slice(-4);
-      lastReceiptFilename = `comprobante-colibri-${code}.png`;
-      lastReceiptDataUrl = await generateReceiptPNG(buyer, r);
-      triggerDownload(lastReceiptDataUrl, lastReceiptFilename);
-
-      // Mostrar panel de confirmación con enlace directo al WhatsApp del organizador
-      const waDigits = (r.whatsapp || '').replace(/\D/g, '');
-      document.getElementById('pay-receipt-filename').textContent = lastReceiptFilename;
-      document.getElementById('btn-send-wa').href = `https://wa.me/${waDigits}`;
-      document.getElementById('pay-form').classList.add('hidden');
-      document.getElementById('pay-success-panel').classList.remove('hidden');
+      sorted.forEach(n => {
+        r.numbers[n] = { status: 'reserved', buyerId: buyer.id };
+      });
 
       selected = [];
-      document.getElementById('buyer-name').value = '';
-      document.getElementById('buyer-phone').value = '';
+      save();
       renderPlayer();
-      toast('📥 Comprobante PNG descargado. ¡Ahora envialo por WhatsApp!');
+      if (isAdmin) renderAdmin();
+
+      lastReceiptFilename = `comprobante-colibri-${sorted.join('-')}.png`;
+      lastReceiptDataUrl = await generateReceiptPNG(r, buyer);
+      downloadLastReceipt();
+
+      document.getElementById('pay-receipt-filename').textContent = lastReceiptFilename;
+      document.getElementById('pay-form').classList.add('hidden');
+      document.getElementById('pay-success-panel').classList.remove('hidden');
+      toast('🎉 ¡Reserva registrada y comprobante descargado!');
+    }
+    function getOwnerRaffles() {
+      if (!isAdmin || !currentOwnerId) return state.raffles;
+      return state.raffles.filter(r => (r.ownerId || 'admin') === currentOwnerId);
+    }
+
+    function getRaffle() {
+      const pool = isAdmin && currentOwnerId ? getOwnerRaffles() : state.raffles;
+      return pool.find(r => r.id === state.activeRaffleId) || pool[0] || null;
     }
 
     /* ================= ADMIN ================= */
@@ -1076,13 +1204,228 @@
       const err = document.getElementById('login-err');
       if (pass === state.adminPass) {
         isAdmin = true;
-        adminProvider = 'admin';
+        adminProvider = 'Administrador';
+        currentOwnerId = 'admin';
+        const firstOwned = getOwnerRaffles()[0];
+        state.activeRaffleId = firstOwned ? firstOwned.id : null;
         err.classList.add('hidden');
         document.getElementById('login-pass').value = '';
         renderAdmin();
       } else {
         err.textContent = 'Contraseña incorrecta (rifaya2026)';
         err.classList.remove('hidden');
+      }
+    }
+
+    function socialLogin(provider) {
+      const ownerKey = provider.toLowerCase();
+      isAdmin = true;
+      adminProvider = provider;
+      currentOwnerId = `social_${ownerKey}`;
+      const firstOwned = getOwnerRaffles()[0];
+      state.activeRaffleId = firstOwned ? firstOwned.id : null;
+      toast(`✅ Sesión iniciada con ${provider}`);
+      renderAdmin();
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      adminProvider = '';
+      currentOwnerId = null;
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      cleanupExpiredRaffles(state);
+      const loginSec = document.getElementById('admin-login');
+      const panelSec = document.getElementById('admin-panel');
+      if (!isAdmin) {
+        loginSec.classList.remove('hidden');
+        panelSec.classList.add('hidden');
+        return;
+      }
+      loginSec.classList.add('hidden');
+      panelSec.classList.remove('hidden');
+
+      const badge = document.getElementById('admin-account-badge');
+      if (badge) {
+        badge.textContent = `👤 ${adminProvider || 'Admin'}`;
+        badge.classList.remove('hidden');
+      }
+      const sideUser = document.getElementById('admin-sidebar-user');
+      if (sideUser) sideUser.textContent = adminProvider || 'Admin';
+      const welcomeTitle = document.getElementById('admin-welcome-title');
+      if (welcomeTitle) welcomeTitle.textContent = `¡Hola ${adminProvider && adminProvider !== 'admin' ? adminProvider : 'Admin'}!`;
+
+      // Reloj y fecha en vivo
+      const now = new Date();
+      const dateEl = document.getElementById('admin-clock-date');
+      const timeEl = document.getElementById('admin-clock-time');
+      if (dateEl) dateEl.textContent = 'Hoy: ' + now.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' });
+      if (timeEl) timeEl.textContent = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) + ' hs';
+
+      const ownerRaffles = getOwnerRaffles();
+      const activeCount = ownerRaffles.filter(x => !x.finishedAt).length;
+      const finishedCount = ownerRaffles.filter(x => x.finishedAt).length;
+      const totalBuyers = ownerRaffles.reduce((acc, item) => acc + (item.buyers || []).length, 0);
+      const totalSalesAll = ownerRaffles.reduce((acc, item) => {
+        const paid = Object.values(item.numbers || {}).filter(n => n.status === 'sold').length;
+        return acc + (paid * (item.price || 0));
+      }, 0);
+      const totalSlotsAll = ownerRaffles.reduce((acc, item) => acc + Object.keys(item.numbers || {}).length, 0);
+      const totalPaidAll = ownerRaffles.reduce((acc, item) => acc + Object.values(item.numbers || {}).filter(n => n.status === 'sold').length, 0);
+      const conversionPct = totalSlotsAll > 0 ? Math.round((totalPaidAll / totalSlotsAll) * 100) : 0;
+
+      // Actualizar KPIs globales y Resumen General
+      const kRaffles = document.getElementById('kpi-raffles-count');
+      const kBuyers = document.getElementById('kpi-buyers-count');
+      const kDraws = document.getElementById('kpi-draws-count');
+      if (kRaffles) kRaffles.textContent = String(activeCount);
+      if (kBuyers) kBuyers.textContent = totalBuyers.toLocaleString('es-AR');
+      if (kDraws) kDraws.textContent = String(finishedCount);
+
+      const sRaffles = document.getElementById('sum-raffles');
+      const sBuyers = document.getElementById('sum-buyers');
+      const sSales = document.getElementById('sum-sales');
+      const sConv = document.getElementById('sum-conversion');
+      if (sRaffles) sRaffles.textContent = String(ownerRaffles.length);
+      if (sBuyers) sBuyers.textContent = totalBuyers.toLocaleString('es-AR');
+      if (sSales) sSales.textContent = ars(totalSalesAll);
+      if (sConv) sConv.textContent = conversionPct + '%';
+
+      // Lista visual de "Mis Rifas" con barra de progreso y botón de edición
+      const tabsEl = document.getElementById('admin-raffle-tabs');
+      tabsEl.innerHTML = ownerRaffles.map(item => {
+        const total = Object.keys(item.numbers || {}).length || 100;
+        const paid = Object.values(item.numbers || {}).filter(x => x.status === 'sold').length;
+        const pct = Math.min(100, Math.round((paid / total) * 100));
+        const rev = paid * (item.price || 0);
+        const isSel = item.id === state.activeRaffleId;
+        const statusCls = item.finishedAt ? 'bg-purple-100 text-purple-700' : 'bg-emerald-100 text-emerald-700';
+        const barCls = item.finishedAt ? 'bg-purple-600' : 'bg-emerald-500';
+        return `
+          <div onclick="selectRaffle('${item.id}')" class="cursor-pointer rounded-2xl border-2 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${isSel ? 'border-[#0066FF] bg-sky-50/50' : 'border-slate-100 hover:border-slate-300 bg-white'}">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              ${item.coverPhoto
+                ? `<img src="${item.coverPhoto}" alt="${item.title}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />`
+                : `<div class="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-100 to-blue-200 flex items-center justify-center text-2xl shrink-0">🎟️</div>`
+              }
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="font-display text-sm font-bold text-ink truncate">${item.title}</p>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${statusCls}">${item.finishedAt ? 'Finalizada' : 'Activa'}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-bold text-slate-500 shrink-0">${paid} / ${total}</span>
+                  <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full ${barCls} rounded-full" style="width:${pct}%"></div>
+                  </div>
+                  <span class="text-[11px] font-extrabold text-slate-700 shrink-0">${pct}%</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+              <p class="font-display text-base font-bold text-ink">${ars(rev)}</p>
+              <button type="button" onclick="event.stopPropagation(); selectRaffle('${item.id}'); openEditModal();" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#0066FF] hover:text-white text-slate-700 text-xs font-bold transition" title="Editar rifa">✏️</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="text-xs text-muted font-medium py-4 text-center">No tenés sorteos en esta cuenta. Tocá "+ Crear Nueva Rifa" para empezar.</p>';
+
+      // Feed de Actividad Reciente
+      const feedEl = document.getElementById('admin-activity-feed');
+      if (feedEl) {
+        const events = [];
+        ownerRaffles.forEach(item => {
+          (item.buyers || []).slice(0, 4).forEach(b => {
+            events.push({
+              icon: b.status === 'paid' ? '🛒' : '⏳',
+              bg: b.status === 'paid' ? 'bg-emerald-500' : 'bg-amber-500',
+              title: `${b.status === 'paid' ? 'Compra' : 'Reserva'} de ${b.numbers.length} número${b.numbers.length > 1 ? 's' : ''}`,
+              sub: `${b.name} · ${ars(b.amount)}`,
+            });
+          });
+          if (item.lastWinner) {
+            events.push({
+              icon: '🏆',
+              bg: 'bg-purple-500',
+              title: `Sorteo: ${item.title}`,
+              sub: `Ganó ${item.lastWinner.name} (N° ${item.lastWinner.number})`,
+            });
+          }
+        });
+        feedEl.innerHTML = events.slice(0, 5).map(ev => `
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full ${ev.bg} text-white flex items-center justify-center text-sm shrink-0 shadow-sm">${ev.icon}</span>
+            <div class="min-w-0">
+              <p class="font-bold text-ink truncate">${ev.title}</p>
+              <p class="text-[11px] text-slate-500 truncate">${ev.sub}</p>
+            </div>
+          </div>
+        `).join('') || '<p class="text-slate-400 text-center py-4">Sin actividad reciente aún.</p>';
+      }
+
+      const r = getRaffle();
+      const banner = document.getElementById('admin-finished-banner');
+      if (!r) {
+        document.getElementById('kpi-rev').textContent = '$0';
+        document.getElementById('kpi-sold').textContent = '0 / 100 pagados';
+        document.getElementById('kpi-resv').textContent = '0 reservados';
+        document.getElementById('admin-alias-label').textContent = 'Alias: --';
+        document.getElementById('admin-buyers-list').innerHTML = '<p class="p-6 text-center text-xs text-muted font-medium">Creá una rifa para ver los compradores.</p>';
+        banner.classList.add('hidden');
+        return;
+      }
+
+      if (r.finishedAt) {
+        const msLeft = Math.max(0, FORTY_EIGHT_HOURS_MS - (Date.now() - r.finishedAt));
+        const hoursLeft = Math.ceil(msLeft / (1000 * 60 * 60));
+        banner.textContent = `⏳ Sorteo finalizado. Se eliminará automáticamente en ${hoursLeft} h.`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const paidCount = Object.values(r.numbers).filter(x => x.status === 'sold').length;
+      const resvCount = Object.values(r.numbers).filter(x => x.status === 'reserved').length;
+      const totalCount = Object.keys(r.numbers).length;
+      document.getElementById('kpi-rev').textContent = ars(totalSalesAll);
+      document.getElementById('kpi-sold').textContent = `${paidCount} / ${totalCount} pagados`;
+      document.getElementById('kpi-resv').textContent = `${resvCount} reservados`;
+      document.getElementById('admin-alias-label').textContent = `Alias: ${r.alias}`;
+
+      const list = document.getElementById('admin-buyers-list');
+      if (!r.buyers.length) {
+        list.innerHTML = '<p class="p-6 text-center text-xs text-muted font-medium">Todavía no hay compradores registrados.</p>';
+        return;
+      }
+
+      list.innerHTML = r.buyers.map(b => `
+        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <p class="text-sm font-extrabold text-ink">${b.name}</p>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${b.status === 'paid' ? 'bg-sage/15 text-sage' : 'bg-pop/40 text-ink'}">
+                ${b.status === 'paid' ? 'Pagado' : 'Reservado'}
+              </span>
+            </div>
+            <p class="text-xs text-muted font-medium">N° ${b.numbers.join(', ')} · ${ars(b.amount)} · ${b.phone}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            ${b.status !== 'paid' ? `<button onclick="confirmBuyer('${b.id}')" class="px-3.5 py-1.5 rounded-full bg-sage hover:brightness-95 text-paper text-xs font-extrabold transition">Confirmar</button>` : ''}
+            <button onclick="releaseBuyer('${b.id}')" class="px-3.5 py-1.5 rounded-full border border-stone hover:border-coral hover:text-coral text-muted text-xs font-bold transition">Liberar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setAdminSection(sec) {
+      if (sec === 'rifas') {
+        document.getElementById('admin-raffle-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (sec === 'usuarios') {
+        document.getElementById('admin-buyers-list')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
 
@@ -1148,28 +1491,40 @@
       document.getElementById('admin-alias-label').textContent = `Alias: ${r.alias}`;
 
       const list = document.getElementById('admin-buyers-list');
-      if (!r.buyers.length) {
-        list.innerHTML = '<p class="p-6 text-center text-xs text-muted font-medium">Todavía no hay compradores registrados.</p>';
-        return;
-      }
+      if (list) {
+        if (!r.buyers.length) {
+          list.innerHTML = '<p class="p-6 text-center text-xs text-muted font-medium">Todavía no hay compradores registrados.</p>';
+          return;
+        }
 
-      list.innerHTML = r.buyers.map(b => `
-        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-0.5">
-            <div class="flex items-center gap-2">
-              <p class="text-sm font-extrabold text-ink">${b.name}</p>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${b.status === 'paid' ? 'bg-sage/15 text-sage' : 'bg-pop/40 text-ink'}">
-                ${b.status === 'paid' ? 'Pagado' : 'Reservado'}
-              </span>
+        list.innerHTML = r.buyers.map(b => `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-extrabold text-ink">${b.name}</p>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${b.status === 'paid' ? 'bg-sage/15 text-sage' : 'bg-pop/40 text-ink'}">
+                  ${b.status === 'paid' ? 'Pagado' : 'Reservado'}
+                </span>
+              </div>
+              <p class="text-xs text-muted font-medium">N° ${b.numbers.join(', ')} · ${ars(b.amount)} · ${b.phone}</p>
             </div>
-            <p class="text-xs text-muted font-medium">N° ${b.numbers.join(', ')} · ${ars(b.amount)} · ${b.phone}</p>
+            <div class="flex items-center gap-2">
+              ${b.status !== 'paid' ? `<button onclick="confirmBuyer('${b.id}')" class="px-3.5 py-1.5 rounded-full bg-sage hover:brightness-95 text-paper text-xs font-extrabold transition">Confirmar</button>` : ''}
+              <button onclick="releaseBuyer('${b.id}')" class="px-3.5 py-1.5 rounded-full border border-stone hover:border-coral hover:text-coral text-muted text-xs font-bold transition">Liberar</button>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            ${b.status !== 'paid' ? `<button onclick="confirmBuyer('${b.id}')" class="px-3.5 py-1.5 rounded-full bg-sage hover:brightness-95 text-paper text-xs font-extrabold transition">Confirmar</button>` : ''}
-            <button onclick="releaseBuyer('${b.id}')" class="px-3.5 py-1.5 rounded-full border border-stone hover:border-coral hover:text-coral text-muted text-xs font-bold transition">Liberar</button>
-          </div>
-        </div>
-      `).join('');
+        `).join('');
+      }
+    }
+
+    function setAdminSection(sec) {
+      if (sec === 'rifas') {
+        document.getElementById('admin-raffle-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (sec === 'usuarios') {
+        document.getElementById('admin-buyers-list')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     function confirmBuyer(buyerId) {
@@ -1206,12 +1561,14 @@
       document.getElementById('cfg-title').value = '';
       document.getElementById('cfg-price').value = 5000;
       document.getElementById('cfg-date').value = d.toISOString().slice(0, 10);
+      document.getElementById('cfg-time').value = '21:00';
       document.getElementById('cfg-total-numbers').value = 100;
       const cur = getRaffle();
       document.getElementById('cfg-bank').value = cur?.bank || 'Banco / Billetera Virtual';
       document.getElementById('cfg-alias').value = cur?.alias || 'colibri.sorteos';
       document.getElementById('cfg-holder').value = cur?.holder || '';
       document.getElementById('cfg-whatsapp').value = cur?.whatsapp || '+54 9 362 400-0000';
+      document.getElementById('cfg-mp-link').value = cur?.mpLink || '';
       tempCoverPhoto = '';
       tempCoverFit = 'contain';
       syncCoverPreview();
@@ -1230,11 +1587,13 @@
       document.getElementById('cfg-title').value = r.title;
       document.getElementById('cfg-price').value = r.price;
       document.getElementById('cfg-date').value = r.drawDate;
+      document.getElementById('cfg-time').value = r.drawTime || '21:00';
       document.getElementById('cfg-total-numbers').value = r.totalNumbers || Object.keys(r.numbers).length || 100;
       document.getElementById('cfg-bank').value = r.bank || 'Banco / Billetera Virtual';
       document.getElementById('cfg-alias').value = r.alias;
       document.getElementById('cfg-holder').value = r.holder;
       document.getElementById('cfg-whatsapp').value = r.whatsapp;
+      document.getElementById('cfg-mp-link').value = r.mpLink || '';
       tempCoverPhoto = r.coverPhoto || '';
       tempCoverFit = 'contain';
       syncCoverPreview();
@@ -1414,24 +1773,29 @@
       const title = document.getElementById('cfg-title').value.trim();
       const price = Math.max(100, Number(document.getElementById('cfg-price').value) || 1000);
       const drawDate = document.getElementById('cfg-date').value;
+      const drawTime = document.getElementById('cfg-time').value;
       const totalNumbers = Math.min(1000, Math.max(10, Number(document.getElementById('cfg-total-numbers').value) || 100));
       const bank = document.getElementById('cfg-bank').value.trim() || 'Banco / Billetera Virtual';
       const alias = document.getElementById('cfg-alias').value.trim();
       const holder = document.getElementById('cfg-holder').value.trim();
       const whatsapp = document.getElementById('cfg-whatsapp').value.trim();
+      const mpLink = (document.getElementById('cfg-mp-link')?.value || '').trim();
       const prizes = tempPrizes.filter(p => (p.name || '').trim() || p.photo).slice(0, 5);
 
       if (editingMode === 'new') {
         const newRaffle = {
           id: 'r' + Date.now(),
+          ownerId: currentOwnerId || 'admin',
           title,
           price,
           drawDate,
+          drawTime,
           totalNumbers,
           bank,
           alias,
           holder,
           whatsapp,
+          mpLink,
           coverPhoto: tempCoverPhoto,
           coverFit: 'contain',
           qrPhoto: tempQrPhoto,
@@ -1452,11 +1816,13 @@
         r.title = title;
         r.price = price;
         r.drawDate = drawDate;
+        r.drawTime = drawTime;
         r.totalNumbers = totalNumbers;
         r.bank = bank;
         r.alias = alias;
         r.holder = holder;
         r.whatsapp = whatsapp;
+        r.mpLink = mpLink;
         r.coverPhoto = tempCoverPhoto;
         r.coverFit = 'contain';
         r.qrPhoto = tempQrPhoto;
@@ -1687,14 +2053,22 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('.rifa-logo-slot').forEach(el => { el.innerHTML = LOGO_SVG; });
+      let logoTapCount = 0;
+      let logoTapTimer = null;
+      document.querySelectorAll('.rifa-logo-slot').forEach(el => {
+        el.innerHTML = LOGO_SVG;
+        el.addEventListener('click', () => {
+          logoTapCount++;
+          clearTimeout(logoTapTimer);
+          logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1200);
+          if (logoTapCount >= 5) {
+            logoTapCount = 0;
+            window.location.hash = '#admin';
+          }
+        });
+      });
       const handleHashRoute = () => {
         const isAdminHash = window.location.hash === '#admin';
-        const switcher = document.getElementById('mode-switcher');
-        if (switcher) {
-          switcher.classList.toggle('hidden', !isAdminHash);
-          switcher.classList.toggle('flex', isAdminHash);
-        }
         switchMode(isAdminHash ? 'admin' : 'player');
       };
       window.addEventListener('hashchange', handleHashRoute);
