@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colibrí 🎉</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            linen: '#F0F6FF',
+            paper: '#FFFFFF',
+            ink: '#172554',
+            muted: '#64748B',
+            stone: '#DBEAFE',
+            clay: '#2563EB',
+            claydark: '#1D4ED8',
+            sage: '#10B981',
+            pop: '#FACC15',
+            coral: '#F43F5E',
+          },
+          fontFamily: {
+            serif: ['Fredoka', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at top left, #e0f2fe 0%, #f0f6ff 45%, #fefce8 100%);
+      color: #172554;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-display {
+      font-family: 'Fredoka', system-ui, sans-serif;
+    }
+    .num-cell {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .num-cell:not(:disabled):hover {
+      border-color: #2563EB;
+      color: #2563EB;
+      transform: translateY(-2px) scale(1.06);
+      box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.35);
+    }
+    .num-cell:not(:disabled):active {
+      transform: scale(0.95);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-pop/50 selection:text-ink">
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-ink text-paper text-xs font-bold tracking-wide shadow-xl border-2 border-pop"></div>
+
+  <!-- HEADER JUVENIL -->
+  <header class="border-b-2 border-stone bg-paper/90 backdrop-blur-md sticky top-0 z-30 shadow-sm">
+    <div class="max-w-3xl mx-auto px-5 h-20 flex items-center justify-between">
+      <button onclick="switchMode('player')" class="flex items-center text-left group" aria-label="Colibrí">
+        <span class="rifa-logo-slot h-14 w-auto min-w-[140px] max-w-[200px] block transition-transform group-hover:scale-105"></span>
+      </button>
+
+      <div id="mode-switcher" class="hidden items-center gap-2 bg-linen p-1 rounded-full border border-stone">
+        <button id="nav-player" onclick="switchMode('player')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-clay text-paper shadow-sm transition">
+          🎟️ Participar
+        </button>
+        <button id="nav-admin" onclick="switchMode('admin')" class="px-4 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink transition">
+          ⚙️ Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- VISTA: JUGADOR / COMPRADOR (Pública)                      -->
+  <!-- ========================================================= -->
+  <main id="player-view" class="max-w-3xl w-full mx-auto px-4 sm:px-5 py-6 sm:py-8 space-y-6 flex-1">
+    <div id="player-raffle-tabs" class="hidden flex flex-wrap gap-2 justify-center"></div>
+
+    <!-- Portada e info principal -->
+    <section class="bg-paper border-2 border-stone rounded-3xl overflow-hidden shadow-md">
+      <div id="player-cover-wrap" class="hidden bg-linen border-b-2 border-stone">
+        <img id="player-cover-img" src="" alt="Portada del sorteo" class="w-full max-h-64 sm:max-h-72 object-contain mx-auto bg-linen p-2" />
+      </div>
+      <div class="p-5 sm:p-6 text-center space-y-2">
+        <span id="player-date-label" class="inline-block px-3 py-1 rounded-full bg-pop/30 text-ink text-[11px] font-extrabold uppercase tracking-wider">Sorteo abierto</span>
+        <h1 id="player-title" class="font-display text-2xl sm:text-3xl font-bold text-ink">Cargando sorteo...</h1>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <span id="player-price" class="text-xl font-extrabold text-clay">$0 ARS</span>
+          <span class="text-stone">•</span>
+          <span id="player-avail-text" class="text-sm font-bold text-sage">0 disponibles</span>
+        </div>
+        <p id="player-last-winner" class="text-xs font-semibold text-muted pt-1"></p>
+      </div>
+    </section>
+
+    <!-- Premios -->
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold text-ink text-center">🎁 Premios del sorteo</h2>
+      <div id="player-prizes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- Grilla de números -->
+    <section class="bg-paper border-2 border-stone rounded-3xl p-4 sm:p-6 shadow-md space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display text-lg font-bold text-ink">Elegí tus números</h2>
+          <p class="text-xs text-muted font-medium">Tocá los números libres para reservarlos</p>
+        </div>
+        <button type="button" onclick="pickRandom()" class="px-4 py-2 rounded-full bg-pop hover:brightness-95 text-ink text-xs font-extrabold shadow-sm transition active:scale-95">
+          🎲 Elegir al azar
+        </button>
+      </div>
+
+      <div id="number-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+
+      <!-- Barra de resumen / compra -->
+      <div class="sticky bottom-3 bg-ink text-paper rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl border-2 border-pop/80">
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider text-pop font-extrabold">Tus números</p>
+          <p id="selected-summary" class="text-sm font-bold truncate">Ningún número elegido</p>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+          <div class="text-right">
+            <p class="text-[10px] uppercase tracking-wider text-paper/70 font-bold">Total</p>
+            <p id="selected-total" class="font-display text-xl font-bold text-pop">$0</p>
+          </div>
+          <button id="btn-open-pay" onclick="openPayModal()" disabled class="px-5 py-2.5 rounded-xl bg-clay hover:bg-claydark disabled:opacity-40 disabled:cursor-not-allowed text-paper text-xs sm:text-sm font-extrabold shadow-md transition active:scale-95">
+            Reservar y Pagar
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VISTA: ADMINISTRADOR (Acceso con #admin en la URL)        -->
+  <!-- ========================================================= -->
+  <main id="admin-view" class="hidden max-w-3xl w-full mx-auto px-4 sm:px-5 py-6 sm:py-8 space-y-6 flex-1">
+    <!-- Login Admin -->
+    <section id="admin-login" class="max-w-sm mx-auto bg-paper border-2 border-stone rounded-3xl p-6 shadow-lg space-y-4">
+      <div class="text-center space-y-1">
+        <h2 class="font-display text-2xl font-bold text-ink">Panel Administrador</h2>
+        <p class="text-xs text-muted font-medium">Ingresá tu contraseña para gestionar tus sorteos</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-3">
+        <input id="login-pass" type="password" placeholder="Contraseña (demo: rifaya2026)" class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" required />
+        <p id="login-err" class="hidden text-xs font-bold text-coral"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-clay hover:bg-claydark text-paper text-sm font-extrabold shadow-sm transition">
+          Ingresar
+        </button>
+      </form>
+      <div class="pt-2 border-t border-stone text-center">
+        <button type="button" onclick="socialLogin('Google')" class="text-xs font-bold text-muted hover:text-clay">
+          Entrar en modo demo rápido
+        </button>
+      </div>
+    </section>
+
+    <!-- Panel Admin -->
+    <section id="admin-panel" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-ink">Mis Sorteos</h2>
+          <p id="admin-alias-label" class="text-xs font-bold text-muted">Alias: --</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openNewRaffleModal()" class="px-4 py-2 rounded-full bg-clay hover:bg-claydark text-paper text-xs font-extrabold shadow-sm transition">
+            + Agregar Rifa
+          </button>
+          <button type="button" onclick="logoutAdmin()" class="px-4 py-2 rounded-full border-2 border-stone hover:border-coral hover:text-coral text-muted text-xs font-bold transition">
+            Salir
+          </button>
+        </div>
+      </div>
+
+      <div id="admin-raffle-tabs" class="flex flex-wrap gap-2"></div>
+      <div id="admin-finished-banner" class="hidden bg-pop/30 border-2 border-pop rounded-2xl px-4 py-2.5 text-xs font-extrabold text-ink text-center"></div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-paper border-2 border-stone rounded-2xl p-4 text-center">
+          <p class="text-[11px] font-bold text-muted uppercase">Recaudado</p>
+          <p id="kpi-rev" class="font-display text-xl sm:text-2xl font-bold text-sage">$0</p>
+        </div>
+        <div class="bg-paper border-2 border-stone rounded-2xl p-4 text-center">
+          <p class="text-[11px] font-bold text-muted uppercase">Pagados</p>
+          <p id="kpi-sold" class="font-display text-xl sm:text-2xl font-bold text-clay">0 / 100</p>
+        </div>
+        <div class="bg-paper border-2 border-stone rounded-2xl p-4 text-center">
+          <p class="text-[11px] font-bold text-muted uppercase">Reservados</p>
+          <p id="kpi-resv" class="font-display text-xl sm:text-2xl font-bold text-amber-500">0</p>
+        </div>
+      </div>
+
+      <!-- Acciones -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="openEditModal()" class="px-4 py-2 rounded-xl bg-linen border-2 border-stone hover:border-clay text-ink text-xs font-extrabold transition">
+          ✏️ Editar rifa y premios
+        </button>
+        <button type="button" onclick="openDrawModal()" class="px-4 py-2 rounded-xl bg-coral hover:brightness-95 text-paper text-xs font-extrabold shadow-sm transition">
+          🎰 Realizar Sorteo
+        </button>
+      </div>
+
+      <!-- Compradores -->
+      <div class="bg-paper border-2 border-stone rounded-3xl overflow-hidden shadow-sm">
+        <div class="px-4 py-3 border-b-2 border-stone bg-linen">
+          <h3 class="font-display text-base font-bold text-ink">Compradores y Reservas</h3>
+        </div>
+        <div id="admin-buyers-list" class="divide-y divide-stone"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: PAGO Y COMPROBANTE                                 -->
+  <!-- ========================================================= -->
+  <div id="pay-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-paper border-2 border-stone rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between gap-2">
+        <span class="rifa-logo-slot h-10 w-auto block"></span>
+        <button type="button" onclick="closeModal('pay-modal')" class="text-xs font-bold text-muted hover:text-ink px-2 py-1">Cerrar ✕</button>
+      </div>
+
+      <div class="bg-linen border-2 border-stone rounded-2xl p-4 space-y-2 text-sm">
+        <div class="flex justify-between"><span class="text-muted font-semibold">Números</span><span id="pay-nums" class="font-extrabold text-clay"></span></div>
+        <div class="flex justify-between"><span class="text-muted font-semibold">Total</span><span id="pay-total" class="font-extrabold text-ink"></span></div>
+        <div class="border-t border-stone pt-2 space-y-1">
+          <p id="pay-bank-label" class="text-xs font-extrabold text-ink">Banco / Billetera Virtual</p>
+          <div class="flex items-center justify-between gap-2 bg-paper border border-stone rounded-xl px-3 py-2">
+            <span id="pay-alias" class="text-xs font-extrabold text-clay truncate"></span>
+            <button type="button" onclick="copyAlias()" class="shrink-0 px-2.5 py-1 rounded-full bg-clay text-paper text-[11px] font-bold">Copiar</button>
+          </div>
+          <p class="text-[11px] text-muted font-medium">Titular: <span id="pay-holder" class="font-bold text-ink"></span></p>
+        </div>
+        <div id="pay-qr-wrap" class="hidden pt-2 text-center">
+          <img id="pay-qr-img" src="" alt="QR de pago" class="w-40 h-40 mx-auto object-contain rounded-xl border border-stone bg-white p-1" />
+        </div>
+      </div>
+
+      <form id="pay-form" onsubmit="confirmReservation(event)" class="space-y-3">
+        <input id="buyer-name" type="text" placeholder="Tu nombre y apellido" required class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        <input id="buyer-phone" type="tel" placeholder="Tu WhatsApp" required class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        <button type="submit" class="w-full py-3 rounded-2xl bg-sage hover:brightness-95 text-paper text-sm font-extrabold shadow-md transition active:scale-95">
+          Confirmar y descargar comprobante
+        </button>
+      </form>
+
+      <div id="pay-success-panel" class="hidden text-center space-y-3 bg-sage/10 border-2 border-sage/30 rounded-2xl p-4">
+        <p class="font-display text-lg font-bold text-sage">¡Reserva registrada! 🎉</p>
+        <p class="text-xs text-ink font-medium">Se descargó <span id="pay-receipt-filename" class="font-bold"></span>. Envialo por WhatsApp junto al comprobante de transferencia.</p>
+        <div class="flex flex-col gap-2">
+          <a id="btn-send-wa" href="#" target="_blank" rel="noopener" class="w-full py-2.5 rounded-xl bg-sage hover:brightness-95 text-paper text-sm font-extrabold shadow-sm">
+            Enviar por WhatsApp
+          </a>
+          <button type="button" onclick="downloadLastReceipt()" class="text-xs font-bold text-clay hover:underline">
+            Descargar comprobante nuevamente
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: AGREGAR / EDITAR RIFA                              -->
+  <!-- ========================================================= -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-paper border-2 border-stone rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 id="edit-modal-heading" class="font-display text-xl font-bold text-ink">Editar rifa ✏️</h3>
+        <button type="button" onclick="closeModal('edit-modal')" class="text-xs font-bold text-muted hover:text-ink">Cerrar ✕</button>
+      </div>
+      <form onsubmit="saveConfig(event)" class="space-y-3">
+        <input id="cfg-title" type="text" placeholder="Título del sorteo" required class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="text-[10px] font-bold text-muted uppercase">Precio (ARS)</label>
+            <input id="cfg-price" type="number" min="100" required class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-muted uppercase">Fecha sorteo</label>
+            <input id="cfg-date" type="date" class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-muted uppercase">Cant. números</label>
+            <input id="cfg-total-numbers" type="number" min="10" max="1000" value="100" required class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="cfg-bank" type="text" placeholder="Banco o Billetera Virtual" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
+          <input id="cfg-alias" type="text" placeholder="Alias o CBU/CVU" required class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="cfg-holder" type="text" placeholder="Titular de la cuenta" required class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
+          <input id="cfg-whatsapp" type="text" placeholder="WhatsApp (+54 9 ...)" required class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
+        </div>
+
+        <!-- Portada -->
+        <div class="bg-linen border-2 border-stone rounded-2xl p-3 space-y-2">
+          <p class="text-xs font-extrabold text-ink">📸 Foto de portada (opcional)</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="cfg-cover-input" type="file" accept="image/*" onchange="handleCoverPhotoUpload(event)" class="text-[11px] text-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-clay file:text-paper cursor-pointer" />
+            <img id="cfg-cover-preview" src="" alt="Portada" class="hidden w-16 h-11 rounded-xl object-contain p-0.5 border border-stone bg-white" />
+            <button id="btn-clear-cover" type="button" onclick="clearCoverPhoto()" class="hidden text-xs font-bold text-coral hover:underline">Quitar</button>
+          </div>
+        </div>
+
+        <!-- QR de pago -->
+        <div class="bg-linen border-2 border-stone rounded-2xl p-3 space-y-2">
+          <p class="text-xs font-extrabold text-ink">📱 QR de pago (opcional)</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="cfg-qr-input" type="file" accept="image/*" onchange="handleQrPhotoUpload(event)" class="text-[11px] text-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-clay file:text-paper cursor-pointer" />
+            <img id="cfg-qr-preview" src="" alt="QR" class="hidden w-12 h-12 rounded-lg object-contain border border-stone bg-white" />
+            <button id="btn-clear-qr" type="button" onclick="clearQrPhoto()" class="hidden text-xs font-bold text-coral hover:underline">Quitar</button>
+          </div>
+        </div>
+
+        <!-- Premios -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-extrabold text-ink">🎁 Premios (máx. 5)</p>
+            <button id="btn-add-prize" type="button" onclick="addPrizeRow()" class="text-xs font-bold text-clay hover:underline">+ Agregar premio</button>
+          </div>
+          <div id="cfg-prizes-list" class="space-y-2"></div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-2xl bg-clay hover:bg-claydark text-paper text-sm font-extrabold shadow-md transition">
+          Guardar rifa
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- OVERLAY: VIDEO DEL COLIBRÍ CON FONDO VERDE TRANSPARENTE   -->
+  <!-- ========================================================= -->
+  <div id="winner-video-overlay" class="hidden fixed inset-0 z-[70] bg-ink/40 backdrop-blur-[2px] flex items-center justify-center p-4 pointer-events-none">
+    <div class="relative w-full max-w-2xl aspect-video flex items-center justify-center">
+      <video id="winner-video-src" src="colibri-ganador.mp4" playsinline muted preload="auto" crossorigin="anonymous" class="hidden"></video>
+      <canvas id="winner-video-canvas" class="w-full h-full object-contain drop-shadow-2xl"></canvas>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: SORTEO (Del último premio hasta el 1° Premio)      -->
+  <!-- ========================================================= -->
+  <div id="draw-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-paper border-2 border-stone rounded-3xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 text-center space-y-5 shadow-2xl animate-fade-up">
+      <div>
+        <p class="text-xs uppercase tracking-wider font-bold text-muted">🎰 Sorteo en orden inverso</p>
+        <p id="draw-current-prize-label" class="font-display text-xl font-bold text-clay mt-1">Listo para sortear</p>
+      </div>
+      <div class="w-32 h-32 mx-auto rounded-full border-4 border-pop flex items-center justify-center bg-gradient-to-br from-clay to-sky-400 shadow-xl">
+        <span id="draw-ball" class="font-display text-5xl font-bold text-paper drop-shadow">--</span>
+      </div>
+      <div id="draw-result" class="hidden space-y-2 bg-sage/10 border-2 border-sage/30 rounded-2xl p-4">
+        <p id="draw-prize-won-badge" class="text-[11px] uppercase tracking-wider text-sage font-extrabold">🏆 ¡Ganador/a!</p>
+        <p id="draw-winner" class="font-display text-2xl font-bold text-ink">--</p>
+        <p id="draw-number-label" class="text-xs font-bold text-clay">--</p>
+        <button type="button" onclick="downloadLastWinnerCard()" class="w-full mt-1 py-2 px-3 rounded-full bg-amber-400 hover:bg-amber-500 text-ink text-xs font-extrabold shadow-sm transition active:scale-95">
+          🎉 Descargar imagen de felicitación
+        </button>
+      </div>
+      <div id="draw-history" class="hidden text-left space-y-1.5 pt-2 border-t border-stone">
+        <p class="text-[10px] uppercase tracking-wider font-extrabold text-muted">Ganadores de esta ronda</p>
+        <div id="draw-history-list" class="space-y-1.5"></div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button id="btn-spin" onclick="runDraw()" class="w-full py-3 rounded-2xl bg-coral hover:brightness-95 text-paper text-sm font-extrabold shadow-md transition active:scale-95">
+          🎉 Sortear siguiente premio
+        </button>
+        <button onclick="closeModal('draw-modal')" class="text-xs font-bold text-muted hover:text-ink py-1">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'colibri_rifas_v1';
+    const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000;
+
+    // SVG de respaldo (se muestra si el archivo externo no se encuentra en la vista previa)
+    const FALLBACK_LOGO_SVG = `<svg viewBox="0 0 120 120" class="h-full w-full" xmlns="http://www.w3.org/2000/svg" aria-label="Colibrí">
+      <path d="M58 58 C42 26, 20 12, 12 20 C24 38, 30 50, 48 62 Z" fill="#00A8FF" stroke="#001D6E" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M54 62 C34 40, 12 34, 8 44 C22 56, 32 62, 50 68 Z" fill="#FACC15" stroke="#001D6E" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M52 68 C34 56, 16 56, 14 66 C28 74, 38 76, 52 74 Z" fill="#FACC15" stroke="#001D6E" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M46 78 C28 84, 16 98, 18 108 C32 98, 42 90, 54 80 Z" fill="#00A8FF" stroke="#001D6E" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M54 78 C42 90, 36 104, 42 110 C50 98, 56 88, 62 76 Z" fill="#FACC15" stroke="#001D6E" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M50 74 C52 52, 68 42, 86 46 C76 58, 70 74, 56 84 Z" fill="#FFFFFF" stroke="#001D6E" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M50 70 C54 54, 66 46, 82 48 C70 54, 60 62, 54 76 Z" fill="#00A8FF" stroke="#001D6E" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M62 48 C68 38, 82 36, 94 42 C82 44, 72 48, 64 56 Z" fill="#0038A8" stroke="#001D6E" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="77" cy="46" r="4.5" fill="#001D6E"/>
+      <circle cx="78.5" cy="44.8" r="1.5" fill="#FFFFFF"/>
+      <path d="M90 42 L106 44 L91 49 Z" fill="#00A8FF" stroke="#001D6E" stroke-width="2.5" stroke-linejoin="round"/>
+      <g transform="translate(86,46) rotate(28)">
+        <rect x="0" y="0" width="24" height="16" rx="3" fill="#FACC15" stroke="#001D6E" stroke-width="2.5"/>
+        <circle cx="12" cy="8" r="3" fill="#001D6E"/>
+      </g>
+    </svg>`;
+
+    // Intenta cargar el archivo original; si no está disponible en la vista previa, usa el SVG de respaldo
+    const LOGO_SRC = 'colibri color.svg';
+    const LOGO_SVG = `<img src="${LOGO_SRC}" alt="Colibrí" class="h-full w-full object-contain" onerror="this.onerror=null; this.outerHTML=FALLBACK_LOGO_SVG;" />`;
+    const RECEIPT_BG_SRC = 'comprobante.jpg';
+    const WINNER_VIDEO_SRC = 'colibri-ganador.mp4';
+    function getPadLength(total) {
+      return total > 100 ? String(total - 1).length : 2;
+    }
+
+    function buildEmptyNumbers(total = 100) {
+      const numbers = {};
+      const pad = getPadLength(total);
+      for (let i = 0; i < total; i++) {
+        numbers[String(i).padStart(pad, '0')] = { status: 'available', buyerId: null };
+      }
+      return numbers;
+    }
+
+    function defaultState() {
+      const d = new Date();
+      d.setDate(d.getDate() + 5);
+      const numbers = buildEmptyNumbers();
+      const buyers = [
+        { id: 'b1', name: 'Martín Gómez', phone: '3624 213341', numbers: ['03', '17', '42'], amount: 15000, status: 'paid' },
+        { id: 'b2', name: 'Sofía Martínez', phone: '11 55329901', numbers: ['07', '25'], amount: 10000, status: 'paid' },
+        { id: 'b3', name: 'Valentina Ruiz', phone: '341 5127743', numbers: ['19', '64'], amount: 10000, status: 'reserved' },
+      ];
+      buyers.forEach(b => b.numbers.forEach(n => {
+        numbers[n] = { status: b.status === 'paid' ? 'sold' : 'reserved', buyerId: b.id };
+      }));
+      return {
+        adminPass: 'rifaya2026',
+        activeRaffleId: 'r1',
+        raffles: [
+          {
+            id: 'r1',
+            title: 'iPhone 16 Pro Max 256GB',
+            price: 5000,
+            drawDate: d.toISOString().slice(0, 10),
+            bank: 'Banco / Billetera Virtual',
+            alias: 'colibri.sorteos.mp',
+            holder: 'Damián Veronese',
+            whatsapp: '+54 9 362 400-0000',
+            coverPhoto: '',
+            coverFit: 'contain',
+            qrPhoto: '',
+            prizes: [
+              { name: 'iPhone 16 Pro Max', photo: '', fit: 'contain' },
+              { name: 'Auriculares Bluetooth', photo: '', fit: 'contain' },
+            ],
+            numbers,
+            buyers,
+            lastWinner: { name: 'Andrea Morales', number: '47' },
+            winners: [],
+            finishedAt: null,
+          }
+        ],
+      };
+    }
+
+    function cleanupExpiredRaffles(st) {
+      const now = Date.now();
+      const before = st.raffles.length;
+      st.raffles = st.raffles.filter(r => !r.finishedAt || (now - r.finishedAt) < FORTY_EIGHT_HOURS_MS);
+      if (st.raffles.length !== before) {
+        if (!st.raffles.find(r => r.id === st.activeRaffleId)) {
+          st.activeRaffleId = st.raffles[0]?.id || null;
+        }
+      }
+      return st;
+    }
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : defaultState();
+        return cleanupExpiredRaffles(parsed);
+      } catch {
+        return defaultState();
+      }
+    })();
+
+    function getRaffle() {
+      return state.raffles.find(r => r.id === state.activeRaffleId) || state.raffles[0] || null;
+    }
+
+    let selected = [];
+    let isAdmin = false;
+    let adminProvider = '';
+    let editingMode = 'edit'; // 'edit' | 'new'
+    let tempPrizes = [];
+    let tempCoverPhoto = '';
+    let tempCoverFit = 'contain';
+    let tempQrPhoto = '';
+    let lastReceiptDataUrl = '';
+    let lastReceiptFilename = '';
+    let drawQueue = [];
+    let lastDrawnWinner = null;
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function ars(n) {
+      return '$' + Number(n || 0).toLocaleString('es-AR');
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function switchMode(mode) {
+      const pView = document.getElementById('player-view');
+      const aView = document.getElementById('admin-view');
+      const navP = document.getElementById('nav-player');
+      const navA = document.getElementById('nav-admin');
+      if (!pView || !aView) return;
+      if (mode === 'player') {
+        pView.classList.remove('hidden');
+        aView.classList.add('hidden');
+        if (navP) navP.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-clay text-paper shadow-sm transition';
+        if (navA) navA.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink transition';
+        renderPlayer();
+      } else {
+        pView.classList.add('hidden');
+        aView.classList.remove('hidden');
+        if (navA) navA.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-clay text-paper shadow-sm transition';
+        if (navP) navP.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink transition';
+        renderAdmin();
+      }
+    }
+
+    function selectRaffle(id) {
+      state.activeRaffleId = id;
+      selected = [];
+      save();
+      renderPlayer();
+      renderAdmin();
+    }
+
+    /* ================= JUGADOR ================= */
+    function renderPlayer() {
+      cleanupExpiredRaffles(state);
+      const tabsEl = document.getElementById('player-raffle-tabs');
+      if (state.raffles.length > 1) {
+        tabsEl.classList.remove('hidden');
+        tabsEl.innerHTML = state.raffles.map(r => `
+          <button onclick="selectRaffle('${r.id}')" class="px-4 py-1.5 rounded-full text-xs font-bold border-2 transition ${r.id === state.activeRaffleId ? 'bg-clay text-paper border-clay' : 'bg-paper text-ink border-stone hover:border-clay'}">
+            ${r.title}
+          </button>
+        `).join('');
+      } else {
+        tabsEl.classList.add('hidden');
+      }
+
+      const r = getRaffle();
+      if (!r) {
+        document.getElementById('player-title').textContent = 'No hay sorteos activos';
+        document.getElementById('player-price').textContent = '$0 ARS';
+        document.getElementById('player-avail-text').textContent = '0 disponibles';
+        document.getElementById('player-cover-wrap').classList.add('hidden');
+        document.getElementById('player-prizes-grid').innerHTML = '';
+        document.getElementById('number-grid').innerHTML = '';
+        return;
+      }
+
+      const coverWrap = document.getElementById('player-cover-wrap');
+      const coverImg = document.getElementById('player-cover-img');
+      if (r.coverPhoto) {
+        coverImg.src = r.coverPhoto;
+        coverImg.className = 'w-full max-h-64 sm:max-h-72 object-contain mx-auto bg-linen p-2';
+        coverWrap.classList.remove('hidden');
+      } else {
+        coverImg.src = '';
+        coverWrap.classList.add('hidden');
+      }
+
+      document.getElementById('player-title').textContent = r.title;
+      document.getElementById('player-price').textContent = ars(r.price) + ' ARS';
+      const [y, m, d] = (r.drawDate || '').split('-');
+      document.getElementById('player-date-label').textContent = d ? `Sorteo · ${d}/${m}/${y}` : 'Sorteo abierto';
+
+      const avail = Object.values(r.numbers).filter(x => x.status === 'available').length;
+      document.getElementById('player-avail-text').textContent = `${avail} disponibles`;
+
+      // Render up to 5 prizes with photos — 1° PREMIO resaltado a ancho completo
+      const prizes = (r.prizes || []).slice(0, 5);
+      document.getElementById('player-prizes-grid').innerHTML = prizes.map((p, idx) => {
+        const isFirst = idx === 0;
+        if (isFirst) {
+          return `
+            <div class="sm:col-span-2 bg-gradient-to-br from-amber-50 via-white to-sky-50 border-2 border-amber-400 rounded-3xl p-4 text-center flex flex-col items-center gap-3 shadow-md">
+              <span class="px-3 py-1 rounded-full bg-amber-400 text-ink text-[11px] font-black uppercase tracking-wider shadow-sm">
+                ⭐ 1° PREMIO MAYOR
+              </span>
+              ${p.photo
+                ? `<img src="${p.photo}" alt="${p.name}" class="w-full max-h-56 object-contain rounded-2xl bg-white p-2 border border-amber-200" onerror="this.style.display='none'" />`
+                : `<div class="w-full h-36 rounded-2xl bg-paper border border-dashed border-amber-300 flex items-center justify-center text-5xl">🏆</div>`
+              }
+              <p class="font-display text-xl sm:text-2xl font-bold text-ink leading-tight">${p.name}</p>
+            </div>
+          `;
+        }
+        return `
+          <div class="bg-linen border-2 border-stone rounded-2xl p-3 text-left flex flex-col gap-2">
+            ${p.photo
+              ? `<img src="${p.photo}" alt="${p.name}" class="w-full h-32 object-contain rounded-xl bg-white p-1.5" onerror="this.style.display='none'" />`
+              : `<div class="w-full h-32 rounded-xl bg-paper border border-dashed border-stone flex items-center justify-center text-3xl">🎁</div>`
+            }
+            <p class="text-xs font-extrabold text-ink leading-tight">${idx + 1}° Premio: ${p.name}</p>
+          </div>
+        `;
+      }).join('');
+
+      const grid = document.getElementById('number-grid');
+      const totalNums = Object.keys(r.numbers).length;
+      const pad = getPadLength(totalNums);
+      let html = '';
+      for (let i = 0; i < totalNums; i++) {
+        const key = String(i).padStart(pad, '0');
+        const info = r.numbers[key];
+        const isSel = selected.includes(key);
+        let cls = 'bg-paper text-ink border-stone cursor-pointer';
+        let dis = '';
+        if (isSel) {
+          cls = 'bg-clay text-paper border-clay font-bold shadow-md scale-[1.03]';
+        } else if (info.status !== 'available' || r.finishedAt) {
+          cls = 'bg-stone/60 text-muted/70 border-stone cursor-not-allowed line-through';
+          dis = 'disabled';
+        }
+        html += `<button onclick="toggleNum('${key}')" ${dis} class="num-cell h-10 rounded-xl border-2 text-xs sm:text-sm font-bold flex items-center justify-center ${cls}">${key}</button>`;
+      }
+      grid.innerHTML = html;
+
+      const summary = document.getElementById('selected-summary');
+      const totalEl = document.getElementById('selected-total');
+      const btn = document.getElementById('btn-open-pay');
+
+      if (selected.length === 0) {
+        summary.textContent = r.finishedAt ? 'Sorteo finalizado' : 'Ningún número elegido';
+        totalEl.textContent = '$0';
+        btn.disabled = true;
+      } else {
+        summary.textContent = selected.slice().sort().join(', ');
+        totalEl.textContent = ars(selected.length * r.price);
+        btn.disabled = false;
+      }
+
+      document.getElementById('player-last-winner').textContent = r.lastWinner
+        ? `🏆 Último ganador: ${r.lastWinner.name} (N° ${r.lastWinner.number})`
+        : '✨ Sorteo inaugural';
+    }
+
+    function toggleNum(key) {
+      const r = getRaffle();
+      if (!r || r.finishedAt || r.numbers[key]?.status !== 'available') return;
+      const idx = selected.indexOf(key);
+      if (idx === -1) selected.push(key);
+      else selected.splice(idx, 1);
+      renderPlayer();
+    }
+
+    function pickRandom() {
+      const r = getRaffle();
+      if (!r || r.finishedAt) return toast('Este sorteo ya finalizó');
+      const avail = Object.keys(r.numbers).filter(k => r.numbers[k].status === 'available' && !selected.includes(k));
+      if (!avail.length) return toast('No quedan números libres');
+      const chosen = avail[Math.floor(Math.random() * avail.length)];
+      selected.push(chosen);
+      renderPlayer();
+      toast(`🎲 Agregado el N° ${chosen}`);
+    }
+
+    function openPayModal() {
+      const r = getRaffle();
+      if (!r || !selected.length) return;
+      document.getElementById('pay-nums').textContent = selected.slice().sort().join(', ');
+      document.getElementById('pay-total').textContent = ars(selected.length * r.price) + ' ARS';
+      const bankLabel = document.getElementById('pay-bank-label');
+      if (bankLabel) bankLabel.textContent = r.bank || 'Banco o Billetera Virtual';
+      document.getElementById('pay-alias').textContent = r.alias;
+      document.getElementById('pay-holder').textContent = r.holder;
+      const qrWrap = document.getElementById('pay-qr-wrap');
+      const qrImg = document.getElementById('pay-qr-img');
+      if (qrWrap && qrImg) {
+        if (r.qrPhoto) {
+          qrImg.src = r.qrPhoto;
+          qrWrap.classList.remove('hidden');
+        } else {
+          qrImg.src = '';
+          qrWrap.classList.add('hidden');
+        }
+      }
+      document.getElementById('pay-form').classList.remove('hidden');
+      document.getElementById('pay-success-panel').classList.add('hidden');
+      document.getElementById('pay-modal').classList.remove('hidden');
+    }
+
+    function copyAlias() {
+      const alias = document.getElementById('pay-alias')?.textContent || '';
+      if (!alias) return;
+      const ta = document.createElement('textarea');
+      ta.value = alias;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('📋 Alias copiado: ' + alias);
+      } catch {
+        toast('No se pudo copiar el alias');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function loadImageSafe(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function drawContainedImage(ctx, img, x, y, w, h) {
+      const ratio = Math.min(w / img.width, h / img.height);
+      const dw = img.width * ratio;
+      const dh = img.height * ratio;
+      const dx = x + (w - dw) / 2;
+      const dy = y + (h - dh) / 2;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    }
+
+    async function generateReceiptPNG(buyer, raffle) {
+      const canvas = document.createElement('canvas');
+      const prizesWithPhotos = (raffle.prizes || []).filter(p => p.photo).slice(0, 5);
+      const hasPrizePhotos = prizesWithPhotos.length > 0;
+      const bgImg = await loadImageSafe(RECEIPT_BG_SRC);
+
+      canvas.width = 1125;
+      canvas.height = 2436;
+      const ctx = canvas.getContext('2d');
+
+      if (bgImg) {
+        // Usa la plantilla vertical 1125x2436 subida como fondo exacto
+        ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+      } else {
+        // Respaldo visual si la imagen no está en la misma carpeta
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, '#F59E0B');
+        grad.addColorStop(0.14, '#FFFFFF');
+        grad.addColorStop(0.92, '#FFFFFF');
+        grad.addColorStop(1, '#0054C7');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // 1) TÍTULO DE COMPROBANTE
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0054C7';
+      ctx.font = '800 34px Inter, Arial, sans-serif';
+      ctx.fillText('COMPROBANTE DE RESERVA', 562.5, 420);
+
+      // 2) RECUADRO DESTACADO: Número(s) comprado(s)
+      drawRoundRect(ctx, 100, 470, 925, 220, 44);
+      ctx.fillStyle = '#FEF08A';
+      ctx.fill();
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      ctx.fillStyle = '#92400E';
+      ctx.font = '800 28px Inter, Arial, sans-serif';
+      ctx.fillText('TU NÚMERO COMPRADO', 562.5, 535);
+      ctx.fillStyle = '#172554';
+      const numsText = buyer.numbers.join(' · ');
+      ctx.font = numsText.length > 22
+        ? '900 52px Fredoka, Inter, Arial, sans-serif'
+        : '900 76px Fredoka, Inter, Arial, sans-serif';
+      ctx.fillText(numsText, 562.5, 632);
+
+      // 3) RECUADRO DE DATOS PERSONALES Y DE PAGO
+      drawRoundRect(ctx, 100, 740, 925, hasPrizePhotos ? 1080 : 1220, 44);
+      ctx.fillStyle = 'rgba(248, 251, 255, 0.96)';
+      ctx.fill();
+      ctx.strokeStyle = '#BFDBFE';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      const dateStr = new Date().toLocaleString('es-AR', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit',
+      });
+
+      const rows = [
+        { label: 'Sorteo', value: String(raffle.title || 'Sorteo').slice(0, 28), color: '#0F172A', size: 36 },
+        { label: 'Comprador', value: buyer.name || '-', color: '#0F172A', size: 38 },
+        { label: 'WhatsApp', value: buyer.phone || '-', color: '#0F172A', size: 36 },
+        { label: 'Total a transferir', value: ars(buyer.amount) + ' ARS', color: '#0054C7', size: 44 },
+        { label: 'Banco / Billetera', value: raffle.bank || 'Transferencia', color: '#0F172A', size: 32 },
+        { label: 'Alias / CBU', value: raffle.alias, color: '#0F172A', size: 36 },
+        { label: 'Titular', value: raffle.holder, color: '#0F172A', size: 34 },
+        { label: 'Fecha y hora', value: dateStr, color: '#475569', size: 30 },
+      ];
+
+      let y = 845;
+      const stepY = hasPrizePhotos ? 120 : 138;
+      rows.forEach((row, idx) => {
+        ctx.fillStyle = '#64748B';
+        ctx.font = '700 28px Inter, Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(row.label, 150, y);
+
+        ctx.fillStyle = row.color;
+        ctx.font = `800 ${row.size}px Inter, Arial, sans-serif`;
+        ctx.textAlign = 'right';
+        ctx.fillText(String(row.value).slice(0, 30), 975, y);
+
+        if (idx < rows.length - 1) {
+          ctx.beginPath();
+          ctx.moveTo(150, y + 40);
+          ctx.lineTo(975, y + 40);
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        y += stepY;
+      });
+
+      // 4) MINIATURAS DE LOS PREMIOS
+      if (hasPrizePhotos) {
+        const by = 1885;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#172554';
+        ctx.font = '800 28px Inter, Arial, sans-serif';
+        ctx.fillText('PREMIOS DEL SORTEO', 562.5, by - 26);
+
+        const count = prizesWithPhotos.length;
+        const gap = 18;
+        const maxW = 920;
+        const boxW = Math.min(180, Math.floor((maxW - gap * (count - 1)) / count));
+        const boxH = 150;
+        const startX = (canvas.width - (boxW * count + gap * (count - 1))) / 2;
+
+        const loaded = await Promise.all(prizesWithPhotos.map(p => loadImageSafe(p.photo)));
+        loaded.forEach((img, idx) => {
+          const bx = startX + idx * (boxW + gap);
+          drawRoundRect(ctx, bx, by, boxW, boxH, 20);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.strokeStyle = idx === 0 ? '#F59E0B' : '#CBD5E1';
+          ctx.lineWidth = idx === 0 ? 5 : 3;
+          ctx.stroke();
+          if (img) drawContainedImage(ctx, img, bx + 8, by + 8, boxW - 16, boxH - 16);
+        });
+      }
+
+      // 5) PIE DE COMPROBANTE
+      drawRoundRect(ctx, 130, 2110, 865, 130, 65);
+      ctx.fillStyle = '#FEF08A';
+      ctx.fill();
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#78350F';
+      ctx.font = '800 28px Inter, Arial, sans-serif';
+      ctx.fillText('Enviá esta imagen al WhatsApp del organizador', 562.5, 2168);
+      ctx.fillStyle = '#0054C7';
+      ctx.font = 'bold 24px Inter, Arial, sans-serif';
+      ctx.fillText('Colibrí de la suerte · Comprobante oficial', 562.5, 2210);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    async function generateWinnerCardPNG(winnerData, raffle) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 960;
+      const ctx = canvas.getContext('2d');
+
+      // Fondo degradado festivo
+      const bg = ctx.createLinearGradient(0, 0, 800, 960);
+      bg.addColorStop(0, '#0F172A');
+      bg.addColorStop(0.5, '#1E3A8A');
+      bg.addColorStop(1, '#0284C7');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 800, 960);
+
+      // Marco dorado interior
+      drawRoundRect(ctx, 28, 28, 744, 904, 34);
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      // Encabezado
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FACC15';
+      ctx.font = '900 24px Inter, Arial, sans-serif';
+      ctx.fillText('COLIBRÍ', 400, 92);
+
+      // Logotipo colibri color.svg con fondo transparente en la esquina superior derecha de la tarjeta
+      const winnerLogo = await loadImageSafe(LOGO_SRC);
+      if (winnerLogo) {
+        drawContainedImage(ctx, winnerLogo, 646, 48, 108, 72);
+      }
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 52px Fredoka, Inter, Arial, sans-serif';
+      ctx.fillText('¡FELICITACIONES!', 400, 158);
+
+      // Etiqueta premio
+      drawRoundRect(ctx, 180, 186, 440, 48, 24);
+      ctx.fillStyle = '#FACC15';
+      ctx.fill();
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '900 22px Inter, Arial, sans-serif';
+      ctx.fillText(`${winnerData.prizeIndex + 1}° PREMIO`, 400, 218);
+
+      // Foto del premio (sin recortes)
+      drawRoundRect(ctx, 100, 260, 600, 340, 28);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      const prizeImg = await loadImageSafe(winnerData.prizePhoto);
+      if (prizeImg) {
+        drawContainedImage(ctx, prizeImg, 118, 278, 564, 304);
+      } else {
+        ctx.font = '120px serif';
+        ctx.fillText('🏆', 400, 465);
+      }
+
+      // Nombre del premio
+      ctx.fillStyle = '#E0F2FE';
+      ctx.font = 'bold 28px Fredoka, Inter, Arial, sans-serif';
+      ctx.fillText(String(winnerData.prizeName || 'Premio').slice(0, 38), 400, 648);
+
+      // Datos del ganador (sin celular)
+      drawRoundRect(ctx, 90, 682, 620, 186, 26);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(250,204,21,0.7)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#FDE68A';
+      ctx.font = '800 18px Inter, Arial, sans-serif';
+      ctx.fillText('GANADOR/A', 400, 722);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 44px Fredoka, Inter, Arial, sans-serif';
+      ctx.fillText(String(winnerData.name || 'Participante').slice(0, 26), 400, 778);
+
+      ctx.fillStyle = '#FACC15';
+      ctx.font = '900 32px Inter, Arial, sans-serif';
+      ctx.fillText(`N° ${winnerData.number}`, 400, 832);
+
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '600 18px Inter, Arial, sans-serif';
+      ctx.fillText(`${raffle.title} · ${new Date().toLocaleDateString('es-AR')}`, 400, 904);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    async function downloadLastWinnerCard() {
+      const r = getRaffle();
+      if (!r || !lastDrawnWinner) return;
+      const dataUrl = await generateWinnerCardPNG(lastDrawnWinner, r);
+      triggerDownload(dataUrl, `ganador-premio-${lastDrawnWinner.prizeIndex + 1}-n${lastDrawnWinner.number}.png`);
+      toast('🎉 Imagen de felicitación descargada');
+    }
+
+    async function downloadWinnerCardByIndex(idx) {
+      const r = getRaffle();
+      if (!r || !r.winners || !r.winners[idx]) return;
+      const w = r.winners[idx];
+      const dataUrl = await generateWinnerCardPNG(w, r);
+      triggerDownload(dataUrl, `ganador-premio-${w.prizeIndex + 1}-n${w.number}.png`);
+      toast('🎉 Imagen de felicitación descargada');
+    }
+
+    function triggerDownload(dataUrl, filename) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function downloadLastReceipt() {
+      if (!lastReceiptDataUrl || !lastReceiptFilename) return;
+      triggerDownload(lastReceiptDataUrl, lastReceiptFilename);
+      toast('📥 Imagen PNG descargada');
+    }
+
+    async function confirmReservation(e) {
+      e.preventDefault();
+      const r = getRaffle();
+      if (!r) return;
+      const name = document.getElementById('buyer-name').value.trim();
+      const phone = document.getElementById('buyer-phone').value.trim();
+      const nums = selected.slice().sort();
+      const amount = nums.length * r.price;
+      const id = 'b' + Date.now();
+      const buyer = { id, name, phone, numbers: nums, amount, status: 'reserved' };
+
+      r.buyers.unshift(buyer);
+      nums.forEach(n => { r.numbers[n] = { status: 'reserved', buyerId: id }; });
+      save();
+
+      // Generar y descargar automáticamente la imagen PNG del comprobante
+      const code = String(Date.now()).slice(-4);
+      lastReceiptFilename = `comprobante-colibri-${code}.png`;
+      lastReceiptDataUrl = await generateReceiptPNG(buyer, r);
+      triggerDownload(lastReceiptDataUrl, lastReceiptFilename);
+
+      // Mostrar panel de confirmación con enlace directo al WhatsApp del organizador
+      const waDigits = (r.whatsapp || '').replace(/\D/g, '');
+      document.getElementById('pay-receipt-filename').textContent = lastReceiptFilename;
+      document.getElementById('btn-send-wa').href = `https://wa.me/${waDigits}`;
+      document.getElementById('pay-form').classList.add('hidden');
+      document.getElementById('pay-success-panel').classList.remove('hidden');
+
+      selected = [];
+      document.getElementById('buyer-name').value = '';
+      document.getElementById('buyer-phone').value = '';
+      renderPlayer();
+      toast('📥 Comprobante PNG descargado. ¡Ahora envialo por WhatsApp!');
+    }
+
+    /* ================= ADMIN ================= */
+    function handleLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('login-pass').value;
+      const err = document.getElementById('login-err');
+      if (pass === state.adminPass) {
+        isAdmin = true;
+        adminProvider = 'admin';
+        err.classList.add('hidden');
+        document.getElementById('login-pass').value = '';
+        renderAdmin();
+      } else {
+        err.textContent = 'Contraseña incorrecta (rifaya2026)';
+        err.classList.remove('hidden');
+      }
+    }
+
+    function socialLogin(provider) {
+      isAdmin = true;
+      adminProvider = provider;
+      toast(`✅ Sesión iniciada con ${provider} (demo)`);
+      renderAdmin();
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      adminProvider = '';
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      cleanupExpiredRaffles(state);
+      const loginSec = document.getElementById('admin-login');
+      const panelSec = document.getElementById('admin-panel');
+      if (!isAdmin) {
+        loginSec.classList.remove('hidden');
+        panelSec.classList.add('hidden');
+        return;
+      }
+      loginSec.classList.add('hidden');
+      panelSec.classList.remove('hidden');
+
+      const tabsEl = document.getElementById('admin-raffle-tabs');
+      tabsEl.innerHTML = state.raffles.map(item => `
+        <button onclick="selectRaffle('${item.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border-2 transition ${item.id === state.activeRaffleId ? 'bg-clay text-paper border-clay' : 'bg-linen text-ink border-stone hover:border-clay'}">
+          ${item.title}${item.finishedAt ? ' (Finalizada)' : ''}
+        </button>
+      `).join('') || '<p class="text-xs text-muted font-medium">No hay sorteos. Tocá "+ Agregar Rifa" para crear uno.</p>';
+
+      const r = getRaffle();
+      const banner = document.getElementById('admin-finished-banner');
+      if (!r) {
+        document.getElementById('kpi-rev').textContent = '$0';
+        document.getElementById('kpi-sold').textContent = '0 / 100';
+        document.getElementById('kpi-resv').textContent = '0';
+        document.getElementById('admin-alias-label').textContent = 'Alias: --';
+        document.getElementById('admin-buyers-list').innerHTML = '<p class="p-6 text-center text-xs text-muted font-medium">Creá una rifa para ver los compradores.</p>';
+        banner.classList.add('hidden');
+        return;
+      }
+
+      if (r.finishedAt) {
+        const msLeft = Math.max(0, FORTY_EIGHT_HOURS_MS - (Date.now() - r.finishedAt));
+        const hoursLeft = Math.ceil(msLeft / (1000 * 60 * 60));
+        banner.textContent = `⏳ Sorteo finalizado. Se eliminará automáticamente en ${hoursLeft} h.`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const paidCount = Object.values(r.numbers).filter(x => x.status === 'sold').length;
+      const resvCount = Object.values(r.numbers).filter(x => x.status === 'reserved').length;
+      const totalCount = Object.keys(r.numbers).length;
+      document.getElementById('kpi-rev').textContent = ars(paidCount * r.price);
+      document.getElementById('kpi-sold').textContent = `${paidCount} / ${totalCount}`;
+      document.getElementById('kpi-resv').textContent = String(resvCount);
+      document.getElementById('admin-alias-label').textContent = `Alias: ${r.alias}`;
+
+      const list = document.getElementById('admin-buyers-list');
+      if (!r.buyers.length) {
+        list.innerHTML = '<p class="p-6 text-center text-xs text-muted font-medium">Todavía no hay compradores registrados.</p>';
+        return;
+      }
+
+      list.innerHTML = r.buyers.map(b => `
+        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <p class="text-sm font-extrabold text-ink">${b.name}</p>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${b.status === 'paid' ? 'bg-sage/15 text-sage' : 'bg-pop/40 text-ink'}">
+                ${b.status === 'paid' ? 'Pagado' : 'Reservado'}
+              </span>
+            </div>
+            <p class="text-xs text-muted font-medium">N° ${b.numbers.join(', ')} · ${ars(b.amount)} · ${b.phone}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            ${b.status !== 'paid' ? `<button onclick="confirmBuyer('${b.id}')" class="px-3.5 py-1.5 rounded-full bg-sage hover:brightness-95 text-paper text-xs font-extrabold transition">Confirmar</button>` : ''}
+            <button onclick="releaseBuyer('${b.id}')" class="px-3.5 py-1.5 rounded-full border border-stone hover:border-coral hover:text-coral text-muted text-xs font-bold transition">Liberar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function confirmBuyer(buyerId) {
+      const r = getRaffle();
+      if (!r) return;
+      const b = r.buyers.find(x => x.id === buyerId);
+      if (!b) return;
+      b.status = 'paid';
+      b.numbers.forEach(n => { r.numbers[n] = { status: 'sold', buyerId: b.id }; });
+      save();
+      renderAdmin();
+      renderPlayer();
+      toast(`✅ Pago confirmado para ${b.name}`);
+    }
+
+    function releaseBuyer(buyerId) {
+      const r = getRaffle();
+      if (!r) return;
+      const b = r.buyers.find(x => x.id === buyerId);
+      if (!b) return;
+      b.numbers.forEach(n => { r.numbers[n] = { status: 'available', buyerId: null }; });
+      r.buyers = r.buyers.filter(x => x.id !== buyerId);
+      save();
+      renderAdmin();
+      renderPlayer();
+      toast('🔓 Números liberados');
+    }
+
+    function openNewRaffleModal() {
+      editingMode = 'new';
+      const d = new Date();
+      d.setDate(d.getDate() + 7);
+      document.getElementById('edit-modal-heading').textContent = 'Agregar nueva rifa ➕';
+      document.getElementById('cfg-title').value = '';
+      document.getElementById('cfg-price').value = 5000;
+      document.getElementById('cfg-date').value = d.toISOString().slice(0, 10);
+      document.getElementById('cfg-total-numbers').value = 100;
+      const cur = getRaffle();
+      document.getElementById('cfg-bank').value = cur?.bank || 'Banco / Billetera Virtual';
+      document.getElementById('cfg-alias').value = cur?.alias || 'colibri.sorteos';
+      document.getElementById('cfg-holder').value = cur?.holder || '';
+      document.getElementById('cfg-whatsapp').value = cur?.whatsapp || '+54 9 362 400-0000';
+      tempCoverPhoto = '';
+      tempCoverFit = 'contain';
+      syncCoverPreview();
+      tempQrPhoto = cur?.qrPhoto || '';
+      syncQrPreview();
+      tempPrizes = [{ name: 'Premio Mayor', photo: '', fit: 'contain' }];
+      renderPrizeEditorRows();
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function openEditModal() {
+      const r = getRaffle();
+      if (!r) return openNewRaffleModal();
+      editingMode = 'edit';
+      document.getElementById('edit-modal-heading').textContent = 'Editar rifa ✏️';
+      document.getElementById('cfg-title').value = r.title;
+      document.getElementById('cfg-price').value = r.price;
+      document.getElementById('cfg-date').value = r.drawDate;
+      document.getElementById('cfg-total-numbers').value = r.totalNumbers || Object.keys(r.numbers).length || 100;
+      document.getElementById('cfg-bank').value = r.bank || 'Banco / Billetera Virtual';
+      document.getElementById('cfg-alias').value = r.alias;
+      document.getElementById('cfg-holder').value = r.holder;
+      document.getElementById('cfg-whatsapp').value = r.whatsapp;
+      tempCoverPhoto = r.coverPhoto || '';
+      tempCoverFit = 'contain';
+      syncCoverPreview();
+      tempQrPhoto = r.qrPhoto || '';
+      syncQrPreview();
+      tempPrizes = (r.prizes || []).slice(0, 5).map(p => ({ ...p, fit: 'contain' }));
+      if (!tempPrizes.length) tempPrizes = [{ name: '', photo: '', fit: 'contain' }];
+      renderPrizeEditorRows();
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function syncQrPreview() {
+      const preview = document.getElementById('cfg-qr-preview');
+      const clearBtn = document.getElementById('btn-clear-qr');
+      if (!preview || !clearBtn) return;
+      if (tempQrPhoto) {
+        preview.src = tempQrPhoto;
+        preview.classList.remove('hidden');
+        clearBtn.classList.remove('hidden');
+      } else {
+        preview.src = '';
+        preview.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    function handleQrPhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX_WIDTH = 500;
+          let { width, height } = img;
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          tempQrPhoto = canvas.toDataURL('image/jpeg', 0.8);
+          syncQrPreview();
+          toast('📱 QR de Mercado Pago cargado');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearQrPhoto() {
+      tempQrPhoto = '';
+      const input = document.getElementById('cfg-qr-input');
+      if (input) input.value = '';
+      syncQrPreview();
+    }
+
+    function syncCoverPreview() {
+      const preview = document.getElementById('cfg-cover-preview');
+      const clearBtn = document.getElementById('btn-clear-cover');
+      if (tempCoverPhoto) {
+        preview.src = tempCoverPhoto;
+        preview.className = 'w-16 h-11 rounded-xl object-contain p-0.5 border border-stone shrink-0 bg-white';
+        clearBtn.classList.remove('hidden');
+      } else {
+        preview.src = '';
+        preview.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    function handleCoverPhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX_WIDTH = 1000;
+          const QUALITY = 0.72;
+          let { width, height } = img;
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          tempCoverPhoto = canvas.toDataURL('image/jpeg', QUALITY);
+          syncCoverPreview();
+          toast('📸 Portada optimizada');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCoverPhoto() {
+      tempCoverPhoto = '';
+      const input = document.getElementById('cfg-cover-input');
+      if (input) input.value = '';
+      syncCoverPreview();
+    }
+
+    function renderPrizeEditorRows() {
+      const container = document.getElementById('cfg-prizes-list');
+      const addBtn = document.getElementById('btn-add-prize');
+      if (addBtn) addBtn.classList.toggle('hidden', tempPrizes.length >= 5);
+
+      container.innerHTML = tempPrizes.map((p, idx) => `
+        <div class="bg-linen border-2 border-stone rounded-2xl p-3 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold text-clay shrink-0">${idx + 1}°</span>
+            <input type="text" value="${(p.name || '').replace(/"/g, '&quot;')}" oninput="tempPrizes[${idx}].name = this.value" placeholder="Nombre del premio" class="flex-1 px-3 py-1.5 rounded-xl bg-paper border border-stone text-xs font-medium focus:outline-none focus:border-clay" />
+            ${tempPrizes.length > 1 ? `<button type="button" onclick="removePrizeRow(${idx})" class="text-coral text-xs font-bold px-2 hover:underline">Quitar</button>` : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="file" accept="image/*" onchange="handlePrizePhotoUpload(event, ${idx})" class="text-[11px] text-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-clay file:text-paper cursor-pointer" />
+            ${p.photo ? `<img src="${p.photo}" alt="Premio ${idx + 1}" class="w-12 h-9 rounded-lg object-contain p-0.5 border border-stone bg-white" />` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addPrizeRow() {
+      if (tempPrizes.length >= 5) return toast('Máximo 5 premios por rifa');
+      tempPrizes.push({ name: '', photo: '', fit: 'contain' });
+      renderPrizeEditorRows();
+    }
+
+    function removePrizeRow(idx) {
+      tempPrizes.splice(idx, 1);
+      renderPrizeEditorRows();
+    }
+
+    function handlePrizePhotoUpload(e, idx) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX_WIDTH = 800;
+          const QUALITY = 0.7;
+          let { width, height } = img;
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          tempPrizes[idx].photo = canvas.toDataURL('image/jpeg', QUALITY);
+          renderPrizeEditorRows();
+          toast('🖼️ Imagen del premio optimizada');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveConfig(e) {
+      e.preventDefault();
+      const title = document.getElementById('cfg-title').value.trim();
+      const price = Math.max(100, Number(document.getElementById('cfg-price').value) || 1000);
+      const drawDate = document.getElementById('cfg-date').value;
+      const totalNumbers = Math.min(1000, Math.max(10, Number(document.getElementById('cfg-total-numbers').value) || 100));
+      const bank = document.getElementById('cfg-bank').value.trim() || 'Banco / Billetera Virtual';
+      const alias = document.getElementById('cfg-alias').value.trim();
+      const holder = document.getElementById('cfg-holder').value.trim();
+      const whatsapp = document.getElementById('cfg-whatsapp').value.trim();
+      const prizes = tempPrizes.filter(p => (p.name || '').trim() || p.photo).slice(0, 5);
+
+      if (editingMode === 'new') {
+        const newRaffle = {
+          id: 'r' + Date.now(),
+          title,
+          price,
+          drawDate,
+          totalNumbers,
+          bank,
+          alias,
+          holder,
+          whatsapp,
+          coverPhoto: tempCoverPhoto,
+          coverFit: 'contain',
+          qrPhoto: tempQrPhoto,
+          prizes,
+          numbers: buildEmptyNumbers(totalNumbers),
+          buyers: [],
+          lastWinner: null,
+          winners: [],
+          finishedAt: null,
+        };
+        state.raffles.push(newRaffle);
+        state.activeRaffleId = newRaffle.id;
+        toast('🎉 Nueva rifa agregada');
+      } else {
+        const r = getRaffle();
+        if (!r) return;
+        const prevTotal = Object.keys(r.numbers).length;
+        r.title = title;
+        r.price = price;
+        r.drawDate = drawDate;
+        r.totalNumbers = totalNumbers;
+        r.bank = bank;
+        r.alias = alias;
+        r.holder = holder;
+        r.whatsapp = whatsapp;
+        r.coverPhoto = tempCoverPhoto;
+        r.coverFit = 'contain';
+        r.qrPhoto = tempQrPhoto;
+        r.prizes = prizes;
+
+        if (totalNumbers !== prevTotal) {
+          const newNumbers = buildEmptyNumbers(totalNumbers);
+          const pad = getPadLength(totalNumbers);
+          (r.buyers || []).forEach(b => {
+            b.numbers = (b.numbers || [])
+              .map(n => Number(n))
+              .filter(num => !Number.isNaN(num) && num >= 0 && num < totalNumbers)
+              .map(num => String(num).padStart(pad, '0'));
+            b.numbers.forEach(k => {
+              newNumbers[k] = { status: b.status === 'paid' ? 'sold' : 'reserved', buyerId: b.id };
+            });
+          });
+          r.buyers = (r.buyers || []).filter(b => b.numbers.length > 0);
+          r.numbers = newNumbers;
+        }
+        toast('✅ Rifa actualizada');
+      }
+
+      save();
+      closeModal('edit-modal');
+      renderAdmin();
+      renderPlayer();
+    }
+
+    function openDrawModal() {
+      const r = getRaffle();
+      if (!r) return toast('No hay rifa activa');
+      const prizes = (r.prizes && r.prizes.length) ? r.prizes : [{ name: r.title, photo: r.coverPhoto || '' }];
+      const alreadyWon = new Set((r.winners || []).map(w => w.prizeIndex));
+      drawQueue = prizes
+        .map((p, idx) => ({ prizeIndex: idx, name: p.name || `Premio ${idx + 1}`, photo: p.photo || '' }))
+        .filter(item => !alreadyWon.has(item.prizeIndex))
+        .reverse();
+      document.getElementById('draw-ball').textContent = '--';
+      document.getElementById('draw-result').classList.add('hidden');
+      const btn = document.getElementById('btn-spin');
+      if (drawQueue.length) {
+        document.getElementById('draw-current-prize-label').textContent = `Siguiente: ${drawQueue[0].prizeIndex + 1}° ${drawQueue[0].name}`;
+        btn.textContent = `🎉 Sortear ${drawQueue[0].prizeIndex + 1}° Premio`;
+        btn.disabled = false;
+      } else {
+        document.getElementById('draw-current-prize-label').textContent = '¡Todos los premios sorteados!';
+        btn.textContent = 'Todos los premios sorteados';
+        btn.disabled = true;
+      }
+      renderDrawHistory();
+      document.getElementById('draw-modal').classList.remove('hidden');
+    }
+
+    function renderDrawHistory() {
+      const r = getRaffle();
+      const wrap = document.getElementById('draw-history');
+      const list = document.getElementById('draw-history-list');
+      if (!wrap || !list) return;
+      const winners = (r && Array.isArray(r.winners)) ? r.winners : [];
+      if (!winners.length) {
+        wrap.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      list.innerHTML = winners.map((w, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-linen border border-stone rounded-xl px-3 py-2 text-xs">
+          <div class="min-w-0">
+            <p class="font-extrabold text-ink truncate">${w.prizeIndex + 1}° ${w.prizeName}</p>
+            <p class="text-muted font-medium truncate">${w.name} · N° ${w.number}</p>
+          </div>
+          <button type="button" onclick="downloadWinnerCardByIndex(${idx})" class="shrink-0 px-2.5 py-1 rounded-full bg-amber-400 hover:bg-amber-500 text-ink font-extrabold">
+            PNG
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function playChromaKeyWinnerVideo() {
+      return new Promise((resolve) => {
+        const overlay = document.getElementById('winner-video-overlay');
+        const video = document.getElementById('winner-video-src');
+        const canvas = document.getElementById('winner-video-canvas');
+        if (!overlay || !video || !canvas) return resolve();
+
+        video.src = WINNER_VIDEO_SRC;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        let finished = false;
+        let rafId = 0;
+
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          cancelAnimationFrame(rafId);
+          video.pause();
+          video.currentTime = 0;
+          overlay.classList.add('hidden');
+          video.onended = null;
+          video.onerror = null;
+          resolve();
+        };
+
+        // Timeout de seguridad si el video no existe o no carga
+        const safetyTimer = setTimeout(finish, 11000);
+        const safeFinish = () => {
+          clearTimeout(safetyTimer);
+          finish();
+        };
+
+        video.onerror = safeFinish;
+        video.onended = safeFinish;
+
+        const renderFrame = () => {
+          if (finished) return;
+          if (video.readyState >= 2 && video.videoWidth > 0) {
+            if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+            }
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            try {
+              const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const d = frame.data;
+              for (let i = 0; i < d.length; i += 4) {
+                const r = d[i];
+                const g = d[i + 1];
+                const b = d[i + 2];
+                // Quitar fondo verde flúor (chroma key) con supresión de reborde verde
+                const maxRB = Math.max(r, b);
+                const greenExcess = g - maxRB;
+                if (g > 85 && greenExcess > 25 && g > r * 1.15 && g > b * 1.15) {
+                  if (greenExcess > 60) {
+                    d[i + 3] = 0; // totalmente transparente
+                  } else {
+                    const alpha = 1 - (greenExcess - 25) / 35;
+                    d[i + 3] = Math.round(alpha * 255);
+                    d[i + 1] = Math.min(g, maxRB + 10); // elimina halo verde en los bordes
+                  }
+                }
+              }
+              ctx.putImageData(frame, 0, 0);
+            } catch {
+              // Si el navegador bloquea getImageData por CORS, igual continúa
+            }
+          }
+          rafId = requestAnimationFrame(renderFrame);
+        };
+
+        overlay.classList.remove('hidden');
+        video.currentTime = 0;
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => renderFrame()).catch(safeFinish);
+        } else {
+          renderFrame();
+        }
+      });
+    }
+
+    function runDraw() {
+      const r = getRaffle();
+      if (!r) return;
+      if (!drawQueue.length) return toast('Ya se sortearon todos los premios');
+      const usedNumbers = new Set((r.winners || []).map(w => w.number));
+      const pool = Object.keys(r.numbers).filter(k => r.numbers[k].status === 'sold' && !usedNumbers.has(k));
+      if (!pool.length) return toast('No quedan números pagados disponibles para sortear');
+
+      const currentPrize = drawQueue.shift();
+      const btn = document.getElementById('btn-spin');
+      const ball = document.getElementById('draw-ball');
+      btn.disabled = true;
+      document.getElementById('draw-result').classList.add('hidden');
+
+      let count = 0;
+      const timer = setInterval(() => {
+        ball.textContent = pool[Math.floor(Math.random() * pool.length)];
+        if (++count >= 20) {
+          clearInterval(timer);
+          const winNum = pool[Math.floor(Math.random() * pool.length)];
+          const buyer = r.buyers.find(b => b.id === r.numbers[winNum].buyerId);
+          const winnerName = buyer ? buyer.name : 'Participante';
+
+          const revealWinner = () => {
+            ball.textContent = winNum;
+            lastDrawnWinner = {
+              prizeIndex: currentPrize.prizeIndex,
+              prizeName: currentPrize.name,
+              prizePhoto: currentPrize.photo,
+              name: winnerName,
+              number: winNum,
+            };
+            if (!Array.isArray(r.winners)) r.winners = [];
+            r.winners.push(lastDrawnWinner);
+
+            // Privacidad: NO se muestra el número de celular en pantalla
+            document.getElementById('draw-prize-won-badge').textContent = `🏆 ${currentPrize.prizeIndex + 1}° Premio · ${currentPrize.name}`;
+            document.getElementById('draw-winner').textContent = winnerName;
+            document.getElementById('draw-number-label').textContent = `Número ganador: ${winNum}`;
+            document.getElementById('draw-result').classList.remove('hidden');
+
+            if (currentPrize.prizeIndex === 0 || drawQueue.length === 0) {
+              r.lastWinner = { name: winnerName, number: winNum };
+              r.finishedAt = Date.now();
+              document.getElementById('draw-current-prize-label').textContent = '¡Sorteo finalizado!';
+              btn.textContent = 'Todos los premios sorteados';
+              btn.disabled = true;
+            } else {
+              document.getElementById('draw-current-prize-label').textContent = `Siguiente: ${drawQueue[0].prizeIndex + 1}° ${drawQueue[0].name}`;
+              btn.textContent = `🎉 Sortear ${drawQueue[0].prizeIndex + 1}° Premio`;
+              btn.disabled = false;
+            }
+
+            save();
+            renderDrawHistory();
+            renderAdmin();
+            renderPlayer();
+          };
+
+          // Reproducir el video del colibrí con fondo transparente antes de mostrar el 1° Premio
+          if (currentPrize.prizeIndex === 0) {
+            playChromaKeyWinnerVideo().then(revealWinner);
+          } else {
+            revealWinner();
+          }
+        }
+      }, 80);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.rifa-logo-slot').forEach(el => { el.innerHTML = LOGO_SVG; });
+      const handleHashRoute = () => {
+        const isAdminHash = window.location.hash === '#admin';
+        const switcher = document.getElementById('mode-switcher');
+        if (switcher) {
+          switcher.classList.toggle('hidden', !isAdminHash);
+          switcher.classList.toggle('flex', isAdminHash);
+        }
+        switchMode(isAdminHash ? 'admin' : 'player');
+      };
+      window.addEventListener('hashchange', handleHashRoute);
+      handleHashRoute();
+    });
+  </script>
+</body>
+</html>
