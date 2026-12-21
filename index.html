@@ -2366,13 +2366,17 @@
               return;
             }
             const data = snap.data();
-            if (!data || !data.rafflesJson) return;
+            if (!data) return;
             try {
-              const remoteRaffles = JSON.parse(data.rafflesJson);
               isApplyingRemote = true;
               state.adminPass = data.adminPass || state.adminPass;
-              if (data.usersJson) state.users = JSON.parse(data.usersJson);
-              state.raffles = cleanupExpiredRaffles({ raffles: remoteRaffles }).raffles;
+              if (data.usersJson) {
+                state.users = JSON.parse(data.usersJson);
+              }
+              if (data.rafflesJson) {
+                const remoteRaffles = JSON.parse(data.rafflesJson);
+                state.raffles = cleanupExpiredRaffles({ raffles: remoteRaffles }).raffles;
+              }
 
               // Mantener la rifa del link (?rifa=ID) si existe
               const params = new URLSearchParams(window.location.search);
