@@ -1384,13 +1384,6 @@
       renderAdmin();
     }
 
-    function logoutAdmin() {
-      isAdmin = false;
-      adminProvider = '';
-      currentOwnerId = null;
-      renderAdmin();
-    }
-
     function renderAdmin() {
       cleanupExpiredRaffles(state);
       const loginSec = document.getElementById('admin-login');
@@ -2232,9 +2225,12 @@
         const linkedRaffleId = params.get('rifa');
         if (linkedRaffleId && state.raffles.some(r => r.id === linkedRaffleId)) {
           state.activeRaffleId = linkedRaffleId;
+          switchMode('player');
+          return;
         }
-        const isAdminHash = window.location.hash === '#admin';
-        switchMode(isAdminHash ? 'admin' : 'player');
+        // Si no hay un link de rifa específico, iniciar en la pantalla de registro/ingreso
+        const isPlayerHash = window.location.hash === '#player';
+        switchMode(isPlayerHash ? 'player' : 'admin');
       };
       window.addEventListener('hashchange', handleHashRoute);
       handleHashRoute();
