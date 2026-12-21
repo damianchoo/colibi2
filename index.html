@@ -15,15 +15,15 @@
       theme: {
         extend: {
           colors: {
-            linen: '#F0F6FF',
+            linen: '#F4F8FF',
             paper: '#FFFFFF',
-            ink: '#172554',
-            muted: '#64748B',
-            stone: '#DBEAFE',
-            clay: '#2563EB',
-            claydark: '#1D4ED8',
-            sage: '#10B981',
-            pop: '#FACC15',
+            ink: '#17115C',
+            muted: '#5B6280',
+            stone: '#D6E4FF',
+            clay: '#00A8FF',
+            claydark: '#0088D6',
+            sage: '#00E640',
+            pop: '#F4CF00',
             coral: '#F43F5E',
           },
           fontFamily: {
@@ -36,8 +36,8 @@
   </script>
   <style>
     body {
-      background: radial-gradient(circle at top left, #e0f2fe 0%, #f0f6ff 45%, #fefce8 100%);
-      color: #172554;
+      background: radial-gradient(circle at top left, #E0F4FF 0%, #F4F8FF 48%, #FFFBE6 100%);
+      color: #17115C;
       font-family: 'Inter', system-ui, sans-serif;
     }
     .font-display {
@@ -47,38 +47,38 @@
       transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .num-cell:not(:disabled):hover {
-      border-color: #2563EB;
-      color: #2563EB;
+      border-color: #00A8FF;
+      color: #17115C;
       transform: translateY(-2px) scale(1.06);
-      box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 6px 14px -4px rgba(0, 168, 255, 0.45);
     }
     .num-cell:not(:disabled):active {
       transform: scale(0.95);
     }
     @keyframes orbGlow {
       0%, 100% {
-        box-shadow: 0 0 8px rgba(59, 130, 246, 0.45), inset 0 2px 5px rgba(255, 255, 255, 0.95);
+        box-shadow: 0 0 8px rgba(0, 168, 255, 0.45), inset 0 2px 5px rgba(255, 255, 255, 0.95);
       }
       50% {
-        box-shadow: 0 0 18px rgba(14, 165, 233, 0.85), 0 0 6px rgba(255, 255, 255, 0.8), inset 0 2px 8px rgba(255, 255, 255, 1);
+        box-shadow: 0 0 18px rgba(0, 168, 255, 0.85), 0 0 6px rgba(255, 255, 255, 0.8), inset 0 2px 8px rgba(255, 255, 255, 1);
       }
     }
     .ball-available {
-      background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E0F2FE 55%, #60A5FA 85%, #1D4ED8 100%);
-      border: 2px solid #93C5FD;
+      background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E0F4FF 50%, #00A8FF 88%, #17115C 100%);
+      border: 2px solid #00A8FF;
       border-radius: 9999px;
       aspect-ratio: 1 / 1;
       padding: 0;
       overflow: hidden;
-      color: #0F172A;
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
-      box-shadow: 0 4px 10px -2px rgba(37, 99, 235, 0.25), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+      color: #17115C;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 10px -2px rgba(23, 17, 92, 0.22), inset 0 2px 6px rgba(255, 255, 255, 0.95);
     }
     .ball-available:hover {
-      border-color: #1D4ED8 !important;
-      color: #1D4ED8 !important;
-      box-shadow: 0 6px 14px -2px rgba(37, 99, 235, 0.5) !important;
-      filter: drop-shadow(0 6px 10px rgba(37, 99, 235, 0.45));
+      border-color: #17115C !important;
+      color: #17115C !important;
+      box-shadow: 0 6px 14px -2px rgba(0, 168, 255, 0.55) !important;
+      filter: drop-shadow(0 6px 10px rgba(0, 168, 255, 0.45));
     }
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(12px) scale(0.97); }
@@ -171,67 +171,89 @@
   <!-- ========================================================= -->
   <main id="admin-view" class="hidden w-full flex-1">
     <!-- Login Admin -->
-    <section id="admin-login" class="max-w-sm mx-auto my-8 bg-paper border-2 border-stone rounded-3xl p-5 shadow-lg space-y-3">
+    <section id="admin-login" class="max-w-sm mx-auto my-8 bg-paper border-2 border-stone rounded-3xl p-6 shadow-lg space-y-5">
       <div class="text-center space-y-2">
         <div class="flex justify-center">
           <span class="rifa-logo-slot h-[168px] w-auto min-w-[260px] max-w-full block"></span>
         </div>
         <h2 class="font-display text-2xl font-bold text-ink">Panel Organizador</h2>
-        <p class="text-xs text-muted font-medium">Ingresá con tu usuario o creá tu cuenta para manejar tus propias rifas</p>
+        <p class="text-xs text-muted font-medium">Ingresá con tu usuario o tu red social</p>
       </div>
 
-      <!-- Pestañas Ingresar / Crear cuenta -->
-      <div class="grid grid-cols-2 gap-1 bg-linen p-1 rounded-xl border border-stone text-xs font-bold">
-        <button type="button" id="tab-login" onclick="setAuthTab('login')" class="py-1.5 rounded-lg bg-clay text-paper shadow-sm transition">
+      <!-- Pestañas: Ingresar / Crear cuenta -->
+      <div class="grid grid-cols-2 gap-1.5 bg-linen p-1 rounded-xl border border-stone text-xs font-bold">
+        <button id="tab-login" type="button" onclick="setAuthTab('login')" class="py-1.5 rounded-lg bg-clay text-paper shadow-sm transition">
           Ingresar
         </button>
-        <button type="button" id="tab-register" onclick="setAuthTab('register')" class="py-1.5 rounded-lg text-muted hover:text-ink transition">
+        <button id="tab-register" type="button" onclick="setAuthTab('register')" class="py-1.5 rounded-lg text-muted hover:text-ink transition">
           Crear cuenta
         </button>
       </div>
 
-      <!-- Formulario de Ingreso -->
+      <!-- Formulario: Ingresar con usuario y contraseña -->
       <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3">
-        <input id="login-user" type="text" placeholder="Usuario (ej: admin o tu usuario)" class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
-        <input id="login-pass" type="password" placeholder="Contraseña (demo: rifaya2026)" class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" required />
-        <p id="login-err" class="hidden text-xs font-bold text-coral"></p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-clay hover:bg-claydark text-paper text-sm font-extrabold shadow-sm transition">
-          Ingresar
+        <div>
+          <label class="text-[10px] font-bold text-muted uppercase">Usuario</label>
+          <input id="login-user" type="text" autocomplete="username" placeholder="Ej: admin" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-muted uppercase">Contraseña</label>
+          <input id="login-pass" type="password" required autocomplete="current-password" placeholder="Tu contraseña" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        </div>
+        <p id="login-err" class="hidden text-xs font-bold text-coral text-center"></p>
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-clay hover:bg-claydark text-paper text-sm font-extrabold shadow-md transition">
+          Iniciar sesión
         </button>
       </form>
 
-      <!-- Formulario de Registro -->
+      <!-- Formulario: Crear cuenta -->
       <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3">
-        <input id="reg-name" type="text" placeholder="Tu nombre (ej: Juan Pérez)" class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" required />
-        <input id="reg-user" type="text" placeholder="Elegí un usuario (sin espacios)" class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" required />
-        <input id="reg-pass" type="password" placeholder="Elegí una contraseña" class="w-full px-4 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" required />
-        <p id="reg-err" class="hidden text-xs font-bold text-coral"></p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-sage hover:brightness-95 text-paper text-sm font-extrabold shadow-sm transition">
-          Crear mi cuenta
+        <div>
+          <label class="text-[10px] font-bold text-muted uppercase">Tu nombre</label>
+          <input id="reg-name" type="text" required placeholder="Ej: María González" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-muted uppercase">Usuario</label>
+          <input id="reg-user" type="text" required autocomplete="username" placeholder="Ej: mariag" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-muted uppercase">Contraseña</label>
+          <input id="reg-pass" type="password" required autocomplete="new-password" placeholder="Creá una contraseña" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        </div>
+        <p id="reg-err" class="hidden text-xs font-bold text-coral text-center"></p>
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-sage hover:brightness-95 text-paper text-sm font-extrabold shadow-md transition">
+          Crear cuenta
         </button>
       </form>
-      <div class="pt-3 border-t border-stone space-y-2">
-        <p class="text-[11px] font-bold text-muted text-center uppercase tracking-wider">O ingresá con tu cuenta</p>
-        <button type="button" onclick="socialLogin('Google')" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white border-2 border-stone hover:border-clay text-ink text-xs font-extrabold shadow-sm transition active:scale-[0.98]">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+
+      <div class="relative flex items-center py-1">
+        <div class="flex-grow border-t border-stone"></div>
+        <span class="shrink-0 mx-3 text-[10px] font-bold text-muted uppercase">O ingresá con</span>
+        <div class="flex-grow border-t border-stone"></div>
+      </div>
+
+      <div class="flex items-center justify-center gap-8 pt-1 pb-1">
+        <button type="button" onclick="socialLogin('Google')" aria-label="Ingresar con Google" title="Ingresar con Google" class="w-14 h-14 rounded-full bg-white border-2 border-stone hover:border-clay p-2 flex items-center justify-center shadow-md hover:shadow-lg hover:scale-110 active:scale-95 transition">
+          <img src="google.jpg" alt="Google" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <svg class="hidden w-8 h-8" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.5-5.5 3.5-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 2.9 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.8H12z"/>
           </svg>
-          Continuar con Google
         </button>
-        <button type="button" onclick="socialLogin('Facebook')" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs font-extrabold shadow-sm transition active:scale-[0.98]">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+
+        <button type="button" onclick="socialLogin('Facebook')" aria-label="Ingresar con Facebook" title="Ingresar con Facebook" class="w-14 h-14 rounded-full bg-white border-2 border-stone hover:border-clay p-1 flex items-center justify-center shadow-md hover:shadow-lg hover:scale-110 active:scale-95 transition">
+          <img src="facebook.jpg" alt="Facebook" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <svg class="hidden w-10 h-10 text-[#1877F2]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/>
           </svg>
-          Continuar con Facebook
         </button>
       </div>
     </section>
 
     <!-- Panel Admin Estilo Dashboard -->
-    <section id="admin-panel" class="hidden w-full min-h-[calc(100vh-4rem)] bg-[#EEF4FB]">
+    <section id="admin-panel" class="hidden w-full min-h-[calc(100vh-4rem)] bg-[#F4F8FF]">
       <div class="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
         <!-- Sidebar Izquierda -->
-        <aside class="w-full lg:w-60 bg-[#0A1931] text-white shrink-0 flex flex-col justify-between p-4 shadow-xl">
+        <aside class="w-full lg:w-60 bg-[#17115C] text-white shrink-0 flex flex-col justify-between p-4 shadow-xl">
           <div class="space-y-4">
             <div class="flex items-center justify-between lg:justify-center pb-2 border-b border-white/10">
               <div class="flex items-center gap-2">
@@ -242,29 +264,17 @@
               </button>
             </div>
             <nav class="flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0 text-xs font-bold">
-              <button type="button" onclick="setAdminSection('inicio')" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#0066FF] to-[#00A3FF] text-white shadow-md whitespace-nowrap">
+              <button type="button" onclick="setAdminSection('inicio')" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#00A8FF] to-[#0088D6] text-white shadow-md whitespace-nowrap">
                 <span>🏠</span><span>Inicio</span>
               </button>
               <button type="button" onclick="setAdminSection('rifas')" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
                 <span>🎟️</span><span>Mis Rifas</span>
               </button>
-              <button type="button" onclick="openDrawModal()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
-                <span>🏆</span><span>Sorteos</span>
-              </button>
-              <button type="button" onclick="toast('Sección Donaciones lista próximamente')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
-                <span>❤️</span><span>Donaciones</span>
-              </button>
               <button type="button" onclick="setAdminSection('usuarios')" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
-                <span>👥</span><span>Usuarios</span>
+                <span>👥</span><span>Compradores y Pagos</span>
               </button>
-              <button type="button" onclick="setAdminSection('usuarios')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
-                <span>💳</span><span>Pagos</span>
-              </button>
-              <button type="button" onclick="toast('Reportes actualizados en tiempo real')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
-                <span>📊</span><span>Reportes</span>
-              </button>
-              <button type="button" onclick="openEditModal()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
-                <span>⚙️</span><span>Configuración</span>
+              <button type="button" onclick="openDrawModal()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
+                <span>🏆</span><span>Realizar Sorteo</span>
               </button>
               <button type="button" onclick="openProfileModal()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
                 <span>🪪</span><span>Mis Datos</span>
@@ -275,15 +285,12 @@
             </nav>
           </div>
           <div class="hidden lg:block pt-4 border-t border-white/10 space-y-3">
-            <button type="button" onclick="toast('Soporte Colibrí disponible por WhatsApp')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-white/75 hover:bg-white/10 text-xs font-bold">
-              <span>❓</span><span>Ayuda y Soporte</span>
-            </button>
             <div class="flex items-center justify-between gap-2 bg-white/10 rounded-xl p-2.5">
               <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="openProfileModal()" title="Editar mis datos">
                 <span id="admin-sidebar-avatar" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-sm shrink-0 overflow-hidden border border-white/30">👤</span>
                 <div class="min-w-0">
                   <p id="admin-sidebar-user" class="text-xs font-extrabold truncate">Admin</p>
-                  <p class="text-[10px] text-white/60">Mis Datos ✏️</p>
+                  <p class="text-[10px] text-white/60">Editar perfil</p>
                 </div>
               </div>
               <button type="button" onclick="logoutAdmin()" title="Cerrar sesión" class="text-white/70 hover:text-coral text-sm font-bold px-1">⏻</button>
@@ -294,7 +301,28 @@
         <!-- Contenido Principal del Dashboard -->
         <div class="flex-1 min-w-0 flex flex-col">
           <!-- Top Bar -->
-          <div class="bg-[#0F2447] text-white px-4 py-2.5 flex items-center justify-between gap-2">
+          <div class="bg-[#17115C] border-b border-white/10 text-white px-4 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-bold text-white/85">
+              <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold" aria-label="Abrir menú">☰</button>
+              <span class="hidden sm:inline">Panel de Control ·</span>
+              <span id="admin-alias-label" class="text-pop">Alias: --</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="shareRaffleLink()" class="px-3 py-1 rounded-full bg-[#00A8FF] hover:bg-[#0088D6] text-white text-[11px] font-bold transition">
+                🔗 Copiar link de rifa
+              </button>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00E640]/20 border border-[#00E640]/50 text-[#00E640] text-[11px] font-bold">
+                <span class="w-2 h-2 rounded-full bg-[#00E640] animate-pulse"></span> Online
+              </span>
+              <span id="admin-account-badge" onclick="openProfileModal()" class="hidden cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold"></span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Contenido Principal del Dashboard -->
+        <div class="flex-1 min-w-0 flex flex-col">
+          <!-- Top Bar -->
+          <div class="bg-[#17115C] border-b border-white/10 text-white px-4 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-xs font-bold text-white/85">
               <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold" aria-label="Abrir menú">☰</button>
               <span class="hidden sm:inline">Panel de Control ·</span>
@@ -304,11 +332,11 @@
               <button type="button" onclick="openProfileModal()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition">
                 🪪 Mis Datos
               </button>
-              <button type="button" onclick="shareRaffleLink()" class="px-3 py-1 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-bold transition">
+              <button type="button" onclick="shareRaffleLink()" class="px-3 py-1 rounded-full bg-[#00A8FF] hover:bg-[#0088D6] text-white text-[11px] font-bold transition">
                 🔗 Copiar link de rifa
               </button>
-              <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sistema Online
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00E640]/20 border border-[#00E640]/50 text-[#00E640] text-[11px] font-bold">
+                <span class="w-2 h-2 rounded-full bg-[#00E640] animate-pulse"></span> Sistema Online
               </span>
               <span id="admin-account-badge" onclick="openProfileModal()" class="hidden cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold"></span>
               <button type="button" onclick="logoutAdmin()" title="Salir" class="w-8 h-8 rounded-full bg-white/10 hover:bg-coral flex items-center justify-center text-xs transition">⏻</button>
@@ -317,15 +345,15 @@
 
           <div class="p-2 sm:p-3 space-y-3 w-full">
             <!-- Banner de Bienvenida -->
-            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#CBE8FF] via-[#E6F4FF] to-[#99D6FF] border border-sky-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#E0F4FF] via-[#FFFFFF] to-[#FFF6B3] border border-[#D6E4FF] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
               <div class="flex items-center gap-3 z-10">
-                <span id="admin-welcome-avatar" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/80 border-2 border-white shadow-md flex items-center justify-center text-2xl sm:text-3xl shrink-0 overflow-hidden">👋</span>
+                <span id="admin-welcome-avatar" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/90 border-2 border-[#00A8FF] shadow-md flex items-center justify-center text-2xl sm:text-3xl shrink-0 overflow-hidden">👋</span>
                 <div>
-                  <h2 id="admin-welcome-title" class="font-display text-2xl sm:text-3xl font-bold text-[#0A1931]">¡Hola Admin!</h2>
-                  <p class="text-xs sm:text-sm font-semibold text-slate-600">Bienvenido al panel de control de Rifas Colibrí</p>
+                  <h2 id="admin-welcome-title" class="font-display text-2xl sm:text-3xl font-bold text-[#17115C]">¡Hola Admin!</h2>
+                  <p class="text-xs sm:text-sm font-semibold text-[#5B6280]">Bienvenido al panel de control de Rifas Colibrí</p>
                 </div>
               </div>
-              <div class="bg-[#3B82F6] text-white rounded-2xl px-4 py-2.5 text-xs font-bold shadow-md flex flex-col gap-1 shrink-0 z-10">
+              <div class="bg-[#00A8FF] text-white rounded-2xl px-4 py-2.5 text-xs font-bold shadow-md flex flex-col gap-1 shrink-0 z-10">
                 <div class="flex items-center gap-2"><span>📅</span><span id="admin-clock-date">Hoy: --</span></div>
                 <div class="flex items-center gap-2"><span>🕒</span><span id="admin-clock-time">--:-- hs</span></div>
               </div>
@@ -335,53 +363,58 @@
 
             <!-- 4 Tarjetas KPI de Colores -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div class="rounded-2xl bg-gradient-to-br from-[#00A3FF] to-[#0055FF] text-white p-4 shadow-md flex items-center gap-3">
+              <div class="rounded-2xl bg-gradient-to-br from-[#00A8FF] to-[#0077CC] text-white p-4 shadow-md flex items-center gap-3">
                 <span class="text-3xl sm:text-4xl">🎟️</span>
                 <div>
                   <p id="kpi-raffles-count" class="font-display text-2xl sm:text-3xl font-bold leading-none">0</p>
                   <p class="text-[11px] sm:text-xs font-bold text-white/90 mt-1">Rifas Activas</p>
-                  <p class="text-[10px] font-bold text-emerald-200 mt-0.5">↑ En línea</p>
+                  <p class="text-[10px] font-bold text-[#FFF6B3] mt-0.5">↑ En línea</p>
                 </div>
               </div>
-              <div class="rounded-2xl bg-gradient-to-br from-[#10B981] to-[#047857] text-white p-4 shadow-md flex items-center gap-3">
+              <div class="rounded-2xl bg-gradient-to-br from-[#00E640] to-[#00A82E] text-[#17115C] p-4 shadow-md flex items-center gap-3">
                 <span class="text-3xl sm:text-4xl">👥</span>
                 <div>
                   <p id="kpi-buyers-count" class="font-display text-2xl sm:text-3xl font-bold leading-none">0</p>
-                  <p class="text-[11px] sm:text-xs font-bold text-white/90 mt-1">Compradores</p>
-                  <p id="kpi-resv" class="text-[10px] font-bold text-emerald-100 mt-0.5">0 reservados</p>
+                  <p class="text-[11px] sm:text-xs font-bold text-[#17115C]/90 mt-1">Compradores</p>
+                  <p id="kpi-resv" class="text-[10px] font-bold text-[#17115C]/80 mt-0.5">0 reservados</p>
                 </div>
               </div>
-              <div class="rounded-2xl bg-gradient-to-br from-[#FACC15] to-[#EA580C] text-white p-4 shadow-md flex items-center gap-3">
+              <div class="rounded-2xl bg-gradient-to-br from-[#F4CF00] to-[#D9B400] text-[#17115C] p-4 shadow-md flex items-center gap-3">
                 <span class="text-3xl sm:text-4xl">💰</span>
                 <div class="min-w-0">
                   <p id="kpi-rev" class="font-display text-xl sm:text-2xl font-bold leading-none truncate">$0</p>
-                  <p class="text-[11px] sm:text-xs font-bold text-white/95 mt-1">Ventas Totales</p>
-                  <p id="kpi-sold" class="text-[10px] font-bold text-yellow-100 mt-0.5">0 / 100 pagados</p>
+                  <p class="text-[11px] sm:text-xs font-bold text-[#17115C]/90 mt-1">Ventas Totales</p>
+                  <p id="kpi-sold" class="text-[10px] font-bold text-[#17115C]/80 mt-0.5">0 / 100 pagados</p>
                 </div>
               </div>
-              <div class="rounded-2xl bg-gradient-to-br from-[#A855F7] to-[#6D28D9] text-white p-4 shadow-md flex items-center gap-3">
+              <div class="rounded-2xl bg-gradient-to-br from-[#17115C] to-[#2B228F] text-white p-4 shadow-md flex items-center gap-3">
                 <span class="text-3xl sm:text-4xl">🏆</span>
                 <div>
                   <p id="kpi-draws-count" class="font-display text-2xl sm:text-3xl font-bold leading-none">0</p>
                   <p class="text-[11px] sm:text-xs font-bold text-white/90 mt-1">Sorteos Realizados</p>
-                  <p class="text-[10px] font-bold text-purple-200 mt-0.5">↑ Actualizado</p>
+                  <p class="text-[10px] font-bold text-[#F4CF00] mt-0.5">↑ Actualizado</p>
                 </div>
               </div>
             </div>
 
             <!-- Mis Rifas + Actividad Reciente -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-              <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+              <div class="lg:col-span-2 bg-white rounded-2xl border border-[#D6E4FF] p-4 shadow-sm space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="font-display text-base font-bold text-ink flex items-center gap-2">🎟️ Mis Rifas</h3>
-                  <button type="button" onclick="openNewRaffleModal()" class="px-3.5 py-1.5 rounded-xl bg-[#0066FF] hover:bg-claydark text-white text-xs font-extrabold shadow-sm transition">
-                    + Crear Nueva Rifa
-                  </button>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="loadDemoRaffle()" class="px-3 py-1.5 rounded-xl border border-dashed border-[#00A8FF] bg-[#E0F4FF]/60 hover:bg-[#E0F4FF] text-[#17115C] text-xs font-extrabold transition">
+                      🧪 Demo
+                    </button>
+                    <button type="button" onclick="openNewRaffleModal()" class="px-3.5 py-1.5 rounded-xl bg-[#00A8FF] hover:bg-[#0088D6] text-white text-xs font-extrabold shadow-sm transition">
+                      + Crear Rifa
+                    </button>
+                  </div>
                 </div>
                 <div id="admin-raffle-tabs" class="space-y-2.5"></div>
               </div>
 
-              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+              <div class="bg-white rounded-2xl border border-[#D6E4FF] p-4 shadow-sm space-y-3">
                 <div class="flex items-center justify-between">
                   <h3 class="font-display text-base font-bold text-ink flex items-center gap-1.5">⚡ Actividad Reciente</h3>
                 </div>
@@ -389,57 +422,11 @@
               </div>
             </div>
 
-            <!-- Herramientas Rápidas + Resumen General -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-                <h3 class="font-display text-base font-bold text-ink flex items-center gap-2">🔧 Herramientas Rápidas</h3>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <button type="button" onclick="openNewRaffleModal()" class="p-3 rounded-2xl bg-[#10B981] hover:brightness-95 text-white text-xs font-extrabold flex flex-col items-center gap-1 shadow-sm transition">
-                    <span class="text-xl">+</span><span>Crear Rifa</span>
-                  </button>
-                  <button type="button" onclick="openDrawModal()" class="p-3 rounded-2xl bg-[#0066FF] hover:brightness-95 text-white text-xs font-extrabold flex flex-col items-center gap-1 shadow-sm transition">
-                    <span class="text-xl">🏆</span><span>Realizar Sorteo</span>
-                  </button>
-                  <button type="button" onclick="openEditModal()" class="p-3 rounded-2xl bg-[#7C3AED] hover:brightness-95 text-white text-xs font-extrabold flex flex-col items-center gap-1 shadow-sm transition">
-                    <span class="text-xl">✏️</span><span>Editar Rifa</span>
-                  </button>
-                  <button type="button" onclick="switchMode('player')" class="p-3 rounded-2xl bg-[#F97316] hover:brightness-95 text-white text-xs font-extrabold flex flex-col items-center gap-1 shadow-sm transition">
-                    <span class="text-xl">🎟️</span><span>Ver Tienda</span>
-                  </button>
-                </div>
-                <button type="button" onclick="loadDemoRaffle()" class="w-full py-2 rounded-xl border-2 border-dashed border-clay/50 bg-sky-50 hover:bg-sky-100 text-clay text-xs font-extrabold transition">
-                  🧪 Cargar rifa ficticia de prueba
-                </button>
-              </div>
-
-              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-                <h3 class="font-display text-base font-bold text-ink flex items-center gap-2">⭐ Resumen General</h3>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <p class="text-[11px] font-bold text-slate-500">Rifas</p>
-                    <p id="sum-raffles" class="font-display text-lg font-bold text-ink">0</p>
-                  </div>
-                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <p class="text-[11px] font-bold text-slate-500">Participantes</p>
-                    <p id="sum-buyers" class="font-display text-lg font-bold text-ink">0</p>
-                  </div>
-                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <p class="text-[11px] font-bold text-slate-500">Ventas</p>
-                    <p id="sum-sales" class="font-display text-base font-bold text-ink truncate">$0</p>
-                  </div>
-                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <p class="text-[11px] font-bold text-slate-500">Conversión</p>
-                    <p id="sum-conversion" class="font-display text-lg font-bold text-emerald-600">0%</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
             <!-- Lista de Compradores / Pagos -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
               <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h3 class="font-display text-base font-bold text-ink">👥 Compradores y Pagos</h3>
-                <button type="button" onclick="openEditModal()" class="text-xs font-bold text-[#0066FF] hover:underline">✏️ Editar rifa</button>
+                <button type="button" onclick="openEditModal()" class="text-xs font-bold text-[#0066FF] hover:underline">✏️ Editar rifa activa</button>
               </div>
               <div id="admin-buyers-list" class="divide-y divide-slate-100"></div>
             </div>
