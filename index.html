@@ -2491,8 +2491,10 @@
       const handleHashRoute = () => {
         const params = new URLSearchParams(window.location.search);
         const linkedRaffleId = params.get('rifa');
-        if (linkedRaffleId && state.raffles.some(r => r.id === linkedRaffleId)) {
-          state.activeRaffleId = linkedRaffleId;
+        if (linkedRaffleId) {
+          if (state.raffles.some(r => r.id === linkedRaffleId)) {
+            state.activeRaffleId = linkedRaffleId;
+          }
           switchMode('player');
           return;
         }
@@ -2653,8 +2655,11 @@
 
               const params = new URLSearchParams(window.location.search);
               const linkedRaffleId = params.get('rifa');
-              if (linkedRaffleId && state.raffles.some(r => r.id === linkedRaffleId)) {
-                state.activeRaffleId = linkedRaffleId;
+              if (linkedRaffleId) {
+                if (state.raffles.some(r => r.id === linkedRaffleId)) {
+                  state.activeRaffleId = linkedRaffleId;
+                }
+                if (typeof switchMode === 'function') switchMode('player');
               } else if (!state.raffles.some(r => r.id === state.activeRaffleId)) {
                 state.activeRaffleId = data.activeRaffleId || state.raffles[0]?.id || null;
               }
