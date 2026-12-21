@@ -53,22 +53,22 @@
       transform: translateY(0);
     }
     .sketch-hl-yellow {
-      background: rgba(200, 30, 30, 0.12);
+      background: #FEE2E2;
       border-color: #C81E1E;
       color: #991B1B;
     }
     .sketch-hl-blue {
-      background: rgba(2, 18, 181, 0.12);
+      background: #E0E7FF;
       border-color: #0212B5;
       color: #0212B5;
     }
     .sketch-hl-green {
-      background: rgba(21, 128, 61, 0.16);
+      background: #DCFCE7;
       border-color: #15803D;
       color: #14532D;
     }
     .sketch-hl-purple {
-      background: rgba(17, 24, 39, 0.1);
+      background: #F3F4F6;
       border-color: #111827;
       color: #111827;
     }
@@ -254,7 +254,7 @@
           </div>
 
           <!-- Actividad Reciente -->
-          <div class="sketch-box bg-white/85 p-4">
+          <div class="sketch-box bg-white p-4">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-2xl font-bold sketch-underline">⚡ Actividad Reciente</h3>
               <button onclick="setAdminSection('compradores')" class="text-base underline text-blue-700">Ver todos →</button>
@@ -293,7 +293,7 @@
             <span>🔔</span>
             <span id="buyers-pending-alert-text"></span>
           </div>
-          <div class="sketch-box bg-white/90 p-3 sm:p-4">
+          <div class="sketch-box bg-white p-3 sm:p-4">
             <div id="buyers-list" class="divide-y divide-dashed divide-[#0E1F5E]/25"></div>
           </div>
         </section>
@@ -403,7 +403,7 @@
       <div id="number-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-10 gap-1.5 sm:gap-3"></div>
 
       <!-- Barra fija inferior para reservar -->
-      <div class="fixed sm:sticky bottom-0 sm:bottom-2 left-0 right-0 z-20 sketch-box bg-[#FCFBF7]/95 backdrop-blur-sm p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 rounded-none sm:rounded-2xl border-x-0 sm:border-x-2 border-b-0 sm:border-b-2">
+      <div class="fixed sm:sticky bottom-0 sm:bottom-2 left-0 right-0 z-20 sketch-box bg-[#FCFBF7] p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 rounded-none sm:rounded-2xl border-x-0 sm:border-x-2 border-b-0 sm:border-b-2">
         <div class="text-base sm:text-xl leading-tight">
           Elegidos: <strong id="selected-summary">Ninguno</strong> · Total: <strong id="selected-total">$0</strong>
         </div>
@@ -1625,7 +1625,7 @@
     function generateReceiptPNG({ raffleTitle, buyerName, buyerPhone, numbers, amount, alias, adminPhone, dateStr }) {
       const canvas = document.createElement('canvas');
       const width = 760;
-      const height = 560;
+      const height = 710;
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
@@ -1719,6 +1719,35 @@
       ctx.font = '22px "Patrick Hand", cursive, sans-serif';
       ctx.fillText(`Alias / CBU: ${alias || 'Consultar con el organizador'}`, 82, 492);
       ctx.fillText(`Contacto organizador: ${adminPhone || 'No especificado'}`, 82, 522);
+
+      // Separador punteado para la nota aclaratoria
+      ctx.save();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = 'rgba(2, 18, 181, 0.18)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(82, 548);
+      ctx.lineTo(width - 42, 548);
+      ctx.stroke();
+      ctx.restore();
+
+      // Texto pequeño aclaratorio de reserva (50% más suave y elegante)
+      ctx.fillStyle = 'rgba(153, 27, 27, 0.5)';
+      ctx.font = '600 13px sans-serif';
+      ctx.fillText('COMPROBANTE DE RESERVA DE NÚMERO DE RIFA - NO VÁLIDO COMO PAGO', 82, 574);
+
+      ctx.fillStyle = 'rgba(55, 65, 81, 0.5)';
+      ctx.font = '12.5px sans-serif';
+      const noteLines = [
+        'Por medio del presente se deja constancia que se reserva de la rifa.',
+        'Este comprobante NO constituye pago ni acredita la compra del número. Es únicamente una reserva provisoria.',
+        'La reserva será válida cuando el pago impacte / se acredite en la cuenta indicada.',
+        'En caso de no acreditarse el pago en el plazo establecido, la reserva caducará automáticamente',
+        'y el número quedará nuevamente disponible para su venta, sin derecho a reclamo.'
+      ];
+      noteLines.forEach((line, i) => {
+        ctx.fillText(line, 82, 597 + i * 19);
+      });
 
       // Descarga automática del PNG
       const dataUrl = canvas.toDataURL('image/png');
