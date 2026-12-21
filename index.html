@@ -176,7 +176,10 @@
   <main id="admin-view" class="hidden w-full flex-1">
     <!-- Login Admin -->
     <section id="admin-login" class="max-w-sm mx-auto my-8 bg-paper border-2 border-stone rounded-3xl p-5 shadow-lg space-y-3">
-      <div class="text-center space-y-1">
+      <div class="text-center space-y-2">
+        <div class="flex justify-center">
+          <span class="rifa-logo-slot h-16 w-auto min-w-[140px] max-w-[200px] block"></span>
+        </div>
         <h2 class="font-display text-2xl font-bold text-ink">Panel Organizador</h2>
         <p class="text-xs text-muted font-medium">Ingresá con tu usuario o creá tu cuenta para manejar tus propias rifas</p>
       </div>
@@ -267,6 +270,9 @@
               <button type="button" onclick="openEditModal()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
                 <span>⚙️</span><span>Configuración</span>
               </button>
+              <button type="button" onclick="openProfileModal()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
+                <span>🪪</span><span>Mis Datos</span>
+              </button>
               <button type="button" onclick="switchMode('player')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
                 <span>🌐</span><span>Ver Tienda</span>
               </button>
@@ -277,11 +283,11 @@
               <span>❓</span><span>Ayuda y Soporte</span>
             </button>
             <div class="flex items-center justify-between gap-2 bg-white/10 rounded-xl p-2.5">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm shrink-0">👤</span>
+              <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="openProfileModal()" title="Editar mis datos">
+                <span id="admin-sidebar-avatar" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-sm shrink-0 overflow-hidden border border-white/30">👤</span>
                 <div class="min-w-0">
                   <p id="admin-sidebar-user" class="text-xs font-extrabold truncate">Admin</p>
-                  <p class="text-[10px] text-white/60">Administrador</p>
+                  <p class="text-[10px] text-white/60">Mis Datos ✏️</p>
                 </div>
               </div>
               <button type="button" onclick="logoutAdmin()" title="Cerrar sesión" class="text-white/70 hover:text-coral text-sm font-bold px-1">⏻</button>
@@ -299,13 +305,16 @@
               <span id="admin-alias-label" class="text-pop">Alias: --</span>
             </div>
             <div class="flex items-center gap-2.5">
+              <button type="button" onclick="openProfileModal()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition">
+                🪪 Mis Datos
+              </button>
               <button type="button" onclick="shareRaffleLink()" class="px-3 py-1 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-bold transition">
                 🔗 Copiar link de rifa
               </button>
               <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sistema Online
               </span>
-              <span id="admin-account-badge" class="hidden px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-bold"></span>
+              <span id="admin-account-badge" onclick="openProfileModal()" class="hidden cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold"></span>
               <button type="button" onclick="logoutAdmin()" title="Salir" class="w-8 h-8 rounded-full bg-white/10 hover:bg-coral flex items-center justify-center text-xs transition">⏻</button>
             </div>
           </div>
@@ -314,7 +323,7 @@
             <!-- Banner de Bienvenida -->
             <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#CBE8FF] via-[#E6F4FF] to-[#99D6FF] border border-sky-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
               <div class="flex items-center gap-3 z-10">
-                <span class="text-4xl">👋</span>
+                <span id="admin-welcome-avatar" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/80 border-2 border-white shadow-md flex items-center justify-center text-2xl sm:text-3xl shrink-0 overflow-hidden">👋</span>
                 <div>
                   <h2 id="admin-welcome-title" class="font-display text-2xl sm:text-3xl font-bold text-[#0A1931]">¡Hola Admin!</h2>
                   <p class="text-xs sm:text-sm font-semibold text-slate-600">Bienvenido al panel de control de Rifas Colibrí</p>
@@ -519,57 +528,43 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- MODAL: PAGO / RESERVA                                     -->
+  <!-- MODAL: MIS DATOS (PERFIL DEL ORGANIZADOR)                 -->
   <!-- ========================================================= -->
-  <div id="pay-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-paper border-2 border-stone rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl animate-fade-up">
-      <div class="flex items-center justify-between gap-2">
-        <span class="rifa-logo-slot h-10 w-auto block"></span>
-        <button type="button" onclick="closeModal('pay-modal')" class="text-xs font-bold text-muted hover:text-ink px-2 py-1">Cerrar ✕</button>
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-ink">🪪 Mis Datos</h3>
+        <button type="button" onclick="closeModal('profile-modal')" class="text-xs font-bold text-muted hover:text-ink px-2 py-1">Cerrar ✕</button>
       </div>
-
-      <form id="pay-form" onsubmit="confirmReservation(event)" class="space-y-3">
-        <div class="bg-linen border-2 border-stone rounded-2xl p-3 text-center space-y-1">
-          <p class="text-[11px] font-bold text-muted uppercase">Números seleccionados</p>
-          <p id="pay-nums" class="font-display text-2xl font-bold text-clay">--</p>
-          <p class="text-sm font-extrabold text-ink">Total: <span id="pay-total">$0 ARS</span></p>
-        </div>
-
-        <div class="bg-paper border-2 border-stone rounded-2xl p-3 space-y-1.5 text-xs">
-          <p class="font-extrabold text-ink" id="pay-bank-label">Banco / Billetera Virtual</p>
-          <div class="flex items-center justify-between gap-2 bg-linen px-3 py-2 rounded-xl border border-stone">
-            <span id="pay-alias" class="font-extrabold text-clay truncate">--</span>
-            <button type="button" onclick="copyAlias()" class="shrink-0 px-2.5 py-1 rounded-full bg-clay text-paper font-bold text-[11px]">Copiar</button>
+      <form onsubmit="saveProfile(event)" class="space-y-3">
+        <div class="flex flex-col items-center gap-2 bg-linen border-2 border-stone rounded-2xl p-3">
+          <div id="prof-avatar-preview" class="w-20 h-20 rounded-full bg-white border-2 border-clay flex items-center justify-center text-3xl overflow-hidden shadow-sm">👤</div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <input id="prof-photo-input" type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="text-[11px] text-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-clay file:text-paper cursor-pointer" />
+            <button id="btn-edit-prof-photo" type="button" onclick="editCurrentProfilePhoto()" class="hidden text-xs font-bold text-clay hover:underline">✂️ Editar</button>
+            <button id="btn-clear-prof-photo" type="button" onclick="clearProfilePhoto()" class="hidden text-xs font-bold text-coral hover:underline">Quitar</button>
           </div>
-          <p class="text-muted font-medium">Titular: <span id="pay-holder" class="text-ink font-bold">--</span></p>
         </div>
-
-        <div id="pay-qr-wrap" class="hidden text-center">
-          <img id="pay-qr-img" src="" alt="QR de pago" class="w-36 h-36 mx-auto rounded-2xl border-2 border-stone object-contain bg-white p-1" />
+        <div>
+          <label class="text-[10px] font-bold text-muted uppercase">Nombre</label>
+          <input id="prof-name" type="text" required placeholder="Tu nombre y apellido" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
         </div>
-
-        <input id="buyer-name" type="text" required placeholder="Tu nombre y apellido" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
-        <input id="buyer-phone" type="tel" required placeholder="Tu WhatsApp (ej: 3624 123456)" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
-
-        <button type="submit" class="w-full py-3 rounded-2xl bg-sage hover:brightness-95 text-paper text-sm font-extrabold shadow-md transition">
-          ✅ Confirmar reserva y descargar comprobante
+        <div>
+          <label class="text-[10px] font-bold text-muted uppercase">Alias / CBU / CVU</label>
+          <input id="prof-alias" type="text" placeholder="ej: mi.alias.mp" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-muted uppercase">Celular / WhatsApp</label>
+          <input id="prof-phone" type="tel" placeholder="ej: +54 9 362 400-0000" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-muted uppercase">Correo electrónico</label>
+          <input id="prof-email" type="email" placeholder="ej: tu@correo.com" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-clay hover:bg-claydark text-paper text-sm font-extrabold shadow-md transition">
+          💾 Guardar mis datos
         </button>
       </form>
-
-      <div id="pay-success-panel" class="hidden text-center space-y-3 py-2">
-        <div class="text-5xl">🎉</div>
-        <h3 class="font-display text-2xl font-bold text-ink">¡Reserva registrada!</h3>
-        <p class="text-xs text-muted font-medium">Se descargó tu comprobante: <span id="pay-receipt-filename" class="font-bold text-ink">comprobante.png</span></p>
-        <div class="flex flex-col gap-2">
-          <button type="button" onclick="downloadLastReceipt()" class="w-full py-2.5 rounded-2xl bg-clay hover:bg-claydark text-paper text-sm font-extrabold shadow-sm transition">
-            📥 Descargar comprobante
-          </button>
-          <button type="button" onclick="printLastReceipt()" class="w-full py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-ink text-sm font-extrabold shadow-sm transition">
-            🖨️ Imprimir comprobante
-          </button>
-          <button type="button" onclick="closeModal('pay-modal')" class="text-xs font-bold text-muted hover:text-ink py-1">Listo</button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -583,62 +578,48 @@
         <button type="button" onclick="closeModal('edit-modal')" class="text-xs font-bold text-muted hover:text-ink px-2 py-1">Cerrar ✕</button>
       </div>
       <form onsubmit="saveConfig(event)" class="space-y-3">
+        <!-- 1. Título del sorteo -->
         <div>
           <label class="text-[10px] font-bold text-muted uppercase">Título del sorteo</label>
           <input id="cfg-title" type="text" required placeholder="Ej: iPhone 16 Pro Max 256GB" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+
+        <!-- 2. Valor del sorteo y 3. Cantidad de números -->
+        <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="text-[10px] font-bold text-muted uppercase">Precio (ARS)</label>
-            <input id="cfg-price" type="number" min="100" required class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
+            <label class="text-[10px] font-bold text-muted uppercase">Valor del sorteo (ARS)</label>
+            <input id="cfg-price" type="number" min="100" required class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
           </div>
           <div>
-            <label class="text-[10px] font-bold text-muted uppercase">Fecha sorteo</label>
-            <input id="cfg-date" type="date" class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
+            <label class="text-[10px] font-bold text-muted uppercase">Cantidad de números</label>
+            <input id="cfg-total-numbers" type="number" min="10" max="1000" value="100" required class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
           </div>
-          <div>
-            <label class="text-[10px] font-bold text-muted uppercase">Hora sorteo</label>
-            <input id="cfg-time" type="time" value="21:00" class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-muted uppercase">Cant. números</label>
-            <input id="cfg-total-numbers" type="number" min="10" max="1000" value="100" required class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input id="cfg-bank" type="text" placeholder="Banco o Billetera Virtual" class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
-          <input id="cfg-alias" type="text" placeholder="Alias o CBU/CVU" required class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input id="cfg-holder" type="text" placeholder="Titular de la cuenta" required class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
-          <input id="cfg-whatsapp" type="text" placeholder="WhatsApp (+54 9 ...)" required class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium" />
-        </div>
-        <div>
-          <label class="text-[10px] font-bold text-muted uppercase">Link de pago Mercado Pago (opcional)</label>
-          <input id="cfg-mp-link" type="url" placeholder="https://mpago.la/..." class="w-full px-3.5 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
         </div>
 
-        <!-- Portada -->
+        <!-- 4. Fecha y hora del sorteo -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold text-muted uppercase">Fecha del sorteo</label>
+            <input id="cfg-date" type="date" class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-muted uppercase">Hora del sorteo</label>
+            <input id="cfg-time" type="time" value="21:00" class="w-full px-3 py-2 rounded-xl bg-linen border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+          </div>
+        </div>
+
+        <!-- 5. Foto de portada -->
         <div class="bg-linen border-2 border-stone rounded-2xl p-3 space-y-2">
           <p class="text-xs font-extrabold text-ink">📸 Foto de portada (opcional)</p>
           <div class="flex flex-wrap items-center gap-2">
             <input id="cfg-cover-input" type="file" accept="image/*" onchange="handleCoverPhotoUpload(event)" class="text-[11px] text-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-clay file:text-paper cursor-pointer" />
             <img id="cfg-cover-preview" src="" alt="Portada" class="hidden w-16 h-11 rounded-xl object-contain p-0.5 border border-stone bg-white" />
+            <button id="btn-edit-cover" type="button" onclick="editCurrentCoverPhoto()" class="hidden text-xs font-bold text-clay hover:underline">✂️ Editar</button>
             <button id="btn-clear-cover" type="button" onclick="clearCoverPhoto()" class="hidden text-xs font-bold text-coral hover:underline">Quitar</button>
           </div>
         </div>
 
-        <!-- QR de pago -->
-        <div class="bg-linen border-2 border-stone rounded-2xl p-3 space-y-2">
-          <p class="text-xs font-extrabold text-ink">📱 QR de pago (opcional)</p>
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="cfg-qr-input" type="file" accept="image/*" onchange="handleQrPhotoUpload(event)" class="text-[11px] text-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-clay file:text-paper cursor-pointer" />
-            <img id="cfg-qr-preview" src="" alt="QR" class="hidden w-12 h-12 rounded-lg object-contain border border-stone bg-white" />
-            <button id="btn-clear-qr" type="button" onclick="clearQrPhoto()" class="hidden text-xs font-bold text-coral hover:underline">Quitar</button>
-          </div>
-        </div>
-
-        <!-- Premios -->
+        <!-- 6. Agregar los premios con la imagen -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <p class="text-xs font-extrabold text-ink">🎁 Premios (máx. 5)</p>
@@ -647,53 +628,89 @@
           <div id="cfg-prizes-list" class="space-y-2"></div>
         </div>
 
+        <!-- 7. Botón de guardar -->
         <button type="submit" class="w-full py-3 rounded-2xl bg-clay hover:bg-claydark text-paper text-sm font-extrabold shadow-md transition">
-          Guardar rifa
+          💾 Guardar rifa
         </button>
+
+        <!-- Datos de cobro (precargados desde Mis Datos) -->
+        <details class="bg-linen border border-stone rounded-2xl p-3 text-xs">
+          <summary class="cursor-pointer font-bold text-muted select-none">💳 Datos de cobro y contacto (opcional)</summary>
+          <div class="space-y-2 pt-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="cfg-bank" type="text" placeholder="Banco o Billetera Virtual" class="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-stone text-sm font-medium" />
+              <input id="cfg-alias" type="text" placeholder="Alias o CBU/CVU" required class="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-stone text-sm font-medium" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="cfg-holder" type="text" placeholder="Titular de la cuenta" required class="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-stone text-sm font-medium" />
+              <input id="cfg-whatsapp" type="text" placeholder="WhatsApp (+54 9 ...)" required class="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-stone text-sm font-medium" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-muted uppercase">Link de pago Mercado Pago (opcional)</label>
+              <input id="cfg-mp-link" type="url" placeholder="https://mpago.la/..." class="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-stone text-sm font-medium focus:outline-none focus:border-clay" />
+            </div>
+            <div class="space-y-1.5">
+              <p class="text-xs font-extrabold text-ink">📱 QR de pago (opcional)</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="cfg-qr-input" type="file" accept="image/*" onchange="handleQrPhotoUpload(event)" class="text-[11px] text-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-clay file:text-paper cursor-pointer" />
+                <img id="cfg-qr-preview" src="" alt="QR" class="hidden w-12 h-12 rounded-lg object-contain border border-stone bg-white" />
+                <button id="btn-edit-qr" type="button" onclick="editCurrentQrPhoto()" class="hidden text-xs font-bold text-clay hover:underline">✂️ Editar</button>
+                <button id="btn-clear-qr" type="button" onclick="clearQrPhoto()" class="hidden text-xs font-bold text-coral hover:underline">Quitar</button>
+              </div>
+            </div>
+          </div>
+        </details>
       </form>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- OVERLAY: VIDEO DEL COLIBRÍ CON FONDO VERDE TRANSPARENTE   -->
+  <!-- MODAL: EDITOR DE IMÁGENES (RECORTAR / ZOOM / TAMAÑO)      -->
   <!-- ========================================================= -->
-  <div id="winner-video-overlay" class="hidden fixed inset-0 z-[70] bg-ink/40 backdrop-blur-[2px] flex items-center justify-center p-4 pointer-events-none">
-    <div class="relative w-full max-w-2xl aspect-video flex items-center justify-center">
-      <video id="winner-video-src" src="colibri-ganador.mp4" playsinline muted preload="auto" crossorigin="anonymous" class="hidden"></video>
-      <canvas id="winner-video-canvas" class="w-full h-full object-contain drop-shadow-2xl"></canvas>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- MODAL: SORTEO (Del último premio hasta el 1° Premio)      -->
-  <!-- ========================================================= -->
-  <div id="draw-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-paper border-2 border-stone rounded-3xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 text-center space-y-5 shadow-2xl animate-fade-up">
-      <div>
-        <p class="text-xs uppercase tracking-wider font-bold text-muted">🎰 Sorteo en orden inverso</p>
-        <p id="draw-current-prize-label" class="font-display text-xl font-bold text-clay mt-1">Listo para sortear</p>
+  <div id="img-editor-modal" class="hidden fixed inset-0 z-[60] bg-ink/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-paper border-2 border-stone rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold text-ink">✂️ Editar imagen</h3>
+        <button type="button" onclick="closeModal('img-editor-modal')" class="text-xs font-bold text-muted hover:text-ink px-2 py-1">Cerrar ✕</button>
       </div>
-      <div class="w-32 h-32 mx-auto rounded-full border-4 border-pop flex items-center justify-center bg-gradient-to-br from-clay to-sky-400 shadow-xl">
-        <span id="draw-ball" class="font-display text-5xl font-bold text-paper drop-shadow">--</span>
+      <div class="flex flex-col items-center gap-2">
+        <canvas id="img-editor-canvas" class="w-full max-w-[320px] h-[240px] rounded-2xl border-2 border-stone bg-slate-100 cursor-grab active:cursor-grabbing touch-none"></canvas>
+        <p class="text-[11px] text-muted font-medium text-center">Arrastrá la imagen para encuadrar · Usá el zoom para recortar</p>
       </div>
-      <div id="draw-result" class="hidden space-y-2 bg-sage/10 border-2 border-sage/30 rounded-2xl p-4">
-        <p id="draw-prize-won-badge" class="text-[11px] uppercase tracking-wider text-sage font-extrabold">🏆 ¡Ganador/a!</p>
-        <p id="draw-winner" class="font-display text-2xl font-bold text-ink">--</p>
-        <p id="draw-number-label" class="text-xs font-bold text-clay">--</p>
-        <button type="button" onclick="downloadLastWinnerCard()" class="w-full mt-1 py-2 px-3 rounded-full bg-amber-400 hover:bg-amber-500 text-ink text-xs font-extrabold shadow-sm transition active:scale-95">
-          🎉 Descargar imagen de felicitación
+      <div class="space-y-3 text-xs font-bold text-ink">
+        <div>
+          <div class="flex justify-between mb-1">
+            <span>🔍 Zoom / Recorte</span>
+            <span id="img-ed-zoom-label" class="text-clay">100%</span>
+          </div>
+          <input id="img-ed-zoom" type="range" min="0.5" max="3" step="0.02" value="1" oninput="updateImgEditorTransform()" class="w-full accent-clay" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold text-muted uppercase">Formato</label>
+            <select id="img-ed-aspect" onchange="updateImgEditorAspect()" class="w-full px-3 py-1.5 rounded-xl bg-linen border border-stone text-xs font-bold">
+              <option value="free">Original</option>
+              <option value="1">Cuadrado (1:1)</option>
+              <option value="1.777">Horizontal (16:9)</option>
+              <option value="1.333">Clásico (4:3)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-muted uppercase">Tamaño final (px)</label>
+            <select id="img-ed-size" class="w-full px-3 py-1.5 rounded-xl bg-linen border border-stone text-xs font-bold">
+              <option value="400">Chico (400 px)</option>
+              <option value="800" selected>Medio (800 px)</option>
+              <option value="1200">Grande (1200 px)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" onclick="resetImgEditor()" class="flex-1 py-2.5 rounded-2xl border-2 border-stone text-muted hover:text-ink text-xs font-extrabold transition">
+          Restablecer
         </button>
-      </div>
-      <div id="draw-history" class="hidden text-left space-y-1.5 pt-2 border-t border-stone">
-        <p class="text-[10px] uppercase tracking-wider font-extrabold text-muted">Ganadores de esta ronda</p>
-        <div id="draw-history-list" class="space-y-1.5"></div>
-      </div>
-      <div class="flex flex-col gap-2">
-        <button id="btn-spin" onclick="runDraw()" class="w-full py-3 rounded-2xl bg-coral hover:brightness-95 text-paper text-sm font-extrabold shadow-md transition active:scale-95">
-          🎉 Sortear siguiente premio
-        </button>
-        <button onclick="closeModal('draw-modal')" class="text-xs font-bold text-muted hover:text-ink py-1">
-          Cerrar
+        <button type="button" onclick="applyImgEditor()" class="flex-[2] py-2.5 rounded-2xl bg-clay hover:bg-claydark text-paper text-xs font-extrabold shadow-md transition">
+          ✅ Aplicar imagen
         </button>
       </div>
     </div>
@@ -744,6 +761,7 @@
       return {
         adminPass: 'rifaya2026',
         users: [],
+        profiles: {},
         activeRaffleId: null,
         raffles: [],
       };
@@ -774,16 +792,286 @@
     let selected = [];
     let isAdmin = false;
     let adminProvider = '';
+    let adminPhotoUrl = '';
+    let adminEmail = '';
     let currentOwnerId = null;
     let editingMode = 'edit'; // 'edit' | 'new'
     let tempCoverPhoto = '';
     let tempCoverFit = 'contain';
     let tempQrPhoto = '';
+    let tempProfilePhoto = '';
     let tempPrizes = [];
     let drawQueue = [];
     let lastReceiptDataUrl = '';
     let lastReceiptFilename = '';
     let lastDrawnWinner = null;
+
+    // Estado del editor de imágenes
+    let imgEditorState = {
+      img: null,
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      aspect: 'free',
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      onSave: null,
+    };
+
+    function openImageEditor(dataUrl, opts = {}, onSave = () => {}) {
+      const img = new Image();
+      img.onload = () => {
+        imgEditorState.img = img;
+        imgEditorState.zoom = 1;
+        imgEditorState.offsetX = 0;
+        imgEditorState.offsetY = 0;
+        imgEditorState.aspect = opts.aspect || 'free';
+        imgEditorState.onSave = onSave;
+        const zoomEl = document.getElementById('img-ed-zoom');
+        const aspectEl = document.getElementById('img-ed-aspect');
+        const sizeEl = document.getElementById('img-ed-size');
+        if (zoomEl) zoomEl.value = '1';
+        if (aspectEl) aspectEl.value = imgEditorState.aspect;
+        if (sizeEl && opts.defaultSize) sizeEl.value = String(opts.defaultSize);
+        const zoomLabel = document.getElementById('img-ed-zoom-label');
+        if (zoomLabel) zoomLabel.textContent = '100%';
+        document.getElementById('img-editor-modal').classList.remove('hidden');
+        updateImgEditorAspect();
+      };
+      img.src = dataUrl;
+    }
+
+    function updateImgEditorAspect() {
+      const canvas = document.getElementById('img-editor-canvas');
+      const aspectEl = document.getElementById('img-ed-aspect');
+      if (!canvas || !imgEditorState.img) return;
+      imgEditorState.aspect = aspectEl ? aspectEl.value : 'free';
+      const maxW = 320;
+      const maxH = 260;
+      let ratio = imgEditorState.img.width / imgEditorState.img.height;
+      if (imgEditorState.aspect !== 'free') ratio = Number(imgEditorState.aspect) || ratio;
+      let w = maxW;
+      let h = Math.round(w / ratio);
+      if (h > maxH) {
+        h = maxH;
+        w = Math.round(h * ratio);
+      }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      drawImgEditorCanvas();
+    }
+
+    function updateImgEditorTransform() {
+      const zoomEl = document.getElementById('img-ed-zoom');
+      const zoomLabel = document.getElementById('img-ed-zoom-label');
+      imgEditorState.zoom = Number(zoomEl?.value || 1);
+      if (zoomLabel) zoomLabel.textContent = Math.round(imgEditorState.zoom * 100) + '%';
+      drawImgEditorCanvas();
+    }
+
+    function resetImgEditor() {
+      imgEditorState.zoom = 1;
+      imgEditorState.offsetX = 0;
+      imgEditorState.offsetY = 0;
+      const zoomEl = document.getElementById('img-ed-zoom');
+      const zoomLabel = document.getElementById('img-ed-zoom-label');
+      if (zoomEl) zoomEl.value = '1';
+      if (zoomLabel) zoomLabel.textContent = '100%';
+      drawImgEditorCanvas();
+    }
+
+    function drawImgEditorCanvas() {
+      const canvas = document.getElementById('img-editor-canvas');
+      const img = imgEditorState.img;
+      if (!canvas || !img) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const baseScale = Math.max(canvas.width / img.width, canvas.height / img.height);
+      const scale = baseScale * imgEditorState.zoom;
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const x = (canvas.width - drawW) / 2 + imgEditorState.offsetX;
+      const y = (canvas.height - drawH) / 2 + imgEditorState.offsetY;
+      ctx.drawImage(img, x, y, drawW, drawH);
+    }
+
+    function applyImgEditor() {
+      const canvas = document.getElementById('img-editor-canvas');
+      const img = imgEditorState.img;
+      if (!canvas || !img) return;
+      const targetMax = Number(document.getElementById('img-ed-size')?.value || 800);
+      const ratio = canvas.width / canvas.height;
+      let outW = targetMax;
+      let outH = Math.round(outW / ratio);
+      if (outH > targetMax) {
+        outH = targetMax;
+        outW = Math.round(outH * ratio);
+      }
+
+      const out = document.createElement('canvas');
+      out.width = outW;
+      out.height = outH;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, outW, outH);
+
+      const scaleFactor = outW / canvas.width;
+      const baseScale = Math.max(canvas.width / img.width, canvas.height / img.height);
+      const scale = baseScale * imgEditorState.zoom * scaleFactor;
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const x = (outW - drawW) / 2 + imgEditorState.offsetX * scaleFactor;
+      const y = (outH - drawH) / 2 + imgEditorState.offsetY * scaleFactor;
+      ctx.drawImage(img, x, y, drawW, drawH);
+
+      const result = out.toDataURL('image/jpeg', 0.82);
+      if (typeof imgEditorState.onSave === 'function') {
+        imgEditorState.onSave(result);
+      }
+      closeModal('img-editor-modal');
+    }
+
+    function bindImgEditorPointerEvents() {
+      const canvas = document.getElementById('img-editor-canvas');
+      if (!canvas) return;
+      const getPos = (e) => {
+        const t = e.touches ? e.touches[0] : e;
+        return { x: t.clientX, y: t.clientY };
+      };
+      const start = (e) => {
+        imgEditorState.dragging = true;
+        const p = getPos(e);
+        imgEditorState.lastX = p.x;
+        imgEditorState.lastY = p.y;
+      };
+      const move = (e) => {
+        if (!imgEditorState.dragging) return;
+        e.preventDefault();
+        const p = getPos(e);
+        imgEditorState.offsetX += p.x - imgEditorState.lastX;
+        imgEditorState.offsetY += p.y - imgEditorState.lastY;
+        imgEditorState.lastX = p.x;
+        imgEditorState.lastY = p.y;
+        drawImgEditorCanvas();
+      };
+      const end = () => {
+        imgEditorState.dragging = false;
+      };
+      canvas.addEventListener('mousedown', start);
+      window.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      window.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
+    }
+
+    function getCurrentProfile() {
+      if (!state.profiles || typeof state.profiles !== 'object') state.profiles = {};
+      const id = currentOwnerId || 'admin';
+      if (!state.profiles[id]) {
+        state.profiles[id] = {
+          name: adminProvider || '',
+          alias: '',
+          phone: '',
+          email: adminEmail || '',
+          photo: adminPhotoUrl || '',
+        };
+      }
+      return state.profiles[id];
+    }
+
+    function getDisplayAvatarUrl() {
+      const prof = getCurrentProfile();
+      return prof.photo || adminPhotoUrl || '';
+    }
+
+    function getDisplayName() {
+      const prof = getCurrentProfile();
+      if (prof.name && prof.name.trim()) return prof.name.trim();
+      return (adminProvider && adminProvider.toLowerCase() !== 'admin') ? adminProvider : 'Admin';
+    }
+
+    function openProfileModal() {
+      const prof = getCurrentProfile();
+      document.getElementById('prof-name').value = prof.name || adminProvider || '';
+      document.getElementById('prof-alias').value = prof.alias || '';
+      document.getElementById('prof-phone').value = prof.phone || '';
+      document.getElementById('prof-email').value = prof.email || adminEmail || '';
+      tempProfilePhoto = prof.photo || adminPhotoUrl || '';
+      syncProfilePhotoPreview();
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function syncProfilePhotoPreview() {
+      const preview = document.getElementById('prof-avatar-preview');
+      const clearBtn = document.getElementById('btn-clear-prof-photo');
+      const editBtn = document.getElementById('btn-edit-prof-photo');
+      if (!preview) return;
+      if (tempProfilePhoto) {
+        preview.innerHTML = `<img src="${tempProfilePhoto}" alt="Foto de perfil" class="w-full h-full object-cover" onerror="this.parentElement.textContent='👤'" />`;
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        if (editBtn) editBtn.classList.remove('hidden');
+      } else {
+        preview.textContent = '👤';
+        if (clearBtn) clearBtn.classList.add('hidden');
+        if (editBtn) editBtn.classList.add('hidden');
+      }
+    }
+
+    function editCurrentProfilePhoto() {
+      if (!tempProfilePhoto) return;
+      openImageEditor(tempProfilePhoto, { aspect: '1', defaultSize: 400 }, (dataUrl) => {
+        tempProfilePhoto = dataUrl;
+        syncProfilePhotoPreview();
+        toast('📸 Foto de perfil actualizada');
+      });
+    }
+
+    function handleProfilePhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        openImageEditor(reader.result, { aspect: '1', defaultSize: 400 }, (dataUrl) => {
+          tempProfilePhoto = dataUrl;
+          syncProfilePhotoPreview();
+          toast('📸 Foto de perfil lista');
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearProfilePhoto() {
+      tempProfilePhoto = '';
+      const input = document.getElementById('prof-photo-input');
+      if (input) input.value = '';
+      syncProfilePhotoPreview();
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      if (!state.profiles || typeof state.profiles !== 'object') state.profiles = {};
+      const id = currentOwnerId || 'admin';
+      const name = document.getElementById('prof-name').value.trim();
+      const alias = document.getElementById('prof-alias').value.trim();
+      const phone = document.getElementById('prof-phone').value.trim();
+      const email = document.getElementById('prof-email').value.trim();
+
+      state.profiles[id] = { name, alias, phone, email, photo: tempProfilePhoto || '' };
+      if (name) adminProvider = name;
+      if (tempProfilePhoto) adminPhotoUrl = tempProfilePhoto;
+      if (email) adminEmail = email;
+
+      save();
+      closeModal('profile-modal');
+      renderAdmin();
+      toast('✅ Tus datos se guardaron correctamente');
+    }
 
     function getOwnerRaffles() {
       if (!isAdmin || !currentOwnerId) return state.raffles;
@@ -1368,6 +1656,8 @@
     function logoutAdmin() {
       isAdmin = false;
       adminProvider = '';
+      adminPhotoUrl = '';
+      adminEmail = '';
       currentOwnerId = null;
       if (typeof window.firebaseSignOutReal === 'function') {
         window.firebaseSignOutReal();
@@ -1387,29 +1677,33 @@
       loginSec.classList.add('hidden');
       panelSec.classList.remove('hidden');
 
+      const displayName = getDisplayName();
+      const avatarUrl = getDisplayAvatarUrl();
+      const avatarImg = avatarUrl
+        ? `<img src="${avatarUrl}" alt="${displayName}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='👤'" />`
+        : '';
+
       const badge = document.getElementById('admin-account-badge');
       if (badge) {
-        badge.textContent = `👤 ${adminProvider || 'Admin'}`;
+        badge.innerHTML = avatarUrl
+          ? `<img src="${avatarUrl}" alt="${displayName}" class="w-5 h-5 rounded-full object-cover border border-white/40" /><span>${displayName}</span>`
+          : `<span>👤 ${displayName}</span>`;
         badge.classList.remove('hidden');
       }
       const sideUser = document.getElementById('admin-sidebar-user');
-      if (sideUser) sideUser.textContent = adminProvider || 'Admin';
-      const welcomeTitle = document.getElementById('admin-welcome-title');
-      if (welcomeTitle) {
-        const displayName = (adminProvider && adminProvider.toLowerCase() !== 'admin') ? adminProvider : 'Admin';
-        welcomeTitle.textContent = `¡Hola ${displayName}!`;
-      }
+      if (sideUser) sideUser.textContent = displayName;
+      const sideAvatar = document.getElementById('admin-sidebar-avatar');
+      if (sideAvatar) sideAvatar.innerHTML = avatarUrl ? avatarImg : '👤';
 
-      const now = new Date();
-      const dateEl = document.getElementById('admin-clock-date');
-      const timeEl = document.getElementById('admin-clock-time');
-      if (dateEl) dateEl.textContent = 'Hoy: ' + now.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' });
-      if (timeEl) timeEl.textContent = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) + ' hs';
+      const welcomeTitle = document.getElementById('admin-welcome-title');
+      if (welcomeTitle) welcomeTitle.textContent = `¡Hola ${displayName}!`;
+      const welcomeAvatar = document.getElementById('admin-welcome-avatar');
+      if (welcomeAvatar) welcomeAvatar.innerHTML = avatarUrl ? avatarImg : '👋';
 
       const ownerRaffles = getOwnerRaffles();
-      const activeCount = ownerRaffles.filter(x => !x.finishedAt).length;
-      const finishedCount = ownerRaffles.filter(x => x.finishedAt).length;
-      const totalBuyers = ownerRaffles.reduce((acc, item) => acc + (item.buyers || []).length, 0);
+      const activeCount = ownerRaffles.filter(item => !item.finishedAt).length;
+      const finishedCount = ownerRaffles.filter(item => !!item.finishedAt).length;
+      const totalBuyers = ownerRaffles.reduce((acc, item) => acc + (item.buyers ? item.buyers.length : 0), 0);
       const totalSalesAll = ownerRaffles.reduce((acc, item) => {
         const paid = Object.values(item.numbers || {}).filter(n => n.status === 'sold').length;
         return acc + (paid * (item.price || 0));
@@ -1507,11 +1801,12 @@
 
       const r = getRaffle();
       const banner = document.getElementById('admin-finished-banner');
+      const prof = getCurrentProfile();
       if (!r) {
         document.getElementById('kpi-rev').textContent = '$0';
         document.getElementById('kpi-sold').textContent = '0 / 100 pagados';
         document.getElementById('kpi-resv').textContent = '0 reservados';
-        document.getElementById('admin-alias-label').textContent = 'Alias: --';
+        document.getElementById('admin-alias-label').textContent = `Alias: ${prof.alias || '--'}`;
         document.getElementById('admin-buyers-list').innerHTML = '<p class="p-6 text-center text-xs text-muted font-medium">Creá una rifa para ver los compradores.</p>';
         banner.classList.add('hidden');
         return;
@@ -1532,7 +1827,7 @@
       document.getElementById('kpi-rev').textContent = ars(totalSalesAll);
       document.getElementById('kpi-sold').textContent = `${paidCount} / ${totalCount} pagados`;
       document.getElementById('kpi-resv').textContent = `${resvCount} reservados`;
-      document.getElementById('admin-alias-label').textContent = `Alias: ${r.alias}`;
+      document.getElementById('admin-alias-label').textContent = `Alias: ${prof.alias || r.alias || '--'}`;
 
       const list = document.getElementById('admin-buyers-list');
       if (!r.buyers.length) {
@@ -1606,10 +1901,11 @@
       document.getElementById('cfg-time').value = '21:00';
       document.getElementById('cfg-total-numbers').value = 100;
       const cur = getRaffle();
+      const prof = getCurrentProfile();
       document.getElementById('cfg-bank').value = cur?.bank || 'Banco / Billetera Virtual';
-      document.getElementById('cfg-alias').value = cur?.alias || 'colibri.sorteos';
-      document.getElementById('cfg-holder').value = cur?.holder || '';
-      document.getElementById('cfg-whatsapp').value = cur?.whatsapp || '+54 9 362 400-0000';
+      document.getElementById('cfg-alias').value = prof.alias || cur?.alias || 'colibri.sorteos';
+      document.getElementById('cfg-holder').value = prof.name || cur?.holder || '';
+      document.getElementById('cfg-whatsapp').value = prof.phone || cur?.whatsapp || '+54 9 362 400-0000';
       document.getElementById('cfg-mp-link').value = cur?.mpLink || '';
       tempCoverPhoto = '';
       tempCoverFit = 'contain';
@@ -1650,16 +1946,28 @@
     function syncQrPreview() {
       const preview = document.getElementById('cfg-qr-preview');
       const clearBtn = document.getElementById('btn-clear-qr');
+      const editBtn = document.getElementById('btn-edit-qr');
       if (!preview || !clearBtn) return;
       if (tempQrPhoto) {
         preview.src = tempQrPhoto;
         preview.classList.remove('hidden');
         clearBtn.classList.remove('hidden');
+        if (editBtn) editBtn.classList.remove('hidden');
       } else {
         preview.src = '';
         preview.classList.add('hidden');
         clearBtn.classList.add('hidden');
+        if (editBtn) editBtn.classList.add('hidden');
       }
+    }
+
+    function editCurrentQrPhoto() {
+      if (!tempQrPhoto) return;
+      openImageEditor(tempQrPhoto, { aspect: '1', defaultSize: 400 }, (dataUrl) => {
+        tempQrPhoto = dataUrl;
+        syncQrPreview();
+        toast('📱 QR actualizado');
+      });
     }
 
     function handleQrPhotoUpload(e) {
@@ -1667,26 +1975,11 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const MAX_WIDTH = 500;
-          let { width, height } = img;
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, width, height);
-          ctx.drawImage(img, 0, 0, width, height);
-          tempQrPhoto = canvas.toDataURL('image/jpeg', 0.8);
+        openImageEditor(reader.result, { aspect: '1', defaultSize: 400 }, (dataUrl) => {
+          tempQrPhoto = dataUrl;
           syncQrPreview();
           toast('📱 QR de Mercado Pago cargado');
-        };
-        img.src = reader.result;
+        });
       };
       reader.readAsDataURL(file);
     }
@@ -1701,15 +1994,27 @@
     function syncCoverPreview() {
       const preview = document.getElementById('cfg-cover-preview');
       const clearBtn = document.getElementById('btn-clear-cover');
+      const editBtn = document.getElementById('btn-edit-cover');
       if (tempCoverPhoto) {
         preview.src = tempCoverPhoto;
         preview.className = 'w-16 h-11 rounded-xl object-contain p-0.5 border border-stone shrink-0 bg-white';
         clearBtn.classList.remove('hidden');
+        if (editBtn) editBtn.classList.remove('hidden');
       } else {
         preview.src = '';
         preview.classList.add('hidden');
         clearBtn.classList.add('hidden');
+        if (editBtn) editBtn.classList.add('hidden');
       }
+    }
+
+    function editCurrentCoverPhoto() {
+      if (!tempCoverPhoto) return;
+      openImageEditor(tempCoverPhoto, { aspect: '1.777', defaultSize: 1200 }, (dataUrl) => {
+        tempCoverPhoto = dataUrl;
+        syncCoverPreview();
+        toast('📸 Portada actualizada');
+      });
     }
 
     function handleCoverPhotoUpload(e) {
@@ -1717,27 +2022,11 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const MAX_WIDTH = 1000;
-          const QUALITY = 0.72;
-          let { width, height } = img;
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, width, height);
-          ctx.drawImage(img, 0, 0, width, height);
-          tempCoverPhoto = canvas.toDataURL('image/jpeg', QUALITY);
+        openImageEditor(reader.result, { aspect: '1.777', defaultSize: 1200 }, (dataUrl) => {
+          tempCoverPhoto = dataUrl;
           syncCoverPreview();
           toast('📸 Portada optimizada');
-        };
-        img.src = reader.result;
+        });
       };
       reader.readAsDataURL(file);
     }
@@ -1763,7 +2052,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input type="file" accept="image/*" onchange="handlePrizePhotoUpload(event, ${idx})" class="text-[11px] text-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-clay file:text-paper cursor-pointer" />
-            ${p.photo ? `<img src="${p.photo}" alt="Premio ${idx + 1}" class="w-12 h-9 rounded-lg object-contain p-0.5 border border-stone bg-white" />` : ''}
+            ${p.photo ? `<img src="${p.photo}" alt="Premio ${idx + 1}" class="w-12 h-9 rounded-lg object-contain p-0.5 border border-stone bg-white" /><button type="button" onclick="editCurrentPrizePhoto(${idx})" class="text-xs font-bold text-clay hover:underline">✂️ Editar</button>` : ''}
           </div>
         </div>
       `).join('');
@@ -1780,32 +2069,26 @@
       renderPrizeEditorRows();
     }
 
+    function editCurrentPrizePhoto(idx) {
+      const p = tempPrizes[idx];
+      if (!p || !p.photo) return;
+      openImageEditor(p.photo, { aspect: 'free', defaultSize: 800 }, (dataUrl) => {
+        tempPrizes[idx].photo = dataUrl;
+        renderPrizeEditorRows();
+        toast('🖼️ Imagen del premio actualizada');
+      });
+    }
+
     function handlePrizePhotoUpload(e, idx) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const MAX_WIDTH = 800;
-          const QUALITY = 0.7;
-          let { width, height } = img;
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, width, height);
-          ctx.drawImage(img, 0, 0, width, height);
-          tempPrizes[idx].photo = canvas.toDataURL('image/jpeg', QUALITY);
+        openImageEditor(reader.result, { aspect: 'free', defaultSize: 800 }, (dataUrl) => {
+          tempPrizes[idx].photo = dataUrl;
           renderPrizeEditorRows();
           toast('🖼️ Imagen del premio optimizada');
-        };
-        img.src = reader.result;
+        });
       };
       reader.readAsDataURL(file);
     }
@@ -2117,6 +2400,7 @@
       };
       window.addEventListener('hashchange', handleHashRoute);
       handleHashRoute();
+      bindImgEditorPointerEvents();
     });
   </script>
 
@@ -2155,10 +2439,12 @@
           if (!u) return;
           isAdmin = true;
           adminProvider = u.displayName || u.email || 'Google';
+          adminPhotoUrl = u.photoURL || '';
+          adminEmail = u.email || '';
           currentOwnerId = 'google_' + u.uid;
           const firstOwned = getOwnerRaffles()[0];
           state.activeRaffleId = firstOwned ? firstOwned.id : null;
-          toast(`✅ Hola ${adminProvider}!`);
+          toast(`✅ Hola ${getDisplayName()}!`);
           renderAdmin();
         } catch (err) {
           console.warn('Error al iniciar sesión con Google:', err);
@@ -2182,10 +2468,12 @@
           if (!u) return;
           isAdmin = true;
           adminProvider = u.displayName || u.email || 'Facebook';
+          adminPhotoUrl = u.photoURL || '';
+          adminEmail = u.email || '';
           currentOwnerId = 'fb_' + u.uid;
           const firstOwned = getOwnerRaffles()[0];
           state.activeRaffleId = firstOwned ? firstOwned.id : null;
-          toast(`✅ Hola ${adminProvider}!`);
+          toast(`✅ Hola ${getDisplayName()}!`);
           renderAdmin();
         } catch (err) {
           console.warn('Error al iniciar sesión con Facebook:', err);
@@ -2229,6 +2517,7 @@
           const payload = {
             adminPass: state.adminPass,
             usersJson: JSON.stringify(state.users || []),
+            profilesJson: JSON.stringify(state.profiles || {}),
             activeRaffleId: state.activeRaffleId,
             rafflesJson: JSON.stringify(state.raffles || []),
             updatedAt: Date.now(),
@@ -2252,6 +2541,9 @@
               state.adminPass = data.adminPass || state.adminPass;
               if (data.usersJson) {
                 state.users = JSON.parse(data.usersJson);
+              }
+              if (data.profilesJson) {
+                state.profiles = JSON.parse(data.profilesJson);
               }
               if (data.rafflesJson) {
                 const remoteRaffles = JSON.parse(data.rafflesJson);
