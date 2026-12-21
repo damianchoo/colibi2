@@ -102,11 +102,7 @@
     <div id="login-view" class="hidden flex-1 flex items-center justify-center p-4 sm:p-8 min-w-0">
       <div class="sketch-box bg-[#FCFBF7] w-full max-w-md p-6 sm:p-8 space-y-5 text-center">
         <div class="flex flex-col items-center gap-2">
-          <img src="colibri_2.jpg" alt="Colibrí de la Suerte" class="h-28 w-auto object-contain rounded-xl drop-shadow-sm" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='colibri.jpg';}else{this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');}" />
-          <div class="hidden flex items-center justify-center gap-2">
-            <span class="text-4xl">🎟️</span>
-            <span class="text-4xl font-bold sketch-underline">RIFAS</span>
-          </div>
+          <img src="colibri_2.jpg" alt="Colibrí de la Suerte" class="h-28 w-auto object-contain rounded-xl drop-shadow-sm" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='colibri.jpg';}" />
           <h1 class="text-3xl font-bold sketch-underline mt-1">Iniciar Sesión</h1>
           <p class="text-lg text-[#0E1F5E]/75">Ingresá para administrar tus rifas y ventas</p>
         </div>
@@ -167,11 +163,7 @@
       <aside class="w-full md:w-60 shrink-0 notebook-margin bg-[#FCFBF7]/80 p-3 md:p-5 flex flex-col gap-3 border-b-2 md:border-b-0 border-[#0E1F5E]/15">
         <div class="flex items-center justify-between md:justify-center gap-2 pb-1 md:pb-3 border-b border-dashed border-[#0E1F5E]/30">
           <div class="flex items-center justify-center gap-2">
-            <img src="colibri solo.jpg" alt="Colibrí de la Suerte" class="h-14 md:h-24 w-auto object-contain rounded-xl drop-shadow-sm" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='colibri_2.jpg';}else{this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');}" />
-            <div class="hidden flex items-center gap-2">
-              <span class="text-3xl">🎟️</span>
-              <span class="text-3xl font-bold tracking-wide sketch-underline">RIFAS</span>
-            </div>
+            <img src="colibri solo.jpg" alt="Colibrí de la Suerte" class="h-14 md:h-24 w-auto object-contain rounded-xl drop-shadow-sm" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='colibri_2.jpg';}" />
           </div>
           <button onclick="openProfileModal()" class="md:hidden sketch-btn sketch-hl-blue px-3 py-1 text-base font-bold flex items-center gap-1.5">
             <span>👤</span>
@@ -205,7 +197,7 @@
           <button onclick="openProfileModal()" class="hidden md:flex items-center gap-2.5 sketch-btn bg-white px-3 py-1.5 text-left">
             <span id="header-profile-avatar" class="w-9 h-9 rounded-full border-2 border-[#0E1F5E] sketch-hl-blue flex items-center justify-center text-xl overflow-hidden shrink-0">👤</span>
             <div class="leading-tight">
-              <div id="header-profile-name" class="text-lg font-bold">damian Veronese</div>
+              <div id="header-profile-name" class="text-lg font-bold">Admin</div>
               <div class="text-sm text-[#0E1F5E]/70">Editar mis datos</div>
             </div>
           </button>
@@ -217,7 +209,7 @@
           <div class="flex items-center gap-3">
             <div class="w-12 h-12 rounded-full border-2 border-[#0E1F5E] sketch-hl-blue flex items-center justify-center text-2xl shrink-0">👋</div>
             <div>
-              <h2 id="welcome-title" class="text-3xl sm:text-4xl font-bold">¡Hola damian Veronese!</h2>
+              <h2 id="welcome-title" class="text-3xl sm:text-4xl font-bold">¡Hola!</h2>
               <p class="text-lg sm:text-xl text-[#0E1F5E]/75">Bienvenido al panel de control de Rifas Colibrí</p>
             </div>
           </div>
@@ -337,6 +329,45 @@
             ← Volver al Panel
           </button>
         </div>
+      </div>
+
+      <!-- Aviso / Botón de transmisión en vivo -->
+      <div id="player-live-banner" class="hidden sketch-box bg-[#FECACA] p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-lg sm:text-xl font-bold text-red-900">
+          <span class="inline-block w-3 h-3 rounded-full bg-red-600 animate-pulse"></span>
+          <span>¡Estamos transmitiendo en vivo!</span>
+        </div>
+        <button type="button" onclick="openPlayerLiveStream()" class="sketch-btn bg-white px-4 py-1 text-lg font-bold text-red-800">
+          ▶ Ver en vivo
+        </button>
+      </div>
+
+      <!-- Reproductor en vivo integrado (se despliega al tocar "Ver en vivo") -->
+      <div id="player-live-embed-box" class="hidden sketch-box bg-white p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-lg font-bold">📡 Transmisión en vivo</span>
+          <button type="button" onclick="document.getElementById('player-live-embed-box').classList.add('hidden'); document.getElementById('player-live-iframe').src='';" class="sketch-btn bg-white px-3 py-0.5 text-base font-bold">Cerrar</button>
+        </div>
+        <div class="aspect-video w-full rounded-xl overflow-hidden border-2 border-[#0E1F5E] bg-slate-900">
+          <iframe id="player-live-iframe" class="w-full h-full" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <!-- Cuenta regresiva para el sorteo -->
+      <div id="draw-countdown-box" class="hidden sketch-box sketch-hl-yellow px-4 py-2.5 flex flex-wrap items-center justify-center gap-2 text-lg sm:text-2xl font-bold text-center">
+        <span>⏳ Falta para el sorteo:</span>
+        <span id="draw-countdown-timer" class="tracking-wide"></span>
+      </div>
+
+      <!-- Foto de portada -->
+      <div id="player-cover-box" class="hidden sketch-box bg-white overflow-hidden">
+        <img id="player-cover-img" src="" alt="Portada de la rifa" class="w-full max-h-64 object-cover" />
+      </div>
+
+      <!-- Premios configurados -->
+      <div id="player-prizes-box" class="hidden space-y-2">
+        <h3 class="text-2xl font-bold sketch-underline">🎁 Premios del sorteo</h3>
+        <div id="player-prizes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
       </div>
 
       <!-- Acciones de selección para el comprador -->
@@ -619,15 +650,15 @@
   </button>
 
   <script>
-    const STORAGE_KEY = 'colibri_anotador_state_v1';
+    const STORAGE_KEY = 'colibri_anotador_state_v2';
 
     let state = {
       profile: {
-        name: 'damian Veronese',
+        name: '',
         email: '',
         avatar: '',
-        alias: 'veronese.damian',
-        phone: '+54 9 362 000-0000'
+        alias: '',
+        phone: ''
       },
       activeRaffleId: null,
       raffles: []
@@ -813,12 +844,8 @@
         console.warn('No se pudo leer localStorage:', e);
       }
       if (!state.raffles.length) {
-        const demo = createDemoRaffleObject();
-        state.raffles = [demo];
-        state.activeRaffleId = demo.id;
-        saveState();
-      }
-      if (!state.activeRaffleId || !state.raffles.some(r => r.id === state.activeRaffleId)) {
+        state.activeRaffleId = null;
+      } else if (!state.activeRaffleId || !state.raffles.some(r => r.id === state.activeRaffleId)) {
         state.activeRaffleId = state.raffles[0].id;
       }
     }
@@ -955,7 +982,7 @@
           : '👤';
       }
       if (mobileName) mobileName.textContent = pName.split(' ')[0];
-      if (welcomeTitle) welcomeTitle.textContent = `¡Hola ${pName}!`;
+      if (welcomeTitle) welcomeTitle.textContent = state.profile.name ? `¡Hola ${state.profile.name}!` : '¡Hola!';
 
       const active = getActiveRaffle();
       const buyers = active ? (active.buyers || []) : [];
@@ -1014,43 +1041,47 @@
 
       // Lista Mis Rifas
       const rafflesEl = document.getElementById('raffles-list');
-      rafflesEl.innerHTML = state.raffles.map(r => {
-        const soldCount = Object.values(r.numbers || {}).filter(n => n.status === 'sold').length;
-        const pct = Math.round((soldCount / Math.max(1, r.count)) * 100);
-        const rev = (r.buyers || []).filter(b => b.status === 'paid').reduce((s, b) => s + Number(b.amount || 0), 0);
-        const isSelected = r.id === state.activeRaffleId;
-        return `
-          <div class="sketch-box bg-white p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isSelected ? 'ring-2 ring-blue-500' : ''}">
-            <div class="min-w-0 flex-1 cursor-pointer" onclick="selectRaffle('${r.id}')">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-2xl">🎟️</span>
-                <span class="text-2xl font-bold truncate">${r.title}</span>
-                <span class="px-2 py-0.5 text-sm border border-[#0E1F5E] rounded-full sketch-hl-green">Activa</span>
-                ${isSelected ? '<span class="px-2 py-0.5 text-sm border border-[#0E1F5E] rounded-full sketch-hl-blue">Seleccionada</span>' : ''}
-              </div>
-              <div class="flex items-center gap-3 mt-2 text-base">
-                <span>${soldCount} / ${r.count}</span>
-                <div class="flex-1 max-w-[200px] h-3 border border-[#0E1F5E] rounded-full bg-slate-100 overflow-hidden">
-                  <div class="h-full bg-emerald-400" style="width:${pct}%"></div>
+      if (!state.raffles.length) {
+        rafflesEl.innerHTML = '<div class="sketch-box bg-white p-6 text-center text-xl text-[#0E1F5E]/70">Todavía no creaste ninguna rifa. Tocá <strong>"+ Crear Rifa"</strong> para empezar.</div>';
+      } else {
+        rafflesEl.innerHTML = state.raffles.map(r => {
+          const soldCount = Object.values(r.numbers || {}).filter(n => n.status === 'sold').length;
+          const pct = Math.round((soldCount / Math.max(1, r.count)) * 100);
+          const rev = (r.buyers || []).filter(b => b.status === 'paid').reduce((s, b) => s + Number(b.amount || 0), 0);
+          const isSelected = r.id === state.activeRaffleId;
+          return `
+            <div class="sketch-box bg-white p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isSelected ? 'ring-2 ring-blue-500' : ''}">
+              <div class="min-w-0 flex-1 cursor-pointer" onclick="selectRaffle('${r.id}')">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-2xl">🎟️</span>
+                  <span class="text-2xl font-bold truncate">${r.title}</span>
+                  <span class="px-2 py-0.5 text-sm border border-[#0E1F5E] rounded-full sketch-hl-green">Activa</span>
+                  ${isSelected ? '<span class="px-2 py-0.5 text-sm border border-[#0E1F5E] rounded-full sketch-hl-blue">Seleccionada</span>' : ''}
                 </div>
-                <span class="font-bold">${pct}%</span>
-                <span class="font-bold">${formatMoney(rev)}</span>
+                <div class="flex items-center gap-3 mt-2 text-base">
+                  <span>${soldCount} / ${r.count}</span>
+                  <div class="flex-1 max-w-[200px] h-3 border border-[#0E1F5E] rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full bg-emerald-400" style="width:${pct}%"></div>
+                  </div>
+                  <span class="font-bold">${pct}%</span>
+                  <span class="font-bold">${formatMoney(rev)}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openRaffleStore('${r.id}')" class="sketch-btn sketch-hl-green px-3 py-1.5 text-lg font-bold" title="Abrir tienda y bolillas">
+                  🛒 Tienda
+                </button>
+                <button onclick="openEditModal('${r.id}')" class="sketch-btn bg-white px-3 py-1.5 text-lg" title="Editar rifa">✏️</button>
+                <button onclick="deleteRaffle('${r.id}')" class="sketch-btn bg-white px-3 py-1.5 text-lg" title="Eliminar rifa">🗑️</button>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button onclick="openRaffleStore('${r.id}')" class="sketch-btn sketch-hl-green px-3 py-1.5 text-lg font-bold" title="Abrir tienda y bolillas">
-                🛒 Tienda
-              </button>
-              <button onclick="openEditModal('${r.id}')" class="sketch-btn bg-white px-3 py-1.5 text-lg" title="Editar rifa">✏️</button>
-              <button onclick="deleteRaffle('${r.id}')" class="sketch-btn bg-white px-3 py-1.5 text-lg" title="Eliminar rifa">🗑️</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
 
       // Lista Compradores
       const buyersLabel = document.getElementById('buyers-raffle-label');
-      if (buyersLabel && active) buyersLabel.textContent = active.title;
+      if (buyersLabel) buyersLabel.textContent = active ? active.title : 'Sin rifa seleccionada';
       const buyersEl = document.getElementById('buyers-list');
       if (!buyers.length) {
         buyersEl.innerHTML = '<div class="py-6 text-center text-xl text-[#0E1F5E]/60">No hay compradores todavía en esta rifa.</div>';
@@ -1501,10 +1532,9 @@
     };
 
     window.deleteRaffle = function(id) {
-      if (state.raffles.length <= 1) return showToast('Debe quedar al menos una rifa');
       state.raffles = state.raffles.filter(r => r.id !== id);
       if (state.activeRaffleId === id) {
-        state.activeRaffleId = state.raffles[0].id;
+        state.activeRaffleId = state.raffles.length ? state.raffles[0].id : null;
         selectedNumbers = [];
       }
       saveState();
@@ -1608,16 +1638,6 @@
       showToast('🚪 Sesión cerrada');
     };
 
-    window.saveProfile = function() {
-      state.profile.name = document.getElementById('profile-name-input').value.trim() || 'Admin';
-      state.profile.alias = document.getElementById('profile-alias-input').value.trim();
-      state.profile.phone = document.getElementById('profile-phone-input').value.trim();
-      saveState();
-      closeModal('profile-modal');
-      renderAll();
-      showToast('Datos guardados');
-    };
-
     window.copyRaffleLink = async function(id) {
       const targetId = id || state.activeRaffleId;
       const raffle = state.raffles.find(r => r.id === targetId) || getActiveRaffle();
@@ -1705,6 +1725,23 @@
       window.open(url, '_blank', 'noopener');
     };
 
+    window.openPlayerLiveStream = function() {
+      const r = getActiveRaffle();
+      if (!r || !r.liveUrl) return;
+      const embedUrl = getLiveEmbedUrl(r.liveUrl);
+      if (embedUrl) {
+        const box = document.getElementById('player-live-embed-box');
+        const iframe = document.getElementById('player-live-iframe');
+        if (box && iframe) {
+          iframe.src = embedUrl;
+          box.classList.remove('hidden');
+          box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
+      }
+      window.open(r.liveUrl, '_blank', 'noopener');
+    };
+
     window.runDraw = function() {
       const r = getActiveRaffle();
       if (!r) return;
@@ -1742,14 +1779,17 @@
         state.activeRaffleId = rifaParam;
         switchMode('player');
       } else {
-        const loggedIn = localStorage.getItem('colibri_logged_in');
-        if (loggedIn === '0') {
-          isAdminMode = false;
-          switchMode('login');
-        } else {
+        let loggedIn = null;
+        try {
+          loggedIn = localStorage.getItem('colibri_logged_in');
+        } catch (e) {}
+        if (loggedIn === '1') {
           isAdminMode = true;
           switchMode('admin');
           setAdminSection('inicio');
+        } else {
+          isAdminMode = false;
+          switchMode('login');
         }
       }
     });
