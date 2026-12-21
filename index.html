@@ -14,22 +14,25 @@
     /* ====== ESTILO ANOTADOR / CUADERNO (BOLÍGRAFOS: AZUL, ROJO, VERDE Y NEGRO) ====== */
     body {
       font-family: 'Patrick Hand', cursive, sans-serif;
-      color: #0026B3;
+      color: #0212B5;
       background-color: #E5E7EB;
       overflow-x: hidden;
     }
     .notebook-shell {
       font-family: 'Patrick Hand', cursive, sans-serif;
-      color: #0026B3;
+      color: #0212B5;
       background-color: #FCFBF7;
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 31px,
-        rgba(0, 38, 179, 0.2) 31px,
-        rgba(0, 38, 179, 0.2) 32px
-      );
+      background-image: url('HojaFondo.png');
+      background-size: 100% auto;
+      background-repeat: repeat-y;
+      background-position: top left;
       position: relative;
+    }
+    .notebook-spiral {
+      background: transparent;
+    }
+    .notebook-margin {
+      border-right: none;
     }
     .notebook-spiral {
       background: repeating-linear-gradient(
@@ -71,9 +74,9 @@
       color: #991B1B;
     }
     .sketch-hl-blue {
-      background: rgba(0, 38, 179, 0.12);
-      border-color: #0026B3;
-      color: #0026B3;
+      background: rgba(2, 18, 181, 0.12);
+      border-color: #0212B5;
+      color: #0212B5;
     }
     .sketch-hl-green {
       background: rgba(21, 128, 61, 0.16);
@@ -87,7 +90,7 @@
     }
     .sketch-underline {
       text-decoration: underline;
-      text-decoration-color: #0026B3;
+      text-decoration-color: #0212B5;
       text-decoration-thickness: 2.5px;
       text-underline-offset: 3px;
     }
@@ -101,8 +104,8 @@
   <!-- CONTENEDOR PRINCIPAL TIPO ANOTADOR -->
   <div class="max-w-7xl mx-auto notebook-shell sm:rounded-2xl shadow-2xl border-0 sm:border-2 border-[#0E1F5E] overflow-hidden min-h-[92vh] flex">
 
-    <!-- Espiral metálico izquierdo (solo escritorio) -->
-    <div class="hidden md:block w-8 shrink-0 notebook-spiral bg-slate-200/70"></div>
+    <!-- Espiral metálico izquierdo (espacio reservado para la imagen de fondo) -->
+    <div class="w-[14%] sm:w-[13%] md:w-[12%] shrink-0 notebook-spiral"></div>
 
     <!-- ===================================================
          VISTA 0: PANEL DE INICIAR SESIÓN
@@ -193,15 +196,15 @@
     <div id="admin-view" class="flex-1 flex flex-col md:flex-row min-w-0">
 
       <!-- Menú lateral (escritorio) / Barra superior compacta (móvil) -->
-      <aside class="hidden md:block md:w-10 shrink-0 border-r-2 border-[#C81E1E] bg-[#FCFBF7]/90"></aside>
+      <aside class="hidden"></aside>
 
       <!-- Área de contenido principal -->
       <main class="flex-1 min-w-0 p-3 sm:p-6 flex flex-col gap-4 sm:gap-5">
         <!-- Cabecera limpia: Logo + "Anotador de ....." centrado y Perfil arriba a la derecha -->
-        <header class="relative flex items-center justify-between gap-3 pb-2.5 sm:pb-3 border-b-2 border-[#0026B3]/20">
+        <header class="relative flex items-center justify-between gap-3 pb-2.5 sm:pb-3 border-b-2 border-[#0212B5]/20">
           <div class="hidden md:block w-36 shrink-0"></div>
           <div class="flex-1 flex items-center justify-center gap-2.5 sm:gap-3 min-w-0">
-            <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-9 sm:h-11 w-auto object-contain rounded-lg drop-shadow-sm shrink-0" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
+            <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-12 sm:h-14 w-auto object-contain rounded-lg drop-shadow-sm shrink-0" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
             <h1 class="text-2xl sm:text-4xl font-bold leading-none sketch-underline truncate">Anotador de .....</h1>
           </div>
           <div class="flex flex-col items-end gap-1.5 shrink-0">
@@ -318,10 +321,10 @@
          VISTA 2: TIENDA / BOLILLAS
          =================================================== -->
     <div id="player-view" class="hidden flex-1 flex flex-col min-w-0 p-3 sm:p-6 gap-3 sm:gap-4 pb-24 sm:pb-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 pb-3 border-b-2 border-[#0026B3]/20">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 pb-3 border-b-2 border-[#0212B5]/20">
         <div class="min-w-0">
           <h2 id="player-raffle-title" class="text-2xl sm:text-4xl font-bold leading-tight">Rifa Demo - Smart TV 55" 4K</h2>
-          <p id="player-raffle-subtitle" class="text-base sm:text-lg text-[#0026B3]/75">Elegí tus números de la suerte · Valor: $1.000 c/u</p>
+          <p id="player-raffle-subtitle" class="text-base sm:text-lg text-[#0212B5]/75">Elegí tus números de la suerte · Valor: $1.000 c/u</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <button type="button" onclick="openDrawModal()" class="admin-only sketch-btn sketch-hl-purple px-3 sm:px-4 py-1.5 text-base sm:text-lg font-bold flex items-center gap-1.5">
@@ -484,7 +487,17 @@
           </label>
           <input id="raffle-cover-url-input" type="url" placeholder="O pegá el link de la imagen..." oninput="onCoverUrlInput(this.value)" class="flex-1 px-3 py-1.5 border-2 border-[#0E1F5E] rounded-xl bg-white text-base" />
         </div>
-        <img id="raffle-cover-preview" src="" alt="Vista previa portada" class="hidden w-full max-h-40 object-cover rounded-xl border-2 border-[#0E1F5E]" />
+        <p class="text-xs text-[#0212B5]/70">Medida recomendada: <strong>1200 × 450 px</strong> (horizontal, o 1280 × 720 px centrado).</p>
+        <div id="raffle-cover-preview-wrap" class="hidden w-full max-h-40 overflow-hidden rounded-xl border-2 border-[#0E1F5E] cursor-grab active:cursor-grabbing touch-none select-none" title="Arrastrá con el ratón o el dedo para acomodar la imagen">
+          <img id="raffle-cover-preview" src="" alt="Vista previa portada" draggable="false" class="w-full h-40 object-cover pointer-events-none select-none" />
+        </div>
+        <!-- Control de tamaño (zoom) para portada -->
+        <div id="cover-style-controls" class="hidden text-sm bg-white p-2.5 rounded-xl border border-[#0E1F5E]/30">
+          <label class="flex flex-col gap-1 font-bold">
+            <span>Tamaño (<span id="cover-scale-label">100%</span>) · <span class="font-normal text-[#0212B5]/70">Arrastrá la foto para moverla</span></span>
+            <input id="cover-scale-input" type="range" min="100" max="200" step="5" value="100" oninput="updateCoverStyle('scale', this.value)" class="accent-[#0212B5] w-full" />
+          </label>
+        </div>
       </div>
 
       <!-- Premios (hasta 10) -->
@@ -495,6 +508,7 @@
             + Agregar premio
           </button>
         </div>
+        <p class="text-xs text-[#0212B5]/70">Medida recomendada para fotos de premios: <strong>600 × 600 px</strong> (cuadrada) o <strong>800 × 600 px</strong>.</p>
         <div id="modal-prizes-list" class="space-y-2.5"></div>
       </div>
 
@@ -538,17 +552,27 @@
 
       <!-- Foto de perfil -->
       <div class="flex items-center gap-3 pb-2 border-b border-dashed border-[#0E1F5E]/30">
-        <div id="profile-modal-avatar" class="w-16 h-16 rounded-full border-2 border-[#0E1F5E] sketch-hl-blue flex items-center justify-center text-3xl overflow-hidden shrink-0">👤</div>
-        <div class="flex flex-col gap-1.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="sketch-btn bg-white px-3 py-1 text-base font-bold cursor-pointer">
-              📷 Cambiar foto
-              <input type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(this)" />
-            </label>
-            <button type="button" id="btn-clear-profile-photo" onclick="clearProfilePhoto()" class="hidden text-sm underline text-red-600">Quitar</button>
-          </div>
-          <span class="text-sm text-[#0E1F5E]/70">Se mostrará arriba a la derecha</span>
+        <div class="relative shrink-0 select-none">
+          <div id="profile-modal-avatar" class="w-16 h-16 rounded-full border-2 border-[#0E1F5E] sketch-hl-blue flex items-center justify-center text-3xl overflow-hidden cursor-grab active:cursor-grabbing touch-none" title="Arrastrá para acomodar o tocá para cambiar tu foto">👤</div>
+          <label class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white border border-[#0E1F5E] flex items-center justify-center text-xs shadow cursor-pointer" title="Cambiar foto">
+            📷
+            <input id="profile-photo-input" type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(this)" />
+          </label>
         </div>
+        <div class="flex flex-col gap-1">
+          <span class="text-base font-bold">Arrastrá para mover · Tocá para cambiar</span>
+          <button type="button" id="btn-clear-profile-photo" onclick="clearProfilePhoto()" class="hidden text-sm underline text-red-600 text-left">Quitar foto actual</button>
+          <span class="text-sm text-[#0E1F5E]/70">Se mostrará arriba a la derecha</span>
+          <span class="text-xs text-[#0212B5]/70">Ideal: <strong>400 × 400 px</strong> (cuadrada 1:1)</span>
+        </div>
+      </div>
+
+      <!-- Control de tamaño (zoom) para foto de perfil -->
+      <div id="profile-style-controls" class="hidden text-sm bg-white p-2.5 rounded-xl border border-[#0E1F5E]/30">
+        <label class="flex flex-col gap-1 font-bold">
+          <span>Tamaño (<span id="profile-scale-label">100%</span>)</span>
+          <input id="profile-scale-input" type="range" min="100" max="200" step="5" value="100" oninput="updateProfileStyle('scale', this.value)" class="accent-[#0212B5] w-full" />
+        </label>
       </div>
 
       <label class="block text-lg">
@@ -681,43 +705,98 @@
     let isBuyerPreview = false;
     let countdownInterval = null;
     let draftCoverImage = '';
+    let draftCoverStyle = { pos: '50% 50%', x: 50, y: 50, scale: 100, shape: 'rounded' };
+    let isDraggingCover = false;
+    let coverDragStart = { x: 0, y: 0, origX: 50, origY: 50 };
     let draftPrizes = [];
+    let isDraggingPrizeIdx = null;
+    let prizeDragStart = { x: 0, y: 0, origX: 50, origY: 50 };
     let draftProfileAvatar = '';
+    let draftProfileStyle = { pos: '50% 50%', x: 50, y: 50, scale: 100, shape: 'circle' };
+    let isDraggingProfileAvatar = false;
+    let profileDragMoved = false;
+    let profileDragStart = { x: 0, y: 0, origX: 50, origY: 50 };
 
-    function compressImageFile(file, maxWidth = 960, quality = 0.75) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = reader.result;
+    function getShapeClass(shape) {
+      if (shape === 'circle') return 'rounded-full';
+      if (shape === 'square') return 'rounded-none';
+      return 'rounded-xl';
+    }
+
+    function applyImageStyle(img, style) {
+      if (!img) return;
+      const s = style || {};
+      img.style.objectPosition = s.pos || '50% 50%';
+      img.style.transform = `scale(${(Number(s.scale) || 100) / 100})`;
+    }
+
+    function bindCoverDrag() {
+      const wrap = document.getElementById('raffle-cover-preview-wrap');
+      if (!wrap || wrap.dataset.dragBound === '1') return;
+      wrap.dataset.dragBound = '1';
+
+      const getPoint = (e) => (e.touches && e.touches[0]) ? e.touches[0] : e;
+
+      const onStart = (e) => {
+        if (!draftCoverImage) return;
+        const pt = getPoint(e);
+        isDraggingCover = true;
+        coverDragStart = {
+          x: pt.clientX,
+          y: pt.clientY,
+          origX: Number(draftCoverStyle.x ?? 50),
+          origY: Number(draftCoverStyle.y ?? 50)
         };
-        reader.readAsDataURL(file);
-      });
+      };
+
+      const onMove = (e) => {
+        if (!isDraggingCover || !draftCoverImage) return;
+        const pt = getPoint(e);
+        const dx = pt.clientX - coverDragStart.x;
+        const dy = pt.clientY - coverDragStart.y;
+        if (e.cancelable) e.preventDefault();
+        const nextX = Math.max(0, Math.min(100, coverDragStart.origX - dx * 0.4));
+        const nextY = Math.max(0, Math.min(100, coverDragStart.origY - dy * 0.4));
+        draftCoverStyle.x = nextX;
+        draftCoverStyle.y = nextY;
+        draftCoverStyle.pos = `${nextX.toFixed(1)}% ${nextY.toFixed(1)}%`;
+        const img = document.getElementById('raffle-cover-preview');
+        if (img) img.style.objectPosition = draftCoverStyle.pos;
+      };
+
+      const onEnd = () => { isDraggingCover = false; };
+
+      wrap.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+      wrap.addEventListener('touchstart', onStart, { passive: true });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
     }
 
     function updateCoverPreview() {
+      const wrap = document.getElementById('raffle-cover-preview-wrap');
       const img = document.getElementById('raffle-cover-preview');
       const btn = document.getElementById('btn-clear-cover');
-      if (!img || !btn) return;
+      const controls = document.getElementById('cover-style-controls');
+      if (!img || !btn || !wrap) return;
+      bindCoverDrag();
       if (draftCoverImage) {
         img.src = draftCoverImage;
-        img.classList.remove('hidden');
+        img.style.objectPosition = draftCoverStyle.pos || '50% 50%';
+        img.style.transform = `scale(${(Number(draftCoverStyle.scale) || 100) / 100})`;
+        wrap.classList.remove('hidden');
         btn.classList.remove('hidden');
+        if (controls) {
+          controls.classList.remove('hidden');
+          document.getElementById('cover-scale-input').value = draftCoverStyle.scale || 100;
+          document.getElementById('cover-scale-label').textContent = `${draftCoverStyle.scale || 100}%`;
+        }
       } else {
         img.src = '';
-        img.classList.add('hidden');
+        wrap.classList.add('hidden');
         btn.classList.add('hidden');
+        if (controls) controls.classList.add('hidden');
       }
     }
 
@@ -773,15 +852,90 @@
               <input type="file" accept="image/*" class="hidden" onchange="handlePrizeImageUpload(${idx}, this)" />
             </label>
             <input type="url" value="${p.image && !p.image.startsWith('data:') ? p.image : ''}" placeholder="O pegá link de foto..." oninput="updatePrizeImageUrl(${idx}, this.value)" class="flex-1 px-2.5 py-1 border-2 border-[#0E1F5E] rounded-lg text-sm bg-white min-w-0" />
-            ${p.image ? `<img src="${p.image}" alt="Premio ${idx + 1}" class="w-10 h-10 object-cover rounded-lg border border-[#0E1F5E] shrink-0" />` : ''}
           </div>
+          ${p.image ? `
+            <div class="flex items-center gap-3 pt-1 border-t border-dashed border-[#0E1F5E]/20">
+              <div class="w-16 h-16 overflow-hidden rounded-xl border-2 border-[#0E1F5E] shrink-0 cursor-grab active:cursor-grabbing touch-none select-none prize-drag-wrap" data-prize-idx="${idx}" title="Arrastrá para acomodar">
+                <img src="${p.image}" alt="Premio ${idx + 1}" draggable="false" class="w-full h-full object-cover pointer-events-none select-none" style="object-position:${p.pos || '50% 50%'};transform:scale(${(Number(p.scale) || 100) / 100});" />
+              </div>
+              <label class="flex-1 flex flex-col gap-1 text-xs font-bold">
+                <span>Tamaño (<span id="prize-scale-label-${idx}">${p.scale || 100}%</span>) · <span class="font-normal text-[#0212B5]/70">Arrastrá la foto</span></span>
+                <input type="range" min="100" max="200" step="5" value="${p.scale || 100}" oninput="updatePrizeStyle(${idx}, 'scale', this.value)" title="Tamaño/Zoom" class="accent-[#0212B5] w-full" />
+              </label>
+            </div>
+          ` : ''}
         </div>
       `).join('');
+
+      // Vincular arrastre con mouse / dedo en cada miniatura de premio
+      list.querySelectorAll('.prize-drag-wrap').forEach(wrap => {
+        const idx = Number(wrap.dataset.prizeIdx);
+        const getPoint = (e) => (e.touches && e.touches[0]) ? e.touches[0] : e;
+        const onStart = (e) => {
+          const p = draftPrizes[idx];
+          if (!p) return;
+          const pt = getPoint(e);
+          isDraggingPrizeIdx = idx;
+          prizeDragStart = {
+            x: pt.clientX,
+            y: pt.clientY,
+            origX: Number(p.x ?? 50),
+            origY: Number(p.y ?? 50)
+          };
+        };
+        wrap.addEventListener('mousedown', onStart);
+        wrap.addEventListener('touchstart', onStart, { passive: true });
+      });
     }
+
+    // Manejadores globales para arrastrar fotos de premios
+    (() => {
+      const getPoint = (e) => (e.touches && e.touches[0]) ? e.touches[0] : e;
+      const onMove = (e) => {
+        if (isDraggingPrizeIdx === null) return;
+        const p = draftPrizes[isDraggingPrizeIdx];
+        if (!p) return;
+        const pt = getPoint(e);
+        const dx = pt.clientX - prizeDragStart.x;
+        const dy = pt.clientY - prizeDragStart.y;
+        if (e.cancelable) e.preventDefault();
+        const nextX = Math.max(0, Math.min(100, prizeDragStart.origX - dx * 0.8));
+        const nextY = Math.max(0, Math.min(100, prizeDragStart.origY - dy * 0.8));
+        p.x = nextX;
+        p.y = nextY;
+        p.pos = `${nextX.toFixed(1)}% ${nextY.toFixed(1)}%`;
+        const img = document.querySelector(`.prize-drag-wrap[data-prize-idx="${isDraggingPrizeIdx}"] img`);
+        if (img) img.style.objectPosition = p.pos;
+      };
+      const onEnd = () => { isDraggingPrizeIdx = null; };
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
+    })();
+
+    window.updatePrizeStyle = function(idx, key, val) {
+      if (!draftPrizes[idx]) return;
+      draftPrizes[idx][key] = key === 'scale' ? Number(val) : val;
+      if (key === 'scale') {
+        const lbl = document.getElementById(`prize-scale-label-${idx}`);
+        if (lbl) lbl.textContent = `${val}%`;
+        const img = document.querySelector(`.prize-drag-wrap[data-prize-idx="${idx}"] img`);
+        if (img) img.style.transform = `scale(${Number(val) / 100})`;
+        return;
+      }
+      renderModalPrizes();
+    };
 
     window.addPrizeField = function() {
       if (draftPrizes.length >= 10) return showToast('Podés agregar hasta 10 premios');
-      draftPrizes.push({ name: '', image: '' });
+      draftPrizes.push({ name: '', image: '', pos: '50% 50%', x: 50, y: 50, scale: 100, shape: 'rounded' });
+      renderModalPrizes();
+    };
+
+    window.addPrizeField = function() {
+      if (draftPrizes.length >= 10) return showToast('Podés agregar hasta 10 premios');
+      draftPrizes.push({ name: '', image: '', pos: 'center', scale: 100, shape: 'rounded' });
       renderModalPrizes();
     };
 
@@ -1055,19 +1209,25 @@
       const welcomeAvatar = document.getElementById('welcome-avatar');
       if (headerName) headerName.textContent = pName;
       if (headerAvatar) {
+        const pStyle = state.profile.avatarStyle || { pos: 'center', scale: 100, shape: 'circle' };
+        headerAvatar.className = `w-9 h-9 ${getShapeClass(pStyle.shape)} border-2 border-[#111827] sketch-hl-blue flex items-center justify-center text-xl overflow-hidden shrink-0`;
         headerAvatar.innerHTML = state.profile.avatar
-          ? `<img src="${state.profile.avatar}" alt="Perfil" class="w-full h-full object-cover" />`
+          ? `<img src="${state.profile.avatar}" alt="Perfil" class="w-full h-full object-cover" style="object-position:${pStyle.pos || 'center'};transform:scale(${(Number(pStyle.scale) || 100) / 100});" />`
           : '👤';
       }
       if (mobileName) mobileName.textContent = pName.split(' ')[0];
       if (mobileAvatar) {
+        const pStyle = state.profile.avatarStyle || { pos: 'center', scale: 100, shape: 'circle' };
+        mobileAvatar.className = `w-6 h-6 ${getShapeClass(pStyle.shape)} border border-[#111827] bg-white flex items-center justify-center text-sm overflow-hidden shrink-0`;
         mobileAvatar.innerHTML = state.profile.avatar
-          ? `<img src="${state.profile.avatar}" alt="Perfil" class="w-full h-full object-cover" />`
+          ? `<img src="${state.profile.avatar}" alt="Perfil" class="w-full h-full object-cover" style="object-position:${pStyle.pos || 'center'};transform:scale(${(Number(pStyle.scale) || 100) / 100});" />`
           : '👤';
       }
       if (welcomeAvatar) {
+        const pStyle = state.profile.avatarStyle || { pos: 'center', scale: 100, shape: 'circle' };
+        welcomeAvatar.className = `w-12 h-12 ${getShapeClass(pStyle.shape)} border-2 border-[#111827] sketch-hl-blue flex items-center justify-center text-2xl overflow-hidden shrink-0`;
         welcomeAvatar.innerHTML = state.profile.avatar
-          ? `<img src="${state.profile.avatar}" alt="Perfil" class="w-full h-full object-cover" />`
+          ? `<img src="${state.profile.avatar}" alt="Perfil" class="w-full h-full object-cover" style="object-position:${pStyle.pos || 'center'};transform:scale(${(Number(pStyle.scale) || 100) / 100});" />`
           : '👤';
       }
       if (welcomeTitle) welcomeTitle.textContent = pName;
@@ -1227,7 +1387,11 @@
       const coverImg = document.getElementById('player-cover-img');
       if (coverBox && coverImg) {
         if (r.coverImage) {
+          const cStyle = r.coverStyle || { pos: 'center', scale: 100, shape: 'rounded' };
           coverImg.src = r.coverImage;
+          coverImg.className = `w-full max-h-64 object-cover`;
+          applyImageStyle(coverImg, cStyle);
+          coverBox.className = `sketch-box bg-white overflow-hidden ${getShapeClass(cStyle.shape)}`;
           coverBox.classList.remove('hidden');
         } else {
           coverImg.src = '';
@@ -1243,7 +1407,7 @@
           prizesBox.classList.remove('hidden');
           prizesGrid.innerHTML = validPrizes.map((p, idx) => `
             <div class="sketch-box bg-white overflow-hidden flex flex-col">
-              ${p.image ? `<img src="${p.image}" alt="${p.name || 'Premio ' + (idx + 1)}" loading="lazy" class="w-full h-28 object-cover border-b border-[#0E1F5E]/20" />` : `<div class="w-full h-28 sketch-hl-yellow flex items-center justify-center text-4xl border-b border-[#0E1F5E]/20">🎁</div>`}
+              ${p.image ? `<div class="w-full h-28 overflow-hidden border-b border-[#0E1F5E]/20 ${getShapeClass(p.shape)}"><img src="${p.image}" alt="${p.name || 'Premio ' + (idx + 1)}" loading="lazy" class="w-full h-full object-cover" style="object-position:${p.pos || 'center'};transform:scale(${(Number(p.scale) || 100) / 100});" /></div>` : `<div class="w-full h-28 sketch-hl-yellow flex items-center justify-center text-4xl border-b border-[#0E1F5E]/20">🎁</div>`}
               <div class="p-2 text-base leading-tight">
                 <span class="font-bold">${idx + 1}° Premio:</span> ${p.name || 'Premio sorpresa'}
               </div>
@@ -1487,7 +1651,7 @@
       ctx.fillRect(0, 0, width, height);
 
       // Líneas horizontales azules suaves
-      ctx.strokeStyle = 'rgba(0, 38, 179, 0.16)';
+      ctx.strokeStyle = 'rgba(2, 18, 181, 0.16)';
       ctx.lineWidth = 1;
       for (let y = 32; y < height; y += 32) {
         ctx.beginPath();
@@ -1510,12 +1674,12 @@
       ctx.strokeRect(18, 18, width - 36, height - 36);
 
       // Encabezado
-      ctx.fillStyle = '#0026B3';
+      ctx.fillStyle = '#0212B5';
       ctx.font = 'bold 34px "Patrick Hand", cursive, sans-serif';
       ctx.fillText('COMPROBANTE DE RESERVA', 82, 78);
 
       // Subrayado azul
-      ctx.strokeStyle = '#0026B3';
+      ctx.strokeStyle = '#0212B5';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(82, 90);
@@ -1534,7 +1698,7 @@
 
       // Datos del sorteo y comprador
       const drawRow = (label, value, y, color = '#111827') => {
-        ctx.fillStyle = '#0026B3';
+        ctx.fillStyle = '#0212B5';
         ctx.font = 'bold 23px "Patrick Hand", cursive, sans-serif';
         ctx.fillText(label, 82, y);
         ctx.fillStyle = color;
@@ -1563,7 +1727,7 @@
       ctx.fillText(numbers.join('  ·  '), 102, 390);
 
       // Total y Alias
-      ctx.fillStyle = '#0026B3';
+      ctx.fillStyle = '#0212B5';
       ctx.font = 'bold 28px "Patrick Hand", cursive, sans-serif';
       ctx.fillText(`TOTAL A PAGAR: ${formatMoney(amount)}`, 82, 456);
 
@@ -1667,6 +1831,7 @@
       document.getElementById('raffle-alias-input').value = state.profile.alias || '';
       document.getElementById('raffle-phone-input').value = state.profile.phone || '';
       draftCoverImage = '';
+      draftCoverStyle = { pos: 'center', scale: 100, shape: 'rounded' };
       document.getElementById('raffle-cover-url-input').value = '';
       updateCoverPreview();
       draftPrizes = [];
@@ -1686,9 +1851,10 @@
       document.getElementById('raffle-alias-input').value = r.alias || state.profile.alias || '';
       document.getElementById('raffle-phone-input').value = r.phone || state.profile.phone || '';
       draftCoverImage = r.coverImage || '';
+      draftCoverStyle = r.coverStyle ? { ...r.coverStyle } : { pos: 'center', scale: 100, shape: 'rounded' };
       document.getElementById('raffle-cover-url-input').value = (draftCoverImage && !draftCoverImage.startsWith('data:')) ? draftCoverImage : '';
       updateCoverPreview();
-      draftPrizes = Array.isArray(r.prizes) ? r.prizes.map(p => ({ name: p.name || '', image: p.image || '' })) : [];
+      draftPrizes = Array.isArray(r.prizes) ? r.prizes.map(p => ({ name: p.name || '', image: p.image || '', pos: p.pos || 'center', scale: p.scale || 100, shape: p.shape || 'rounded' })) : [];
       renderModalPrizes();
       document.getElementById('raffle-modal').classList.remove('hidden');
     };
@@ -1701,7 +1867,13 @@
       const drawDate = document.getElementById('raffle-draw-date-input').value || '';
       const alias = document.getElementById('raffle-alias-input').value.trim() || state.profile.alias || '';
       const phone = document.getElementById('raffle-phone-input').value.trim() || state.profile.phone || '';
-      const cleanPrizes = draftPrizes.slice(0, 10).map(p => ({ name: (p.name || '').trim(), image: p.image || '' }));
+      const cleanPrizes = draftPrizes.slice(0, 10).map(p => ({
+        name: (p.name || '').trim(),
+        image: p.image || '',
+        pos: p.pos || 'center',
+        scale: Number(p.scale) || 100,
+        shape: p.shape || 'rounded'
+      }));
       if (!title) return showToast('Ingresá un nombre para la rifa');
 
       if (editId) {
@@ -1713,6 +1885,7 @@
           r.alias = alias;
           r.phone = phone;
           r.coverImage = draftCoverImage || '';
+          r.coverStyle = { ...draftCoverStyle };
           r.prizes = cleanPrizes;
           if (count > r.count) {
             for (let i = r.count + 1; i <= count; i++) {
@@ -1733,6 +1906,7 @@
           alias,
           phone,
           coverImage: draftCoverImage || '',
+          coverStyle: { ...draftCoverStyle },
           prizes: cleanPrizes,
           liveUrl: '',
           numbers: createEmptyNumbers(count),
@@ -1788,16 +1962,93 @@
     // ===================================================
     // PERFIL, COMPARTIR, SORTEAR Y TRANSMITIR
     // ===================================================
+    window.updateProfileStyle = function(key, val) {
+      draftProfileStyle[key] = key === 'scale' ? Number(val) : val;
+      if (key === 'scale') {
+        const lbl = document.getElementById('profile-scale-label');
+        if (lbl) lbl.textContent = `${val}%`;
+      }
+      updateProfileAvatarPreview();
+    };
+
+    function bindProfileAvatarDrag() {
+      const box = document.getElementById('profile-modal-avatar');
+      if (!box || box.dataset.dragBound === '1') return;
+      box.dataset.dragBound = '1';
+
+      const getPoint = (e) => (e.touches && e.touches[0]) ? e.touches[0] : e;
+
+      const onStart = (e) => {
+        if (!draftProfileAvatar) {
+          document.getElementById('profile-photo-input')?.click();
+          return;
+        }
+        const pt = getPoint(e);
+        isDraggingProfileAvatar = true;
+        profileDragMoved = false;
+        profileDragStart = {
+          x: pt.clientX,
+          y: pt.clientY,
+          origX: Number(draftProfileStyle.x ?? 50),
+          origY: Number(draftProfileStyle.y ?? 50)
+        };
+      };
+
+      const onMove = (e) => {
+        if (!isDraggingProfileAvatar || !draftProfileAvatar) return;
+        const pt = getPoint(e);
+        const dx = pt.clientX - profileDragStart.x;
+        const dy = pt.clientY - profileDragStart.y;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+          profileDragMoved = true;
+        }
+        if (e.cancelable) e.preventDefault();
+        const nextX = Math.max(0, Math.min(100, profileDragStart.origX - dx * 0.8));
+        const nextY = Math.max(0, Math.min(100, profileDragStart.origY - dy * 0.8));
+        draftProfileStyle.x = nextX;
+        draftProfileStyle.y = nextY;
+        draftProfileStyle.pos = `${nextX.toFixed(1)}% ${nextY.toFixed(1)}%`;
+        const img = box.querySelector('img');
+        if (img) img.style.objectPosition = draftProfileStyle.pos;
+      };
+
+      const onEnd = () => {
+        if (!isDraggingProfileAvatar) return;
+        isDraggingProfileAvatar = false;
+        if (!profileDragMoved) {
+          document.getElementById('profile-photo-input')?.click();
+        }
+      };
+
+      box.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+      box.addEventListener('touchstart', onStart, { passive: true });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
+    }
+
     function updateProfileAvatarPreview() {
       const box = document.getElementById('profile-modal-avatar');
       const clearBtn = document.getElementById('btn-clear-profile-photo');
+      const controls = document.getElementById('profile-style-controls');
       if (!box || !clearBtn) return;
+      bindProfileAvatarDrag();
+      box.className = 'w-16 h-16 rounded-full border-2 border-[#0E1F5E] sketch-hl-blue flex items-center justify-center text-3xl overflow-hidden shrink-0 cursor-grab active:cursor-grabbing touch-none';
       if (draftProfileAvatar) {
-        box.innerHTML = `<img src="${draftProfileAvatar}" alt="Foto de perfil" class="w-full h-full object-cover" />`;
+        const pos = draftProfileStyle.pos || '50% 50%';
+        const scale = (Number(draftProfileStyle.scale) || 100) / 100;
+        box.innerHTML = `<img src="${draftProfileAvatar}" alt="Foto de perfil" draggable="false" class="w-full h-full object-cover pointer-events-none select-none" style="object-position:${pos};transform:scale(${scale});" />`;
         clearBtn.classList.remove('hidden');
+        if (controls) {
+          controls.classList.remove('hidden');
+          document.getElementById('profile-scale-input').value = draftProfileStyle.scale || 100;
+          document.getElementById('profile-scale-label').textContent = `${draftProfileStyle.scale || 100}%`;
+        }
       } else {
         box.innerHTML = '👤';
         clearBtn.classList.add('hidden');
+        if (controls) controls.classList.add('hidden');
       }
     }
 
@@ -1806,6 +2057,7 @@
       if (!file) return;
       try {
         draftProfileAvatar = await compressImageFile(file, 320, 0.8);
+        draftProfileStyle = { pos: '50% 50%', x: 50, y: 50, scale: 100, shape: 'circle' };
         updateProfileAvatarPreview();
       } catch (e) {
         showToast('No se pudo cargar la foto de perfil');
@@ -1824,6 +2076,9 @@
       document.getElementById('profile-alias-input').value = state.profile.alias || '';
       document.getElementById('profile-phone-input').value = state.profile.phone || '';
       draftProfileAvatar = state.profile.avatar || '';
+      draftProfileStyle = state.profile.avatarStyle
+        ? { x: 50, y: 50, ...state.profile.avatarStyle }
+        : { pos: '50% 50%', x: 50, y: 50, scale: 100, shape: 'circle' };
       updateProfileAvatarPreview();
       document.getElementById('profile-modal').classList.remove('hidden');
     };
@@ -1834,6 +2089,7 @@
       state.profile.alias = document.getElementById('profile-alias-input').value.trim();
       state.profile.phone = document.getElementById('profile-phone-input').value.trim();
       state.profile.avatar = draftProfileAvatar || '';
+      state.profile.avatarStyle = { ...draftProfileStyle };
       saveState();
       closeModal('profile-modal');
       renderAll();
