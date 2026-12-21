@@ -1090,8 +1090,8 @@
       if (loginView) loginView.classList.toggle('hidden', mode !== 'login');
       if (adminView) adminView.classList.toggle('hidden', mode !== 'admin');
       if (playerView) playerView.classList.toggle('hidden', mode !== 'player');
-      if (shell && mode !== 'admin') {
-        shell.classList.remove('bg-hojas');
+      if (shell) {
+        shell.classList.toggle('bg-hojas', mode === 'login');
       }
       if (mode === 'admin') {
         renderAll();
@@ -1105,8 +1105,6 @@
         const el = document.getElementById(`sec-${name}`);
         if (el) el.classList.toggle('hidden', name !== sec);
       });
-      const shell = document.getElementById('notebook-shell');
-      if (shell) shell.classList.toggle('bg-hojas', sec === 'inicio');
       const backBtn = document.getElementById('header-back-inicio-btn');
       if (backBtn) backBtn.classList.toggle('hidden', sec === 'inicio');
       document.querySelectorAll('.nav-btn').forEach(btn => {
