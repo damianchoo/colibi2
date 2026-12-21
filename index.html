@@ -39,6 +39,14 @@
     .notebook-shell.bg-hojas .notebook-spiral {
       display: block;
     }
+    @media (max-width: 639px) {
+      .notebook-shell.bg-hojas {
+        height: 100dvh;
+        min-height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+      }
+    }
     .notebook-margin {
       border-right: none;
     }
@@ -102,10 +110,10 @@
     <!-- ===================================================
          VISTA 0: PANEL DE INICIAR SESIÓN
          =================================================== -->
-    <div id="login-view" class="hidden flex-1 flex items-center justify-center p-1.5 sm:p-6 min-w-0">
-      <div class="sketch-box bg-[#FCFBF7] w-full max-w-none sm:max-w-sm min-h-[calc(100vh-12px)] sm:min-h-0 flex flex-col justify-center p-4 sm:p-5 space-y-3 sm:space-y-3.5 text-center mx-auto">
+    <div id="login-view" class="hidden flex-1 flex items-center justify-center p-2 sm:p-6 min-w-0 h-full overflow-y-auto">
+      <div class="sketch-box bg-[#FCFBF7] w-full max-w-none sm:max-w-sm h-full sm:h-auto flex flex-col justify-center p-3.5 sm:p-5 space-y-2.5 sm:space-y-3.5 text-center mx-auto">
         <div class="flex flex-col items-center gap-1.5 text-center">
-          <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-36 sm:h-40 w-auto object-contain rounded-xl drop-shadow-sm mx-auto" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
+          <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-32 sm:h-40 w-auto object-contain rounded-xl drop-shadow-sm mx-auto" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
           <div class="grid grid-cols-2 gap-1.5 w-full mt-1">
             <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="sketch-btn sketch-hl-blue py-1.5 text-sm sm:text-base font-bold">
               Iniciar Sesión
