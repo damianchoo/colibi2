@@ -174,7 +174,7 @@
     <section id="admin-login" class="max-w-sm mx-auto my-8 bg-paper border-2 border-stone rounded-3xl p-5 shadow-lg space-y-3">
       <div class="text-center space-y-2">
         <div class="flex justify-center">
-          <span class="rifa-logo-slot h-16 w-auto min-w-[140px] max-w-[200px] block"></span>
+          <span class="rifa-logo-slot h-28 w-auto min-w-[220px] max-w-[300px] block"></span>
         </div>
         <h2 class="font-display text-2xl font-bold text-ink">Panel Organizador</h2>
         <p class="text-xs text-muted font-medium">Ingresá con tu usuario o creá tu cuenta para manejar tus propias rifas</p>
@@ -712,6 +712,38 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: REALIZAR SORTEO                                    -->
+  <!-- ========================================================= -->
+  <div id="draw-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-paper border-2 border-stone rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl animate-fade-up text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-ink">🏆 Realizar Sorteo</h3>
+        <button type="button" onclick="closeModal('draw-modal')" class="text-xs font-bold text-muted hover:text-ink px-2 py-1">Cerrar ✕</button>
+      </div>
+      <p id="draw-current-prize-label" class="text-xs font-bold text-clay">--</p>
+      <div id="draw-ball" class="w-28 h-28 mx-auto rounded-full ball-available flex items-center justify-center font-display text-4xl font-bold text-ink shadow-lg">--</div>
+      <button id="btn-spin" type="button" onclick="runDraw()" class="w-full py-3 rounded-2xl bg-clay hover:bg-claydark disabled:opacity-50 disabled:cursor-not-allowed text-paper text-sm font-extrabold shadow-md transition">
+        🎉 Sortear Premio
+      </button>
+      <div id="draw-result" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1">
+        <p id="draw-prize-won-badge" class="text-xs font-extrabold text-amber-700"></p>
+        <p id="draw-winner" class="font-display text-2xl font-bold text-ink"></p>
+        <p id="draw-number-label" class="text-xs font-bold text-muted"></p>
+      </div>
+      <div id="draw-history" class="hidden text-left space-y-2 pt-2 border-t border-stone">
+        <p class="text-xs font-extrabold text-ink">Ganadores de esta rifa:</p>
+        <div id="draw-history-list" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY: VIDEO GANADOR (CHROMA KEY) -->
+  <div id="winner-video-overlay" class="hidden fixed inset-0 z-[70] bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <video id="winner-video-src" class="hidden" playsinline muted></video>
+    <canvas id="winner-video-canvas" class="max-w-full max-h-[85vh]"></canvas>
   </div>
 
   <script>
@@ -2303,6 +2335,40 @@
       document.getElementById('draw-modal').classList.remove('hidden');
     }
 
+    function downloadWinnerCardByIndex(idx) {
+      const r = getRaffle();
+      const w = r && Array.isArray(r.winners) ? r.winners[idx] : null;
+      if (!w) return toast('No se encontró el ganador');
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 500;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 900, 500);
+      grad.addColorStop(0, '#0A1931');
+      grad.addColorStop(1, '#2563EB');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 500);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FACC15';
+      ctx.font = 'bold 34px Inter, sans-serif';
+      ctx.fillText(`🏆 ${w.prizeIndex + 1}° PREMIO: ${w.prizeName}`, 450, 120);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 62px Inter, sans-serif';
+      ctx.fillText(w.name, 450, 240);
+      ctx.fillStyle = '#93C5FD';
+      ctx.font = 'bold 42px Inter, sans-serif';
+      ctx.fillText(`Número ganador: ${w.number}`, 450, 325);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = '600 24px Inter, sans-serif';
+      ctx.fillText(r.title || 'Colibrí Rifas', 450, 415);
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `ganador-${w.prizeIndex + 1}-${w.number}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
     function renderDrawHistory() {
       const r = getRaffle();
       const wrap = document.getElementById('draw-history');
@@ -2504,6 +2570,16 @@
       window.addEventListener('hashchange', handleHashRoute);
       handleHashRoute();
       bindImgEditorPointerEvents();
+
+      const updateAdminClock = () => {
+        const now = new Date();
+        const dateEl = document.getElementById('admin-clock-date');
+        const timeEl = document.getElementById('admin-clock-time');
+        if (dateEl) dateEl.textContent = 'Hoy: ' + now.toLocaleDateString('es-AR');
+        if (timeEl) timeEl.textContent = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) + ' hs';
+      };
+      updateAdminClock();
+      setInterval(updateAdminClock, 30000);
     });
   </script>
 
