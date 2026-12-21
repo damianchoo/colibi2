@@ -11,23 +11,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet" />
   <style>
-    /* ====== ESTILO ANOTADOR / CUADERNO ====== */
+    /* ====== ESTILO ANOTADOR / CUADERNO (BOLÍGRAFOS: AZUL, ROJO, VERDE Y NEGRO) ====== */
     body {
       font-family: 'Patrick Hand', cursive, sans-serif;
-      color: #0E1F5E;
-      background-color: #E8EEF5;
+      color: #0B3D91;
+      background-color: #E5E7EB;
       overflow-x: hidden;
     }
     .notebook-shell {
       font-family: 'Patrick Hand', cursive, sans-serif;
-      color: #0E1F5E;
+      color: #0B3D91;
       background-color: #FCFBF7;
       background-image: repeating-linear-gradient(
         to bottom,
         transparent 0px,
         transparent 31px,
-        rgba(120, 165, 220, 0.28) 31px,
-        rgba(120, 165, 220, 0.28) 32px
+        rgba(11, 61, 145, 0.22) 31px,
+        rgba(11, 61, 145, 0.22) 32px
       );
       position: relative;
     }
@@ -36,50 +36,58 @@
         to bottom,
         transparent 0px,
         transparent 14px,
-        #475569 14px,
-        #cbd5e1 18px,
-        #64748b 22px,
+        #111827 14px,
+        #6B7280 18px,
+        #111827 22px,
         transparent 22px,
         transparent 36px
       );
-      box-shadow: inset -4px 0 6px rgba(15, 23, 42, 0.14);
+      box-shadow: inset -4px 0 6px rgba(17, 24, 39, 0.18);
     }
     .notebook-margin {
-      border-right: 2px solid #E57373;
+      border-right: 2px solid #C81E1E;
     }
     .sketch-box {
-      border: 2px solid #0E1F5E;
+      border: 2px solid #111827;
       border-radius: 14px 18px 15px 17px / 16px 14px 18px 15px;
-      box-shadow: 2px 3px 0 rgba(14, 31, 94, 0.12);
+      box-shadow: 2px 3px 0 rgba(17, 24, 39, 0.15);
     }
     .sketch-btn {
-      border: 2px solid #0E1F5E;
+      border: 2px solid #111827;
       border-radius: 12px 15px 13px 14px / 14px 12px 15px 13px;
-      box-shadow: 1.5px 2px 0 rgba(14, 31, 94, 0.18);
+      box-shadow: 1.5px 2px 0 rgba(17, 24, 39, 0.2);
       transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
     .sketch-btn:hover {
       transform: translateY(-1px);
-      box-shadow: 2px 3px 0 rgba(14, 31, 94, 0.24);
+      box-shadow: 2px 3px 0 rgba(17, 24, 39, 0.28);
     }
     .sketch-btn:active {
       transform: translateY(0);
     }
     .sketch-hl-yellow {
-      background: linear-gradient(104deg, rgba(254, 240, 138, 0.2) 0%, rgba(254, 240, 138, 0.92) 8%, rgba(253, 224, 71, 0.85) 95%, rgba(254, 240, 138, 0.3) 100%);
+      background: rgba(200, 30, 30, 0.12);
+      border-color: #C81E1E;
+      color: #991B1B;
     }
     .sketch-hl-blue {
-      background: linear-gradient(104deg, #CFE8FF 0%, #B8DCFF 55%, #D8EEFF 100%);
+      background: rgba(11, 61, 145, 0.14);
+      border-color: #0B3D91;
+      color: #0B3D91;
     }
     .sketch-hl-green {
-      background: linear-gradient(104deg, #C7F9CC 0%, #A8F0B4 55%, #D3FBD8 100%);
+      background: rgba(21, 128, 61, 0.16);
+      border-color: #15803D;
+      color: #14532D;
     }
     .sketch-hl-purple {
-      background: linear-gradient(104deg, #E5D4FF 0%, #D6BCFA 55%, #EDE2FF 100%);
+      background: rgba(17, 24, 39, 0.1);
+      border-color: #111827;
+      color: #111827;
     }
     .sketch-underline {
       text-decoration: underline;
-      text-decoration-color: rgba(37, 99, 235, 0.55);
+      text-decoration-color: #0B3D91;
       text-decoration-thickness: 2.5px;
       text-underline-offset: 3px;
     }
@@ -102,12 +110,19 @@
     <div id="login-view" class="hidden flex-1 flex items-center justify-center p-4 sm:p-8 min-w-0">
       <div class="sketch-box bg-[#FCFBF7] w-full max-w-md p-6 sm:p-8 space-y-5 text-center">
         <div class="flex flex-col items-center gap-2">
-          <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-28 w-auto object-contain rounded-xl drop-shadow-sm" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
-          <h1 class="text-3xl font-bold sketch-underline mt-1">Iniciar Sesión</h1>
-          <p class="text-lg text-[#0E1F5E]/75">Ingresá para administrar tus rifas y ventas</p>
+          <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-36 w-auto object-contain rounded-xl drop-shadow-sm" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
+          <div class="grid grid-cols-2 gap-2 w-full mt-2">
+            <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="sketch-btn sketch-hl-blue py-1.5 text-lg font-bold">
+              Iniciar Sesión
+            </button>
+            <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="sketch-btn bg-white py-1.5 text-lg">
+              Crear Cuenta
+            </button>
+          </div>
+          <p id="auth-subtitle" class="text-lg text-[#0E1F5E]/75 mt-1">Ingresá para administrar tus rifas y ventas</p>
         </div>
 
-        <form onsubmit="handleLogin(event)" class="space-y-4 text-left">
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 text-left">
           <label class="block text-lg">
             Correo electrónico
             <input id="login-email-input" type="email" required placeholder="tu@correo.com" class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white text-lg" />
@@ -118,6 +133,24 @@
           </label>
           <button type="submit" class="sketch-btn sketch-hl-blue w-full py-2.5 text-xl font-bold">
             🔓 Ingresar al Panel
+          </button>
+        </form>
+
+        <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-4 text-left">
+          <label class="block text-lg">
+            Nombre y apellido
+            <input id="register-name-input" type="text" required placeholder="Ej: Juan Pérez" class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white text-lg" />
+          </label>
+          <label class="block text-lg">
+            Correo electrónico
+            <input id="register-email-input" type="email" required placeholder="tu@correo.com" class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white text-lg" />
+          </label>
+          <label class="block text-lg">
+            Contraseña
+            <input id="register-password-input" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white text-lg" />
+          </label>
+          <button type="submit" class="sketch-btn sketch-hl-green w-full py-2.5 text-xl font-bold">
+            ✨ Crear mi Cuenta
           </button>
         </form>
 
@@ -160,45 +193,27 @@
     <div id="admin-view" class="flex-1 flex flex-col md:flex-row min-w-0">
 
       <!-- Menú lateral (escritorio) / Barra superior compacta (móvil) -->
-      <aside class="w-full md:w-60 shrink-0 notebook-margin bg-[#FCFBF7]/80 p-3 md:p-5 flex flex-col gap-3 border-b-2 md:border-b-0 border-[#0E1F5E]/15">
-        <div class="flex items-center justify-between md:justify-center gap-2 pb-1 md:pb-3 border-b border-dashed border-[#0E1F5E]/30">
-          <div class="flex items-center justify-center gap-2">
-            <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-14 md:h-24 w-auto object-contain rounded-xl drop-shadow-sm" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
-          </div>
-          <button onclick="openProfileModal()" class="md:hidden sketch-btn sketch-hl-blue px-3 py-1 text-base font-bold flex items-center gap-1.5">
-            <span>👤</span>
-            <span id="mobile-profile-name">Admin</span>
-          </button>
+      <aside class="w-full md:w-52 shrink-0 border-b-2 md:border-b-0 md:border-r-2 border-[#C81E1E] bg-[#FCFBF7]/90 px-4 py-2.5 md:p-5 flex items-center justify-between md:flex-col md:justify-start gap-3">
+        <div class="flex items-center justify-center">
+          <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-14 sm:h-16 md:h-28 w-auto object-contain rounded-xl drop-shadow-sm" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
         </div>
-
-        <nav class="flex md:flex-col gap-2 overflow-x-auto pb-1 md:pb-0">
-          <button data-nav="inicio" onclick="setAdminSection('inicio')" class="nav-btn sketch-btn sketch-hl-blue px-3 py-2 text-lg md:text-xl font-bold text-left whitespace-nowrap flex items-center gap-2">
-            🏠 Inicio
-          </button>
-          <button data-nav="rifas" onclick="setAdminSection('rifas')" class="nav-btn sketch-btn bg-white px-3 py-2 text-lg md:text-xl text-left whitespace-nowrap flex items-center gap-2">
-            📊 Mis Rifas
-          </button>
-          <button data-nav="compradores" onclick="setAdminSection('compradores')" class="nav-btn sketch-btn bg-white px-3 py-2 text-lg md:text-xl text-left whitespace-nowrap flex items-center justify-between gap-2">
-            <span>👥 Compradores</span>
-            <span id="nav-buyers-badge" class="hidden min-w-[24px] h-6 px-1.5 rounded-full bg-red-500 text-white text-sm font-bold flex items-center justify-center border border-[#0E1F5E]">0</span>
-          </button>
-          <button onclick="openDrawModal()" class="sketch-btn bg-white px-3 py-2 text-lg md:text-xl text-left whitespace-nowrap flex items-center gap-2">
-            🎲 Sortear
-          </button>
-        </nav>
+        <button onclick="openProfileModal()" class="md:hidden sketch-btn sketch-hl-blue px-3 py-1.5 text-base font-bold flex items-center gap-1.5 shrink-0">
+          <span>👤</span>
+          <span id="mobile-profile-name">Admin</span>
+        </button>
       </aside>
 
       <!-- Área de contenido principal -->
-      <main class="flex-1 min-w-0 p-4 sm:p-6 flex flex-col gap-5">
+      <main class="flex-1 min-w-0 p-3 sm:p-6 flex flex-col gap-4 sm:gap-5">
 
         <!-- Cabecera limpia: solo "Panel de Control" y Perfil arriba a la derecha -->
-        <header class="flex items-center justify-between gap-3 pb-3 border-b-2 border-[#0E1F5E]/20">
-          <h1 class="text-3xl sm:text-4xl font-bold sketch-underline">Panel de Control</h1>
-          <button onclick="openProfileModal()" class="hidden md:flex items-center gap-2.5 sketch-btn bg-white px-3 py-1.5 text-left">
-            <span id="header-profile-avatar" class="w-9 h-9 rounded-full border-2 border-[#0E1F5E] sketch-hl-blue flex items-center justify-center text-xl overflow-hidden shrink-0">👤</span>
+        <header class="flex items-center justify-between gap-3 pb-2.5 sm:pb-3 border-b-2 border-[#0B3D91]/20">
+          <h1 class="text-2xl sm:text-4xl font-bold sketch-underline">Panel de Control</h1>
+          <button onclick="openProfileModal()" class="hidden md:flex items-center gap-2.5 sketch-btn bg-white px-3 py-1.5 text-left shrink-0">
+            <span id="header-profile-avatar" class="w-9 h-9 rounded-full border-2 border-[#111827] sketch-hl-blue flex items-center justify-center text-xl overflow-hidden shrink-0">👤</span>
             <div class="leading-tight">
               <div id="header-profile-name" class="text-lg font-bold">Admin</div>
-              <div class="text-sm text-[#0E1F5E]/70">Editar mis datos</div>
+              <div class="text-sm text-[#0B3D91]/70">Editar mis datos</div>
             </div>
           </button>
         </header>
@@ -215,41 +230,41 @@
           </div>
 
           <!-- Tarjetas KPI -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <button onclick="setAdminSection('rifas')" class="sketch-box sketch-hl-blue p-3 sm:p-4 text-left hover:-translate-y-0.5 transition">
               <div class="flex items-center justify-between">
-                <span class="text-3xl">🎟️</span>
-                <span id="kpi-raffles" class="text-3xl sm:text-4xl font-bold">0</span>
+                <span class="text-2xl sm:text-3xl">🎟️</span>
+                <span id="kpi-raffles" class="text-2xl sm:text-4xl font-bold">0</span>
               </div>
-              <div class="text-xl font-bold mt-1">Rifas Activas</div>
-              <div class="text-sm text-[#0E1F5E]/75">Tocar para gestionar</div>
+              <div class="text-lg sm:text-xl font-bold mt-1">Rifas Activas</div>
+              <div class="text-xs sm:text-sm opacity-80">Tocar para gestionar</div>
             </button>
             <button onclick="setAdminSection('compradores')" class="relative sketch-box sketch-hl-green p-3 sm:p-4 text-left hover:-translate-y-0.5 transition">
-              <span id="kpi-buyers-badge" class="hidden absolute -top-2.5 -right-2.5 min-w-[28px] h-7 px-2 rounded-full bg-red-500 text-white text-base font-bold flex items-center justify-center border-2 border-[#0E1F5E] shadow">0</span>
+              <span id="kpi-buyers-badge" class="hidden absolute -top-2.5 -right-2.5 min-w-[26px] h-6 sm:min-w-[28px] sm:h-7 px-1.5 sm:px-2 rounded-full bg-[#C81E1E] text-white text-sm sm:text-base font-bold flex items-center justify-center border-2 border-[#111827] shadow">0</span>
               <div class="flex items-center justify-between">
-                <span class="text-3xl">👥</span>
-                <span id="kpi-buyers" class="text-3xl sm:text-4xl font-bold">0</span>
+                <span class="text-2xl sm:text-3xl">👥</span>
+                <span id="kpi-buyers" class="text-2xl sm:text-4xl font-bold">0</span>
               </div>
-              <div class="text-xl font-bold mt-1">Compradores</div>
-              <div id="kpi-buyers-sub" class="text-sm text-[#0E1F5E]/75">Tocar para ver pagos</div>
+              <div class="text-lg sm:text-xl font-bold mt-1">Compradores</div>
+              <div id="kpi-buyers-sub" class="text-xs sm:text-sm opacity-80">Tocar para ver pagos</div>
             </button>
 
             <div class="sketch-box sketch-hl-yellow p-3 sm:p-4 text-left">
               <div class="flex items-center justify-between">
-                <span class="text-3xl">💰</span>
-                <span id="kpi-sales" class="text-2xl sm:text-3xl font-bold">$0</span>
+                <span class="text-2xl sm:text-3xl">💰</span>
+                <span id="kpi-sales" class="text-xl sm:text-3xl font-bold truncate">$0</span>
               </div>
-              <div class="text-xl font-bold mt-1">Ventas Totales</div>
-              <div class="text-sm text-[#0E1F5E]/75">Números pagados</div>
+              <div class="text-lg sm:text-xl font-bold mt-1">Ventas Totales</div>
+              <div class="text-xs sm:text-sm opacity-80">Números pagados</div>
             </div>
 
             <button onclick="openDrawModal()" class="sketch-box sketch-hl-purple p-3 sm:p-4 text-left hover:-translate-y-0.5 transition">
               <div class="flex items-center justify-between">
-                <span class="text-3xl">🏆</span>
-                <span id="kpi-sold" class="text-3xl sm:text-4xl font-bold">0</span>
+                <span class="text-2xl sm:text-3xl">🏆</span>
+                <span id="kpi-sold" class="text-2xl sm:text-4xl font-bold">0</span>
               </div>
-              <div class="text-xl font-bold mt-1">Vendidos</div>
-              <div class="text-sm text-[#0E1F5E]/75">Listos para sortear</div>
+              <div class="text-lg sm:text-xl font-bold mt-1">Vendidos</div>
+              <div class="text-xs sm:text-sm opacity-80">Listos para sortear</div>
             </button>
           </div>
 
@@ -306,27 +321,27 @@
     <!-- ===================================================
          VISTA 2: TIENDA / BOLILLAS
          =================================================== -->
-    <div id="player-view" class="hidden flex-1 flex flex-col min-w-0 p-4 sm:p-6 gap-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b-2 border-[#0E1F5E]/20">
-        <div>
-          <h2 id="player-raffle-title" class="text-3xl sm:text-4xl font-bold">Rifa Demo - Smart TV 55" 4K</h2>
-          <p id="player-raffle-subtitle" class="text-lg text-[#0E1F5E]/75">Elegí tus números de la suerte · Valor: $1.000 c/u</p>
+    <div id="player-view" class="hidden flex-1 flex flex-col min-w-0 p-3 sm:p-6 gap-3 sm:gap-4 pb-24 sm:pb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 pb-3 border-b-2 border-[#0B3D91]/20">
+        <div class="min-w-0">
+          <h2 id="player-raffle-title" class="text-2xl sm:text-4xl font-bold leading-tight">Rifa Demo - Smart TV 55" 4K</h2>
+          <p id="player-raffle-subtitle" class="text-base sm:text-lg text-[#0B3D91]/75">Elegí tus números de la suerte · Valor: $1.000 c/u</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openDrawModal()" class="admin-only sketch-btn sketch-hl-purple px-4 py-1.5 text-lg font-bold flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button type="button" onclick="openDrawModal()" class="admin-only sketch-btn sketch-hl-purple px-3 sm:px-4 py-1.5 text-base sm:text-lg font-bold flex items-center gap-1.5">
             🎲 Sortear
           </button>
-          <button type="button" onclick="openLiveModal()" class="admin-only sketch-btn bg-[#FECACA] px-4 py-1.5 text-lg font-bold flex items-center gap-1.5">
+          <button type="button" onclick="openLiveModal()" class="admin-only sketch-btn sketch-hl-yellow px-3 sm:px-4 py-1.5 text-base sm:text-lg font-bold flex items-center gap-1.5">
             📡 Transmitir
           </button>
-          <button type="button" onclick="toggleBuyerPreview(true)" class="admin-only sketch-btn sketch-hl-blue px-4 py-1.5 text-lg font-bold flex items-center gap-1.5">
+          <button type="button" onclick="toggleBuyerPreview(true)" class="admin-only sketch-btn sketch-hl-blue px-3 sm:px-4 py-1.5 text-base sm:text-lg font-bold flex items-center gap-1.5">
             👁️ Ver como comprador
           </button>
-          <button type="button" onclick="copyRaffleLink()" class="sketch-btn sketch-hl-yellow px-4 py-1.5 text-lg font-bold flex items-center gap-1.5">
+          <button type="button" onclick="copyRaffleLink()" class="sketch-btn bg-white px-3 sm:px-4 py-1.5 text-base sm:text-lg font-bold flex items-center gap-1.5">
             🔗 Compartir
           </button>
-          <button type="button" onclick="switchMode('admin')" class="admin-only sketch-btn bg-white px-4 py-1.5 text-lg font-bold flex items-center gap-1.5">
-            ← Volver al Panel
+          <button type="button" onclick="switchMode('admin')" class="admin-only sketch-btn bg-white px-3 sm:px-4 py-1.5 text-base sm:text-lg font-bold flex items-center gap-1.5">
+            ← Volver
           </button>
         </div>
       </div>
@@ -402,14 +417,14 @@
       </div>
 
       <!-- Grilla de números grandes -->
-      <div id="number-grid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2 sm:gap-3"></div>
+      <div id="number-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-10 gap-1.5 sm:gap-3"></div>
 
       <!-- Barra fija inferior para reservar -->
-      <div class="sticky bottom-2 mt-auto sketch-box bg-[#FCFBF7]/95 backdrop-blur-sm p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="text-lg sm:text-xl">
+      <div class="fixed sm:sticky bottom-0 sm:bottom-2 left-0 right-0 z-20 sketch-box bg-[#FCFBF7]/95 backdrop-blur-sm p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 rounded-none sm:rounded-2xl border-x-0 sm:border-x-2 border-b-0 sm:border-b-2">
+        <div class="text-base sm:text-xl leading-tight">
           Elegidos: <strong id="selected-summary">Ninguno</strong> · Total: <strong id="selected-total">$0</strong>
         </div>
-        <button onclick="openReserveModal()" class="sketch-btn sketch-hl-green px-6 py-2.5 text-xl font-bold w-full sm:w-auto">
+        <button onclick="openReserveModal()" class="sketch-btn sketch-hl-green px-5 py-2 sm:py-2.5 text-lg sm:text-xl font-bold w-full sm:w-auto shrink-0">
           Reservar números
         </button>
       </div>
@@ -854,7 +869,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        console.warn('No se pudo guardar localStorage:', e);
+        console.warn('No se pudo guardar en localStorage:', e);
       }
     }
 
@@ -862,73 +877,136 @@
       return state.raffles.find(r => r.id === state.activeRaffleId) || state.raffles[0] || null;
     }
 
-    function formatMoney(n) {
-      return '$' + Number(n || 0).toLocaleString('es-AR');
+    function formatMoney(amount) {
+      return '$' + Number(amount || 0).toLocaleString('es-AR');
     }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
+      if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
+    window.closeModal = function(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    };
 
-    // ===================================================
-    // NAVEGACIÓN
-    // ===================================================
-    window.setAdminSection = function(section) {
-      ['inicio', 'rifas', 'compradores'].forEach(s => {
-        const el = document.getElementById('sec-' + s);
-        if (el) el.classList.toggle('hidden', s !== section);
+    window.switchMode = function(mode) {
+      const loginView = document.getElementById('login-view');
+      const adminView = document.getElementById('admin-view');
+      const playerView = document.getElementById('player-view');
+      if (loginView) loginView.classList.toggle('hidden', mode !== 'login');
+      if (adminView) adminView.classList.toggle('hidden', mode !== 'admin');
+      if (playerView) playerView.classList.toggle('hidden', mode !== 'player');
+      if (mode === 'admin') {
+        renderAll();
+      } else if (mode === 'player') {
+        renderPlayerGrid();
+      }
+    };
+
+    window.setAdminSection = function(sec) {
+      ['inicio', 'rifas', 'compradores'].forEach(name => {
+        const el = document.getElementById(`sec-${name}`);
+        if (el) el.classList.toggle('hidden', name !== sec);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.nav === section;
-        btn.classList.toggle('sketch-hl-blue', active);
-        btn.classList.toggle('font-bold', active);
-        btn.classList.toggle('bg-white', !active);
+        const isActive = btn.dataset.nav === sec;
+        btn.classList.toggle('sketch-hl-blue', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('bg-white', !isActive);
       });
       renderAll();
     };
 
-    window.switchMode = function(mode) {
-      const login = document.getElementById('login-view');
-      const admin = document.getElementById('admin-view');
-      const player = document.getElementById('player-view');
-      const exitBtn = document.getElementById('exit-buyer-preview-btn');
-      if (login) login.classList.add('hidden');
-      if (mode === 'login') {
-        isBuyerPreview = false;
-        if (exitBtn) exitBtn.classList.add('hidden');
-        admin.classList.add('hidden');
-        player.classList.add('hidden');
-        if (login) login.classList.remove('hidden');
-      } else if (mode === 'player') {
-        admin.classList.add('hidden');
-        player.classList.remove('hidden');
-        renderPlayerGrid();
-      } else {
-        isBuyerPreview = false;
-        if (exitBtn) exitBtn.classList.add('hidden');
-        player.classList.add('hidden');
-        admin.classList.remove('hidden');
-        renderAll();
+    window.switchAuthTab = function(tab) {
+      const isLogin = tab === 'login';
+      const loginForm = document.getElementById('login-form');
+      const registerForm = document.getElementById('register-form');
+      const tabLoginBtn = document.getElementById('tab-login-btn');
+      const tabRegisterBtn = document.getElementById('tab-register-btn');
+      const subtitle = document.getElementById('auth-subtitle');
+      if (loginForm) loginForm.classList.toggle('hidden', !isLogin);
+      if (registerForm) registerForm.classList.toggle('hidden', isLogin);
+      if (tabLoginBtn) {
+        tabLoginBtn.classList.toggle('sketch-hl-blue', isLogin);
+        tabLoginBtn.classList.toggle('font-bold', isLogin);
+        tabLoginBtn.classList.toggle('bg-white', !isLogin);
       }
+      if (tabRegisterBtn) {
+        tabRegisterBtn.classList.toggle('sketch-hl-green', !isLogin);
+        tabRegisterBtn.classList.toggle('font-bold', !isLogin);
+        tabRegisterBtn.classList.toggle('bg-white', isLogin);
+      }
+      if (subtitle) {
+        subtitle.textContent = isLogin
+          ? 'Ingresá para administrar tus rifas y ventas'
+          : 'Creá tu cuenta gratis para empezar a armar tus rifas';
+      }
+    };
+
+    function getStoredAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem('colibri_accounts') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveStoredAccounts(list) {
+      try {
+        localStorage.setItem('colibri_accounts', JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    window.handleRegister = function(event) {
+      event.preventDefault();
+      const name = document.getElementById('register-name-input').value.trim();
+      const email = document.getElementById('register-email-input').value.trim().toLowerCase();
+      const password = document.getElementById('register-password-input').value;
+      if (!name || !email || password.length < 6) {
+        return showToast('Completá todos los datos (mínimo 6 caracteres)');
+      }
+      const accounts = getStoredAccounts();
+      if (accounts.some(a => a.email === email)) {
+        return showToast('Ya existe una cuenta con ese correo');
+      }
+      accounts.push({ name, email, password, createdAt: Date.now() });
+      saveStoredAccounts(accounts);
+      state.profile.name = name;
+      state.profile.email = email;
+      try {
+        localStorage.setItem('colibri_logged_in', '1');
+      } catch (e) {}
+      isAdminMode = true;
+      saveState();
+      switchMode('admin');
+      setAdminSection('inicio');
+      showToast('🎉 ¡Cuenta creada e iniciada!');
     };
 
     window.handleLogin = function(event) {
       event.preventDefault();
-      const email = document.getElementById('login-email-input').value.trim();
+      const email = document.getElementById('login-email-input').value.trim().toLowerCase();
       const password = document.getElementById('login-password-input').value.trim();
       if (!email || !password) {
         return showToast('Completá tu correo y contraseña');
       }
+      const accounts = getStoredAccounts();
+      const existing = accounts.find(a => a.email === email);
+      if (existing && existing.password !== password) {
+        return showToast('Contraseña incorrecta');
+      }
       state.profile.email = email;
-      if (!state.profile.name || state.profile.name === 'Admin') {
+      if (existing && existing.name) {
+        state.profile.name = existing.name;
+      } else if (!state.profile.name || state.profile.name === 'Admin') {
         state.profile.name = email.split('@')[0];
       }
       try {
