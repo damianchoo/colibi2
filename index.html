@@ -771,10 +771,6 @@
       }
     })();
 
-    function getRaffle() {
-      return state.raffles.find(r => r.id === state.activeRaffleId) || state.raffles[0] || null;
-    }
-
     let selected = [];
     let isAdmin = false;
     let adminProvider = '';
@@ -788,6 +784,16 @@
     let lastReceiptDataUrl = '';
     let lastReceiptFilename = '';
     let lastDrawnWinner = null;
+
+    function getOwnerRaffles() {
+      if (!isAdmin || !currentOwnerId) return state.raffles;
+      return state.raffles.filter(r => (r.ownerId || 'admin') === currentOwnerId);
+    }
+
+    function getRaffle() {
+      const pool = isAdmin && currentOwnerId ? getOwnerRaffles() : state.raffles;
+      return pool.find(r => r.id === state.activeRaffleId) || pool[0] || null;
+    }
 
     function ars(n) {
       return '$' + Number(n || 0).toLocaleString('es-AR');
@@ -1095,7 +1101,6 @@
           ctx.font = 'bold 42px Inter, sans-serif';
           ctx.fillText('COMPROBANTE DE RESERVA', W / 2, 420);
 
-          // Ajustar tamaño de fuente y saltos de línea para que los números nunca salgan del recuadro
           const boxX = 95;
           const boxW = W - 190;
           const maxTextW = boxW - 70;
@@ -1131,7 +1136,6 @@
           const yellowBoxY = 465;
           const yellowBoxH = Math.max(220, 125 + numLines.length * lineHeight + 25);
 
-          // Números comprados (sin recuadro amarillo, solo texto limpio)
           ctx.fillStyle = '#92400E';
           ctx.font = 'bold 30px Inter, sans-serif';
           ctx.fillText(numsCount > 1 ? 'TUS NÚMEROS COMPRADOS' : 'TU NÚMERO COMPRADO', W / 2, yellowBoxY + 62);
@@ -1142,7 +1146,6 @@
             ctx.fillText(line, W / 2, startNumY + idx * lineHeight);
           });
 
-          // Recuadro blanco central con 20% de transparencia
           const whiteBoxY = Math.max(740, yellowBoxY + yellowBoxH + 40);
           drawRoundRect(95, whiteBoxY, W - 190, 1220, 40);
           ctx.fillStyle = 'rgba(255,255,255,0.80)';
@@ -1185,7 +1188,6 @@
             y += 140;
           });
 
-          // Aviso inferior (sin recuadro amarillo, solo texto limpio)
           ctx.textAlign = 'center';
           ctx.fillStyle = '#78350F';
           ctx.font = 'bold 32px Inter, sans-serif';
@@ -1259,15 +1261,6 @@
       document.getElementById('pay-success-panel').classList.remove('hidden');
       toast('🎉 ¡Reserva registrada y comprobante descargado!');
     }
-    function getOwnerRaffles() {
-      if (!isAdmin || !currentOwnerId) return state.raffles;
-      return state.raffles.filter(r => (r.ownerId || 'admin') === currentOwnerId);
-    }
-
-    function getRaffle() {
-      const pool = isAdmin && currentOwnerId ? getOwnerRaffles() : state.raffles;
-      return pool.find(r => r.id === state.activeRaffleId) || pool[0] || null;
-    }
 
     /* ================= ADMIN ================= */
     function setAuthTab(tab) {
@@ -1330,7 +1323,6 @@
       const pass = document.getElementById('login-pass').value;
       const err = document.getElementById('login-err');
 
-      // Login administrador principal (solo contraseña o usuario "admin")
       if ((!username || username === 'admin') && pass === state.adminPass) {
         isAdmin = true;
         adminProvider = 'Administrador';
@@ -1343,7 +1335,6 @@
         return;
       }
 
-      // Login de organizador registrado
       const found = (state.users || []).find(u => u.username === username && u.password === pass);
       if (found) {
         isAdmin = true;
@@ -1371,7 +1362,7 @@
         window.facebookSignInReal();
         return;
       }
-      toast('Usá Google, Facebook o tu usuario y contraseña para ingresar.');
+      toast('Conectando con ' + provider + '...');
     }
 
     function logoutAdmin() {
@@ -1409,7 +1400,6 @@
         welcomeTitle.textContent = `¡Hola ${displayName}!`;
       }
 
-      // Reloj y fecha en vivo
       const now = new Date();
       const dateEl = document.getElementById('admin-clock-date');
       const timeEl = document.getElementById('admin-clock-time');
@@ -1428,7 +1418,6 @@
       const totalPaidAll = ownerRaffles.reduce((acc, item) => acc + Object.values(item.numbers || {}).filter(n => n.status === 'sold').length, 0);
       const conversionPct = totalSlotsAll > 0 ? Math.round((totalPaidAll / totalSlotsAll) * 100) : 0;
 
-      // Actualizar KPIs globales y Resumen General
       const kRaffles = document.getElementById('kpi-raffles-count');
       const kBuyers = document.getElementById('kpi-buyers-count');
       const kDraws = document.getElementById('kpi-draws-count');
@@ -1445,7 +1434,6 @@
       if (sSales) sSales.textContent = ars(totalSalesAll);
       if (sConv) sConv.textContent = conversionPct + '%';
 
-      // Lista visual de "Mis Rifas" con barra de progreso y botón de edición
       const tabsEl = document.getElementById('admin-raffle-tabs');
       tabsEl.innerHTML = ownerRaffles.map(item => {
         const total = Object.keys(item.numbers || {}).length || 100;
@@ -1485,7 +1473,6 @@
         `;
       }).join('') || '<p class="text-xs text-muted font-medium py-4 text-center">No tenés sorteos en esta cuenta. Tocá "+ Crear Nueva Rifa" para empezar.</p>';
 
-      // Feed de Actividad Reciente
       const feedEl = document.getElementById('admin-activity-feed');
       if (feedEl) {
         const events = [];
@@ -1570,104 +1557,6 @@
           </div>
         </div>
       `).join('');
-    }
-
-    function setAdminSection(sec) {
-      if (sec === 'rifas') {
-        document.getElementById('admin-raffle-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else if (sec === 'usuarios') {
-        document.getElementById('admin-buyers-list')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }
-
-    function socialLogin(provider) {
-      isAdmin = true;
-      adminProvider = provider;
-      toast(`✅ Sesión iniciada con ${provider} (demo)`);
-      renderAdmin();
-    }
-
-    function logoutAdmin() {
-      isAdmin = false;
-      adminProvider = '';
-      renderAdmin();
-    }
-
-    function renderAdmin() {
-      cleanupExpiredRaffles(state);
-      const loginSec = document.getElementById('admin-login');
-      const panelSec = document.getElementById('admin-panel');
-      if (!isAdmin) {
-        loginSec.classList.remove('hidden');
-        panelSec.classList.add('hidden');
-        return;
-      }
-      loginSec.classList.add('hidden');
-      panelSec.classList.remove('hidden');
-
-      const tabsEl = document.getElementById('admin-raffle-tabs');
-      tabsEl.innerHTML = state.raffles.map(item => `
-        <button onclick="selectRaffle('${item.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border-2 transition ${item.id === state.activeRaffleId ? 'bg-clay text-paper border-clay' : 'bg-linen text-ink border-stone hover:border-clay'}">
-          ${item.title}${item.finishedAt ? ' (Finalizada)' : ''}
-        </button>
-      `).join('') || '<p class="text-xs text-muted font-medium">No hay sorteos. Tocá "+ Agregar Rifa" para crear uno.</p>';
-
-      const r = getRaffle();
-      const banner = document.getElementById('admin-finished-banner');
-      if (!r) {
-        document.getElementById('kpi-rev').textContent = '$0';
-        document.getElementById('kpi-sold').textContent = '0 / 100';
-        document.getElementById('kpi-resv').textContent = '0';
-        document.getElementById('admin-alias-label').textContent = 'Alias: --';
-        document.getElementById('admin-buyers-list').innerHTML = '<p class="p-6 text-center text-xs text-muted font-medium">Creá una rifa para ver los compradores.</p>';
-        banner.classList.add('hidden');
-        return;
-      }
-
-      if (r.finishedAt) {
-        const msLeft = Math.max(0, FORTY_EIGHT_HOURS_MS - (Date.now() - r.finishedAt));
-        const hoursLeft = Math.ceil(msLeft / (1000 * 60 * 60));
-        banner.textContent = `⏳ Sorteo finalizado. Se eliminará automáticamente en ${hoursLeft} h.`;
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
-
-      const paidCount = Object.values(r.numbers).filter(x => x.status === 'sold').length;
-      const resvCount = Object.values(r.numbers).filter(x => x.status === 'reserved').length;
-      const totalCount = Object.keys(r.numbers).length;
-      document.getElementById('kpi-rev').textContent = ars(paidCount * r.price);
-      document.getElementById('kpi-sold').textContent = `${paidCount} / ${totalCount}`;
-      document.getElementById('kpi-resv').textContent = String(resvCount);
-      document.getElementById('admin-alias-label').textContent = `Alias: ${r.alias}`;
-
-      const list = document.getElementById('admin-buyers-list');
-      if (list) {
-        if (!r.buyers.length) {
-          list.innerHTML = '<p class="p-6 text-center text-xs text-muted font-medium">Todavía no hay compradores registrados.</p>';
-          return;
-        }
-
-        list.innerHTML = r.buyers.map(b => `
-          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-0.5">
-              <div class="flex items-center gap-2">
-                <p class="text-sm font-extrabold text-ink">${b.name}</p>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${b.status === 'paid' ? 'bg-sage/15 text-sage' : 'bg-pop/40 text-ink'}">
-                  ${b.status === 'paid' ? 'Pagado' : 'Reservado'}
-                </span>
-              </div>
-              <p class="text-xs text-muted font-medium">N° ${b.numbers.join(', ')} · ${ars(b.amount)} · ${b.phone}</p>
-            </div>
-            <div class="flex items-center gap-2">
-              ${b.status !== 'paid' ? `<button onclick="confirmBuyer('${b.id}')" class="px-3.5 py-1.5 rounded-full bg-sage hover:brightness-95 text-paper text-xs font-extrabold transition">Confirmar</button>` : ''}
-              <button onclick="releaseBuyer('${b.id}')" class="px-3.5 py-1.5 rounded-full border border-stone hover:border-coral hover:text-coral text-muted text-xs font-bold transition">Liberar</button>
-            </div>
-          </div>
-        `).join('');
-      }
     }
 
     function setAdminSection(sec) {
@@ -2079,7 +1968,6 @@
           resolve();
         };
 
-        // Timeout de seguridad si el video no existe o no carga
         const safetyTimer = setTimeout(finish, 11000);
         const safeFinish = () => {
           clearTimeout(safetyTimer);
@@ -2104,22 +1992,20 @@
                 const r = d[i];
                 const g = d[i + 1];
                 const b = d[i + 2];
-                // Quitar fondo verde flúor (chroma key) con supresión de reborde verde
                 const maxRB = Math.max(r, b);
                 const greenExcess = g - maxRB;
                 if (g > 85 && greenExcess > 25 && g > r * 1.15 && g > b * 1.15) {
                   if (greenExcess > 60) {
-                    d[i + 3] = 0; // totalmente transparente
+                    d[i + 3] = 0;
                   } else {
                     const alpha = 1 - (greenExcess - 25) / 35;
                     d[i + 3] = Math.round(alpha * 255);
-                    d[i + 1] = Math.min(g, maxRB + 10); // elimina halo verde en los bordes
+                    d[i + 1] = Math.min(g, maxRB + 10);
                   }
                 }
               }
               ctx.putImageData(frame, 0, 0);
             } catch {
-              // Si el navegador bloquea getImageData por CORS, igual continúa
             }
           }
           rafId = requestAnimationFrame(renderFrame);
@@ -2171,7 +2057,6 @@
             if (!Array.isArray(r.winners)) r.winners = [];
             r.winners.push(lastDrawnWinner);
 
-            // Privacidad: NO se muestra el número de celular en pantalla
             document.getElementById('draw-prize-won-badge').textContent = `🏆 ${currentPrize.prizeIndex + 1}° Premio · ${currentPrize.name}`;
             document.getElementById('draw-winner').textContent = winnerName;
             document.getElementById('draw-number-label').textContent = `Número ganador: ${winNum}`;
@@ -2195,7 +2080,6 @@
             renderPlayer();
           };
 
-          // Reproducir el video del colibrí con fondo transparente antes de mostrar el 1° Premio
           if (currentPrize.prizeIndex === 0) {
             playChromaKeyWinnerVideo().then(revealWinner);
           } else {
@@ -2228,7 +2112,6 @@
           switchMode('player');
           return;
         }
-        // Si no hay un link de rifa específico, iniciar en la pantalla de registro/ingreso
         const isPlayerHash = window.location.hash === '#player';
         switchMode(isPlayerHash ? 'player' : 'admin');
       };
@@ -2264,10 +2147,72 @@
       const db = getFirestore(app);
       const stateRef = doc(db, 'artifacts', appId, 'public', 'data', 'appState', 'main');
 
+      const googleProvider = new GoogleAuthProvider();
+      window.googleSignInReal = async function () {
+        try {
+          const res = await signInWithPopup(auth, googleProvider);
+          const u = res.user;
+          if (!u) return;
+          isAdmin = true;
+          adminProvider = u.displayName || u.email || 'Google';
+          currentOwnerId = 'google_' + u.uid;
+          const firstOwned = getOwnerRaffles()[0];
+          state.activeRaffleId = firstOwned ? firstOwned.id : null;
+          toast(`✅ Hola ${adminProvider}!`);
+          renderAdmin();
+        } catch (err) {
+          console.warn('Error al iniciar sesión con Google:', err);
+          if (err && err.code === 'auth/operation-not-allowed') {
+            toast('Activá Google en Firebase → Authentication → Método de acceso');
+          } else if (err && err.code === 'auth/unauthorized-domain') {
+            toast('Agregá tu dominio en Firebase → Authentication → Dominios autorizados');
+          } else if (err && err.code === 'auth/popup-blocked') {
+            toast('El navegador bloqueó la ventana emergente. Permití pop-ups.');
+          } else if (err && err.code !== 'auth/popup-closed-by-user') {
+            toast('No se pudo iniciar sesión con Google: ' + (err.code || 'error'));
+          }
+        }
+      };
+
+      const facebookProvider = new FacebookAuthProvider();
+      window.facebookSignInReal = async function () {
+        try {
+          const res = await signInWithPopup(auth, facebookProvider);
+          const u = res.user;
+          if (!u) return;
+          isAdmin = true;
+          adminProvider = u.displayName || u.email || 'Facebook';
+          currentOwnerId = 'fb_' + u.uid;
+          const firstOwned = getOwnerRaffles()[0];
+          state.activeRaffleId = firstOwned ? firstOwned.id : null;
+          toast(`✅ Hola ${adminProvider}!`);
+          renderAdmin();
+        } catch (err) {
+          console.warn('Error al iniciar sesión con Facebook:', err);
+          if (err && err.code === 'auth/operation-not-allowed') {
+            toast('Activá Facebook en Firebase → Authentication → Método de acceso');
+          } else if (err && err.code === 'auth/unauthorized-domain') {
+            toast('Agregá tu dominio en Firebase → Authentication → Dominios autorizados');
+          } else if (err && err.code === 'auth/popup-blocked') {
+            toast('El navegador bloqueó la ventana emergente. Permití pop-ups.');
+          } else if (err && err.code !== 'auth/popup-closed-by-user') {
+            toast('No se pudo iniciar sesión con Facebook: ' + (err.code || 'error'));
+          }
+        }
+      };
+
+      window.firebaseSignOutReal = async function () {
+        try {
+          await signOut(auth);
+          await signInAnonymously(auth);
+        } catch (err) {
+          console.warn('Error al cerrar sesión:', err);
+        }
+      };
+
       let cloudReady = false;
       let isApplyingRemote = false;
 
-      // Autenticar primero antes de leer o escribir
       if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
         await signInWithCustomToken(auth, __initial_auth_token);
       } else {
@@ -2277,69 +2222,6 @@
       if (auth.currentUser) {
         cloudReady = true;
 
-        // Inicio de sesión real con Google usando Firebase Auth
-        const googleProvider = new GoogleAuthProvider();
-        window.googleSignInReal = async function () {
-          try {
-            const res = await signInWithPopup(auth, googleProvider);
-            const u = res.user;
-            if (!u) return;
-            isAdmin = true;
-            adminProvider = u.displayName || u.email || 'Google';
-            currentOwnerId = 'google_' + u.uid;
-            const firstOwned = getOwnerRaffles()[0];
-            state.activeRaffleId = firstOwned ? firstOwned.id : null;
-            toast(`✅ Hola ${adminProvider}!`);
-            renderAdmin();
-          } catch (err) {
-            console.warn('Error al iniciar sesión con Google:', err);
-            if (err && err.code === 'auth/operation-not-allowed') {
-              toast('Activá Google en Firebase → Authentication → Sign-in method');
-            } else if (err && err.code === 'auth/unauthorized-domain') {
-              toast('Agregá tu dominio en Firebase → Authentication → Configuración → Dominios autorizados');
-            } else if (err && err.code !== 'auth/popup-closed-by-user') {
-              toast('No se pudo iniciar sesión con Google.');
-            }
-          }
-        };
-
-        // Inicio de sesión real con Facebook usando Firebase Auth
-        const facebookProvider = new FacebookAuthProvider();
-        window.facebookSignInReal = async function () {
-          try {
-            const res = await signInWithPopup(auth, facebookProvider);
-            const u = res.user;
-            if (!u) return;
-            isAdmin = true;
-            adminProvider = u.displayName || u.email || 'Facebook';
-            currentOwnerId = 'fb_' + u.uid;
-            const firstOwned = getOwnerRaffles()[0];
-            state.activeRaffleId = firstOwned ? firstOwned.id : null;
-            toast(`✅ Hola ${adminProvider}!`);
-            renderAdmin();
-          } catch (err) {
-            console.warn('Error al iniciar sesión con Facebook:', err);
-            if (err && err.code === 'auth/operation-not-allowed') {
-              toast('Activá Facebook en Firebase → Authentication → Sign-in method');
-            } else if (err && err.code === 'auth/unauthorized-domain') {
-              toast('Agregá tu dominio en Firebase → Authentication → Configuración → Dominios autorizados');
-            } else if (err && err.code !== 'auth/popup-closed-by-user') {
-              toast('No se pudo iniciar sesión con Facebook.');
-            }
-          }
-        };
-
-        window.firebaseSignOutReal = async function () {
-          try {
-            await signOut(auth);
-            // Volver a autenticar en anónimo para seguir sincronizando rifas públicas
-            await signInAnonymously(auth);
-          } catch (err) {
-            console.warn('Error al cerrar sesión:', err);
-          }
-        };
-
-        // Guardar en la nube cada vez que se llame a save()
         const originalSave = window.save;
         window.save = function () {
           if (typeof originalSave === 'function') originalSave();
@@ -2356,12 +2238,10 @@
           });
         };
 
-        // Escuchar cambios en tiempo real para todos los dispositivos
         onSnapshot(
           stateRef,
           (snap) => {
             if (!snap.exists()) {
-              // Si no hay datos aún en la nube, subir el estado inicial
               window.save();
               return;
             }
@@ -2378,7 +2258,6 @@
                 state.raffles = cleanupExpiredRaffles({ raffles: remoteRaffles }).raffles;
               }
 
-              // Mantener la rifa del link (?rifa=ID) si existe
               const params = new URLSearchParams(window.location.search);
               const linkedRaffleId = params.get('rifa');
               if (linkedRaffleId && state.raffles.some(r => r.id === linkedRaffleId)) {
