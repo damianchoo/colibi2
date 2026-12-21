@@ -193,28 +193,27 @@
     <div id="admin-view" class="flex-1 flex flex-col md:flex-row min-w-0">
 
       <!-- Menú lateral (escritorio) / Barra superior compacta (móvil) -->
-      <aside class="w-full md:w-52 shrink-0 border-b-2 md:border-b-0 md:border-r-2 border-[#C81E1E] bg-[#FCFBF7]/90 px-4 py-2.5 md:p-5 flex items-center justify-between md:flex-col md:justify-start gap-3">
-        <div class="flex items-center justify-center">
-          <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-14 sm:h-16 md:h-28 w-auto object-contain rounded-xl drop-shadow-sm" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
-        </div>
-        <button onclick="openProfileModal()" class="md:hidden sketch-btn sketch-hl-blue px-3 py-1.5 text-base font-bold flex items-center gap-1.5 shrink-0">
-          <span>👤</span>
-          <span id="mobile-profile-name">Admin</span>
-        </button>
-      </aside>
+      <aside class="hidden md:block md:w-10 shrink-0 border-r-2 border-[#C81E1E] bg-[#FCFBF7]/90"></aside>
 
       <!-- Área de contenido principal -->
       <main class="flex-1 min-w-0 p-3 sm:p-6 flex flex-col gap-4 sm:gap-5">
-
-        <!-- Cabecera limpia: solo "Panel de Control" y Perfil arriba a la derecha -->
-        <header class="flex items-center justify-between gap-3 pb-2.5 sm:pb-3 border-b-2 border-[#0B3D91]/20">
-          <h1 class="text-2xl sm:text-4xl font-bold sketch-underline">Panel de Control</h1>
+        <!-- Cabecera limpia: Logo + "Anotador de ....." centrado y Perfil arriba a la derecha -->
+        <header class="relative flex items-center justify-between gap-3 pb-2.5 sm:pb-3 border-b-2 border-[#0B3D91]/20">
+          <div class="hidden md:block w-36 shrink-0"></div>
+          <div class="flex-1 flex items-center justify-center gap-2.5 sm:gap-3 min-w-0">
+            <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-10 sm:h-12 w-auto object-contain rounded-lg drop-shadow-sm shrink-0" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
+            <h1 class="text-2xl sm:text-4xl font-bold sketch-underline truncate">Anotador de .....</h1>
+          </div>
+          <button onclick="openProfileModal()" class="md:hidden sketch-btn sketch-hl-blue px-3 py-1.5 text-base font-bold flex items-center gap-1.5 shrink-0">
+            <span>👤</span>
+            <span id="mobile-profile-name">Admin</span>
+          <button onclick="openProfileModal()" class="md:hidden sketch-btn sketch-hl-blue px-2.5 py-1.5 text-base font-bold flex items-center gap-1.5 shrink-0">
+            <span id="mobile-profile-avatar" class="w-6 h-6 rounded-full border border-[#111827] bg-white flex items-center justify-center text-sm overflow-hidden shrink-0">👤</span>
+            <span id="mobile-profile-name">Admin</span>
+          </button>
           <button onclick="openProfileModal()" class="hidden md:flex items-center gap-2.5 sketch-btn bg-white px-3 py-1.5 text-left shrink-0">
             <span id="header-profile-avatar" class="w-9 h-9 rounded-full border-2 border-[#111827] sketch-hl-blue flex items-center justify-center text-xl overflow-hidden shrink-0">👤</span>
-            <div class="leading-tight">
-              <div id="header-profile-name" class="text-lg font-bold">Admin</div>
-              <div class="text-sm text-[#0B3D91]/70">Editar mis datos</div>
-            </div>
+            <span id="header-profile-name" class="text-lg font-bold">Admin</span>
           </button>
         </header>
 
@@ -222,11 +221,8 @@
         <section id="sec-inicio" class="space-y-5">
           <!-- Saludo -->
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-full border-2 border-[#0E1F5E] sketch-hl-blue flex items-center justify-center text-2xl shrink-0">👋</div>
-            <div>
-              <h2 id="welcome-title" class="text-3xl sm:text-4xl font-bold">¡Hola!</h2>
-              <p class="text-lg sm:text-xl text-[#0E1F5E]/75">Bienvenido al panel de control de Rifas Colibrí</p>
-            </div>
+            <div id="welcome-avatar" class="w-12 h-12 rounded-full border-2 border-[#111827] sketch-hl-blue flex items-center justify-center text-2xl overflow-hidden shrink-0">👤</div>
+            <h2 id="welcome-title" class="text-3xl sm:text-4xl font-bold">Admin</h2>
           </div>
 
           <!-- Tarjetas KPI -->
@@ -1052,7 +1048,9 @@
       const headerName = document.getElementById('header-profile-name');
       const headerAvatar = document.getElementById('header-profile-avatar');
       const mobileName = document.getElementById('mobile-profile-name');
+      const mobileAvatar = document.getElementById('mobile-profile-avatar');
       const welcomeTitle = document.getElementById('welcome-title');
+      const welcomeAvatar = document.getElementById('welcome-avatar');
       if (headerName) headerName.textContent = pName;
       if (headerAvatar) {
         headerAvatar.innerHTML = state.profile.avatar
@@ -1060,7 +1058,17 @@
           : '👤';
       }
       if (mobileName) mobileName.textContent = pName.split(' ')[0];
-      if (welcomeTitle) welcomeTitle.textContent = state.profile.name ? `¡Hola ${state.profile.name}!` : '¡Hola!';
+      if (mobileAvatar) {
+        mobileAvatar.innerHTML = state.profile.avatar
+          ? `<img src="${state.profile.avatar}" alt="Perfil" class="w-full h-full object-cover" />`
+          : '👤';
+      }
+      if (welcomeAvatar) {
+        welcomeAvatar.innerHTML = state.profile.avatar
+          ? `<img src="${state.profile.avatar}" alt="Perfil" class="w-full h-full object-cover" />`
+          : '👤';
+      }
+      if (welcomeTitle) welcomeTitle.textContent = pName;
 
       const active = getActiveRaffle();
       const buyers = active ? (active.buyers || []) : [];
