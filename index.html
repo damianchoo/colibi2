@@ -1418,17 +1418,23 @@
         return;
       }
       copyAlias();
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      if (isMobile) {
-        // Intenta abrir directamente la app instalada de Mercado Pago
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+      if (isAndroid) {
+        // Android Intent: abre directamente la app instalada de Mercado Pago
+        const fallback = encodeURIComponent('https://www.mercadopago.com.ar/');
+        window.location.href = `intent://home#Intent;scheme=mercadopago;package=com.mercadopago.wallet;S.browser_fallback_url=${fallback};end`;
+        toast('📋 Alias copiado · Abriendo app de Mercado Pago...');
+      } else if (isIOS) {
         window.location.href = 'mercadopago://home';
         toast('📋 Alias copiado · Abriendo app de Mercado Pago...');
-        // Respaldo: si no se abrió la app en 1.8s, abre la web
         setTimeout(() => {
           if (document.visibilityState === 'visible') {
             window.open('https://www.mercadopago.com.ar/', '_blank', 'noopener,noreferrer');
           }
-        }, 1800);
+        }, 2500);
       } else {
         window.open('https://www.mercadopago.com.ar/', '_blank', 'noopener,noreferrer');
         toast('📋 Alias copiado · Abriendo Mercado Pago');
