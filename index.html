@@ -22,11 +22,13 @@
       font-family: 'Patrick Hand', cursive, sans-serif;
       color: #0212B5;
       background-color: #FCFBF7;
+      position: relative;
+    }
+    .notebook-shell.bg-hojas {
       background-image: url('HojaFondos.png');
       background-size: 100% auto;
       background-repeat: repeat-y;
       background-position: top left;
-      position: relative;
     }
     .notebook-spiral {
       background: transparent;
@@ -86,7 +88,7 @@
 <body class="min-h-screen p-0 sm:p-4 md:p-6">
 
   <!-- CONTENEDOR PRINCIPAL TIPO ANOTADOR -->
-  <div class="max-w-7xl mx-auto notebook-shell sm:rounded-2xl shadow-2xl border-0 sm:border-2 border-[#0E1F5E] overflow-hidden min-h-[92vh] flex">
+  <div id="notebook-shell" class="max-w-7xl mx-auto notebook-shell sm:rounded-2xl shadow-2xl border-0 sm:border-2 border-[#0E1F5E] overflow-hidden min-h-[92vh] flex">
 
     <!-- Espiral metálico izquierdo (espacio reservado para la imagen de fondo) -->
     <div class="w-[14%] sm:w-[13%] md:w-[12%] shrink-0 notebook-spiral"></div>
@@ -97,7 +99,7 @@
     <div id="login-view" class="hidden flex-1 flex items-center justify-center p-4 sm:p-8 min-w-0">
       <div class="sketch-box bg-[#FCFBF7] w-full max-w-md p-6 sm:p-8 space-y-5 text-center">
         <div class="flex flex-col items-center gap-2">
-          <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-36 w-auto object-contain rounded-xl drop-shadow-sm" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
+          <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-56 w-auto object-contain rounded-xl drop-shadow-sm" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
           <div class="grid grid-cols-2 gap-2 w-full mt-2">
             <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="sketch-btn sketch-hl-blue py-1.5 text-lg font-bold">
               Iniciar Sesión
@@ -1035,9 +1037,13 @@
       const loginView = document.getElementById('login-view');
       const adminView = document.getElementById('admin-view');
       const playerView = document.getElementById('player-view');
+      const shell = document.getElementById('notebook-shell');
       if (loginView) loginView.classList.toggle('hidden', mode !== 'login');
       if (adminView) adminView.classList.toggle('hidden', mode !== 'admin');
       if (playerView) playerView.classList.toggle('hidden', mode !== 'player');
+      if (shell && mode !== 'admin') {
+        shell.classList.remove('bg-hojas');
+      }
       if (mode === 'admin') {
         renderAll();
       } else if (mode === 'player') {
@@ -1050,6 +1056,8 @@
         const el = document.getElementById(`sec-${name}`);
         if (el) el.classList.toggle('hidden', name !== sec);
       });
+      const shell = document.getElementById('notebook-shell');
+      if (shell) shell.classList.toggle('bg-hojas', sec === 'inicio');
       const backBtn = document.getElementById('header-back-inicio-btn');
       if (backBtn) backBtn.classList.toggle('hidden', sec === 'inicio');
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1623,141 +1631,152 @@
     };
 
     function generateReceiptPNG({ raffleTitle, buyerName, buyerPhone, numbers, amount, alias, adminPhone, dateStr }) {
-      const canvas = document.createElement('canvas');
-      const width = 760;
-      const height = 710;
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-
-      // Fondo hoja de cuaderno
-      ctx.fillStyle = '#FCFBF7';
-      ctx.fillRect(0, 0, width, height);
-
-      // Líneas horizontales azules suaves
-      ctx.strokeStyle = 'rgba(2, 18, 181, 0.16)';
-      ctx.lineWidth = 1;
-      for (let y = 32; y < height; y += 32) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-        ctx.stroke();
-      }
-
-      // Margen rojo izquierdo
-      ctx.strokeStyle = '#C81E1E';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(58, 0);
-      ctx.lineTo(58, height);
-      ctx.stroke();
-
-      // Borde negro tipo sketch
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(18, 18, width - 36, height - 36);
-
-      // Encabezado
-      ctx.fillStyle = '#0212B5';
-      ctx.font = 'bold 34px "Patrick Hand", cursive, sans-serif';
-      ctx.fillText('COMPROBANTE DE RESERVA', 82, 78);
-
-      // Subrayado azul
-      ctx.strokeStyle = '#0212B5';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(82, 90);
-      ctx.lineTo(485, 90);
-      ctx.stroke();
-
-      // Etiqueta de estado
-      ctx.fillStyle = 'rgba(200, 30, 30, 0.12)';
-      ctx.fillRect(width - 245, 48, 200, 44);
-      ctx.strokeStyle = '#C81E1E';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(width - 245, 48, 200, 44);
-      ctx.fillStyle = '#991B1B';
-      ctx.font = 'bold 20px "Patrick Hand", cursive, sans-serif';
-      ctx.fillText('PENDIENTE DE PAGO', width - 228, 77);
-
-      // Datos del sorteo y comprador
-      const drawRow = (label, value, y, color = '#111827') => {
-        ctx.fillStyle = '#0212B5';
-        ctx.font = 'bold 23px "Patrick Hand", cursive, sans-serif';
-        ctx.fillText(label, 82, y);
-        ctx.fillStyle = color;
-        ctx.font = '25px "Patrick Hand", cursive, sans-serif';
-        ctx.fillText(String(value || '-'), 240, y);
+      const downloadCanvas = (canvas) => {
+        try {
+          const dataUrl = canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          const safeName = buyerName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'comprador';
+          link.download = `comprobante-reserva-${safeName}.png`;
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } catch (err) {
+          console.error('Error al exportar PNG (posible bloqueo CORS en archivo local):', err);
+          showToast('No se pudo exportar la imagen PNG. Abrí la app desde un servidor local.');
+        }
       };
 
-      drawRow('Sorteo:', raffleTitle, 148, '#111827');
-      drawRow('Comprador:', buyerName, 194, '#111827');
-      drawRow('WhatsApp:', buyerPhone || 'No especificado', 240, '#111827');
-      drawRow('Fecha:', dateStr, 286, '#111827');
+      const renderFallback = () => {
+        showToast('⚠️ No se encontró cpmprobante.png, se generó el comprobante básico.');
+        const canvas = document.createElement('canvas');
+        const width = 760;
+        const height = 710;
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
 
-      // Recuadro de números reservados
-      ctx.fillStyle = 'rgba(21, 128, 61, 0.14)';
-      ctx.fillRect(82, 316, width - 124, 92);
-      ctx.strokeStyle = '#15803D';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(82, 316, width - 124, 92);
+        ctx.fillStyle = '#FCFBF7';
+        ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = 'rgba(2, 18, 181, 0.16)';
+        ctx.lineWidth = 1;
+        for (let y = 32; y < height; y += 32) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#C81E1E';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(58, 0);
+        ctx.lineTo(58, height);
+        ctx.stroke();
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(18, 18, width - 36, height - 36);
 
-      ctx.fillStyle = '#14532D';
-      ctx.font = 'bold 22px "Patrick Hand", cursive, sans-serif';
-      ctx.fillText('NÚMEROS RESERVADOS:', 102, 348);
+        ctx.fillStyle = '#0212B5';
+        ctx.font = 'bold 34px "Patrick Hand", cursive, sans-serif';
+        ctx.fillText('COMPROBANTE DE RESERVA', 82, 78);
 
-      ctx.fillStyle = '#111827';
-      ctx.font = 'bold 34px "Patrick Hand", cursive, sans-serif';
-      ctx.fillText(numbers.join('  ·  '), 102, 390);
+        const drawRow = (label, value, y) => {
+          ctx.fillStyle = '#0212B5';
+          ctx.font = 'bold 23px "Patrick Hand", cursive, sans-serif';
+          ctx.fillText(label, 82, y);
+          ctx.fillStyle = '#111827';
+          ctx.font = '25px "Patrick Hand", cursive, sans-serif';
+          ctx.fillText(String(value || '-'), 240, y);
+        };
+        drawRow('Sorteo:', raffleTitle, 148);
+        drawRow('Comprador:', buyerName, 194);
+        drawRow('WhatsApp:', buyerPhone || 'No especificado', 240);
+        drawRow('Fecha:', dateStr, 286);
 
-      // Total y Alias
-      ctx.fillStyle = '#0212B5';
-      ctx.font = 'bold 28px "Patrick Hand", cursive, sans-serif';
-      ctx.fillText(`TOTAL A PAGAR: ${formatMoney(amount)}`, 82, 456);
+        ctx.fillStyle = 'rgba(21, 128, 61, 0.14)';
+        ctx.fillRect(82, 316, width - 124, 92);
+        ctx.strokeStyle = '#15803D';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(82, 316, width - 124, 92);
+        ctx.fillStyle = '#14532D';
+        ctx.font = 'bold 22px "Patrick Hand", cursive, sans-serif';
+        ctx.fillText('NÚMEROS RESERVADOS:', 102, 348);
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 34px "Patrick Hand", cursive, sans-serif';
+        ctx.fillText(numbers.join('  ·  '), 102, 390);
 
-      ctx.fillStyle = '#111827';
-      ctx.font = '22px "Patrick Hand", cursive, sans-serif';
-      ctx.fillText(`Alias / CBU: ${alias || 'Consultar con el organizador'}`, 82, 492);
-      ctx.fillText(`Contacto organizador: ${adminPhone || 'No especificado'}`, 82, 522);
+        ctx.fillStyle = '#0212B5';
+        ctx.font = 'bold 28px "Patrick Hand", cursive, sans-serif';
+        ctx.fillText(`TOTAL A PAGAR: ${formatMoney(amount)}`, 82, 456);
+        ctx.fillStyle = '#111827';
+        ctx.font = '22px "Patrick Hand", cursive, sans-serif';
+        ctx.fillText(`Alias / CBU: ${alias || 'Consultar con el organizador'}`, 82, 492);
+        ctx.fillText(`Contacto organizador: ${adminPhone || 'No especificado'}`, 82, 522);
 
-      // Separador punteado para la nota aclaratoria
-      ctx.save();
-      ctx.setLineDash([6, 5]);
-      ctx.strokeStyle = 'rgba(2, 18, 181, 0.18)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(82, 548);
-      ctx.lineTo(width - 42, 548);
-      ctx.stroke();
-      ctx.restore();
+        downloadCanvas(canvas);
+      };
 
-      // Texto pequeño aclaratorio de reserva (50% más suave y elegante)
-      ctx.fillStyle = 'rgba(153, 27, 27, 0.5)';
-      ctx.font = '600 13px sans-serif';
-      ctx.fillText('COMPROBANTE DE RESERVA DE NÚMERO DE RIFA - NO VÁLIDO COMO PAGO', 82, 574);
+      const tryLoadTemplate = (srcList, idx = 0) => {
+        if (idx >= srcList.length) {
+          renderFallback();
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          const w = img.naturalWidth || 900;
+          const h = img.naturalHeight || 1350;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
 
-      ctx.fillStyle = 'rgba(55, 65, 81, 0.5)';
-      ctx.font = '12.5px sans-serif';
-      const noteLines = [
-        'Por medio del presente se deja constancia que se reserva de la rifa.',
-        'Este comprobante NO constituye pago ni acredita la compra del número. Es únicamente una reserva provisoria.',
-        'La reserva será válida cuando el pago impacte / se acredite en la cuenta indicada.',
-        'En caso de no acreditarse el pago en el plazo establecido, la reserva caducará automáticamente',
-        'y el número quedará nuevamente disponible para su venta, sin derecho a reclamo.'
-      ];
-      noteLines.forEach((line, i) => {
-        ctx.fillText(line, 82, 597 + i * 19);
-      });
+          // Fondo con tu diseño cpmprobante.png
+          ctx.drawImage(img, 0, 0, w, h);
 
-      // Descarga automática del PNG
-      const dataUrl = canvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      const safeName = buyerName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'comprador';
-      link.download = `comprobante-reserva-${safeName}.png`;
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+          ctx.fillStyle = '#0212B5';
+          ctx.textBaseline = 'middle';
+
+          // 1) Datos dentro de los 4 recuadros superiores
+          const fieldX = w * 0.36;
+          const fieldMaxW = w * 0.58;
+          ctx.font = `bold ${Math.round(h * 0.025)}px "Patrick Hand", cursive, sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.fillText(String(raffleTitle || '-'), fieldX, h * 0.255, fieldMaxW);
+          ctx.fillText(String(buyerName || '-'), fieldX, h * 0.317, fieldMaxW);
+          ctx.fillText(String(buyerPhone || 'No especificado'), fieldX, h * 0.379, fieldMaxW);
+          ctx.fillText(String(dateStr || '-'), fieldX, h * 0.440, fieldMaxW);
+
+          // 2) Números reservados dentro del recuadro grande
+          ctx.textAlign = 'center';
+          ctx.font = `bold ${Math.round(h * 0.044)}px "Patrick Hand", cursive, sans-serif`;
+          ctx.fillText(numbers.join('  ·  '), w * 0.535, h * 0.570, w * 0.70);
+
+          // 3) Total a pagar dentro de su recuadro
+          ctx.font = `bold ${Math.round(h * 0.052)}px "Patrick Hand", cursive, sans-serif`;
+          ctx.fillText(formatMoney(amount), w * 0.525, h * 0.752, w * 0.66);
+
+          // 4) Reemplazar "consultar" en Alias / CBU
+          ctx.fillStyle = '#FCFBF7';
+          ctx.fillRect(w * 0.35, h * 0.826, w * 0.60, h * 0.036);
+          ctx.fillStyle = '#0212B5';
+          ctx.textAlign = 'left';
+          ctx.font = `bold ${Math.round(h * 0.024)}px "Patrick Hand", cursive, sans-serif`;
+          ctx.fillText(alias || 'consultar', w * 0.355, h * 0.845, w * 0.58);
+
+          // 5) Reemplazar "No especificado" en Contacto organizador
+          ctx.fillStyle = '#FCFBF7';
+          ctx.fillRect(w * 0.505, h * 0.868, w * 0.45, h * 0.036);
+          ctx.fillStyle = '#0212B5';
+          ctx.fillText(adminPhone || 'No especificado', w * 0.51, h * 0.887, w * 0.43);
+
+          downloadCanvas(canvas);
+        };
+        img.onerror = () => tryLoadTemplate(srcList, idx + 1);
+        img.src = srcList[idx] + '?v=' + Date.now();
+      };
+
+      // Intenta primero con el nombre exacto cpmprobante.png y luego con variantes comunes
+      tryLoadTemplate(['cpmprobante.png', 'comprobante.png', './cpmprobante.png', './comprobante.png']);
     }
 
     window.confirmReservation = function() {
