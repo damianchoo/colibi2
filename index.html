@@ -6,6 +6,8 @@
   <title>Colibrí 🎉</title>
   <link rel="icon" type="image/png" href="icono.png" />
   <link rel="apple-touch-icon" href="icono.png" />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,76 +38,44 @@
   </script>
   <style>
     body {
-      background: radial-gradient(circle at top left, #E0F4FF 0%, #F4F8FF 48%, #FFFBE6 100%);
+      background-color: #F4F8FF;
       color: #17115C;
       font-family: 'Inter', system-ui, sans-serif;
     }
     .font-display {
       font-family: 'Fredoka', system-ui, sans-serif;
     }
-    .num-cell {
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .num-cell:not(:disabled):hover {
+    .ball-available {
+      background: radial-gradient(circle at 30% 30%, #FFFFFF 0%, #E0F4FF 60%, #BAE6FD 100%);
       border-color: #00A8FF;
       color: #17115C;
-      transform: translateY(-2px) scale(1.06);
-      box-shadow: 0 6px 14px -4px rgba(0, 168, 255, 0.45);
-    }
-    .num-cell:not(:disabled):active {
-      transform: scale(0.95);
-    }
-    @keyframes orbGlow {
-      0%, 100% {
-        box-shadow: 0 0 8px rgba(0, 168, 255, 0.45), inset 0 2px 5px rgba(255, 255, 255, 0.95);
-      }
-      50% {
-        box-shadow: 0 0 18px rgba(0, 168, 255, 0.85), 0 0 6px rgba(255, 255, 255, 0.8), inset 0 2px 8px rgba(255, 255, 255, 1);
-      }
-    }
-    .ball-available {
-      background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E0F4FF 50%, #00A8FF 88%, #17115C 100%);
-      border: 2px solid #00A8FF;
-      border-radius: 9999px;
-      aspect-ratio: 1 / 1;
-      padding: 0;
-      overflow: hidden;
-      color: #17115C;
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.95);
-      box-shadow: 0 4px 10px -2px rgba(23, 17, 92, 0.22), inset 0 2px 6px rgba(255, 255, 255, 0.95);
     }
     .ball-available:hover {
-      border-color: #17115C !important;
-      color: #17115C !important;
-      box-shadow: 0 6px 14px -2px rgba(0, 168, 255, 0.55) !important;
-      filter: drop-shadow(0 6px 10px rgba(0, 168, 255, 0.45));
+      border-color: #0088D6;
+      transform: translateY(-2px);
     }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .animate-fade-up {
-      animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .num-cell {
+      transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-pop/50 selection:text-ink">
+<body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-pop/50 selection:text-ink">
 
   <!-- TOAST -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-ink text-paper text-xs font-bold tracking-wide shadow-xl border-2 border-pop"></div>
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-ink text-paper text-xs font-bold tracking-wide shadow-xl border-2 border-pop max-w-[92vw] text-center"></div>
 
   <!-- HEADER JUVENIL -->
-  <header id="main-header" class="border-b-2 border-stone bg-paper/90 backdrop-blur-md sticky top-0 z-30 shadow-sm">
-    <div class="w-full px-3 sm:px-5 h-16 flex items-center justify-between">
-      <button onclick="switchMode('player')" class="flex items-center text-left group" aria-label="Colibrí">
-        <span class="rifa-logo-slot h-12 w-auto min-w-[130px] max-w-[190px] block transition-transform group-hover:scale-105"></span>
+  <header id="main-header" class="border-b-2 border-stone bg-paper/95 backdrop-blur-md sticky top-0 z-30 shadow-sm">
+    <div class="w-full px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <button onclick="switchMode('player')" class="flex items-center text-left group min-w-0" aria-label="Colibrí">
+        <span class="rifa-logo-slot h-10 sm:h-12 w-auto min-w-[100px] sm:min-w-[130px] max-w-[155px] sm:max-w-[190px] block transition-transform group-hover:scale-105"></span>
       </button>
 
-      <div id="mode-switcher" class="flex items-center gap-1.5 bg-linen p-1 rounded-full border border-stone">
-        <button id="nav-player" onclick="switchMode('player')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-clay text-paper shadow-sm transition">
+      <div id="mode-switcher" class="flex items-center gap-1 bg-linen p-1 rounded-full border border-stone shrink-0">
+        <button id="nav-player" onclick="switchMode('player')" class="px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-clay text-paper shadow-sm transition whitespace-nowrap">
           🎟️ Participar
         </button>
-        <button id="nav-admin" onclick="switchMode('admin')" class="px-4 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink transition">
+        <button id="nav-admin" onclick="switchMode('admin')" class="px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-muted hover:text-ink transition whitespace-nowrap">
           ⚙️ Admin
         </button>
       </div>
@@ -115,51 +85,51 @@
   <!-- ========================================================= -->
   <!-- VISTA: PARTICIPANTES (Página principal)                   -->
   <!-- ========================================================= -->
-  <main id="player-view" class="w-full px-2 sm:px-4 py-2 sm:py-3 space-y-2.5 flex-1">
+  <main id="player-view" class="w-full max-w-4xl mx-auto px-2.5 sm:px-4 py-2.5 sm:py-4 space-y-3 flex-1 pb-24 sm:pb-6">
     <div id="player-raffle-tabs" class="hidden flex flex-wrap justify-center gap-2"></div>
 
     <!-- Portada e info principal -->
     <section class="bg-paper border-2 border-stone rounded-3xl overflow-hidden shadow-md">
       <div id="player-cover-wrap" class="hidden bg-linen border-b-2 border-stone">
-        <img id="player-cover-img" src="" alt="Portada del sorteo" class="w-full max-h-56 sm:max-h-64 object-contain mx-auto bg-linen p-1.5" />
+        <img id="player-cover-img" src="" alt="Portada del sorteo" class="w-full max-h-52 sm:max-h-64 object-contain mx-auto bg-linen p-1.5" />
       </div>
-      <div class="p-4 text-center space-y-1">
+      <div class="p-3.5 sm:p-5 text-center space-y-1.5">
         <span id="player-date-label" class="inline-block px-3 py-0.5 rounded-full bg-pop/30 text-ink text-[11px] font-extrabold uppercase tracking-wider">Sorteo abierto</span>
-        <h1 id="player-title" class="font-display text-2xl sm:text-3xl font-bold text-ink">Cargando sorteo...</h1>
-        <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
-          <span id="player-price" class="text-xl font-extrabold text-clay">$0 ARS</span>
+        <h1 id="player-title" class="font-display text-xl sm:text-3xl font-bold text-ink leading-tight">Cargando sorteo...</h1>
+        <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 pt-0.5">
+          <span id="player-price" class="text-lg sm:text-xl font-extrabold text-clay">$0 ARS</span>
           <span class="text-stone">•</span>
-          <span id="player-avail-text" class="text-sm font-bold text-sage">0 disponibles</span>
+          <span id="player-avail-text" class="text-xs sm:text-sm font-bold text-sage">0 disponibles</span>
         </div>
-        <p id="player-last-winner" class="text-xs font-semibold text-muted"></p>
+        <p id="player-last-winner" class="text-[11px] sm:text-xs font-semibold text-muted"></p>
       </div>
     </section>
 
     <!-- Premios -->
     <section class="space-y-2">
-      <h2 class="font-display text-lg font-bold text-ink text-center">🎁 Premios del sorteo</h2>
+      <h2 class="font-display text-base sm:text-lg font-bold text-ink text-center">🎁 Premios del sorteo</h2>
       <div id="player-prizes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
     </section>
 
     <!-- Selección de números -->
-    <section class="bg-paper border-2 border-stone rounded-3xl p-4 shadow-md space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-display text-lg font-bold text-ink">Elegí tus números</h2>
-        <div class="flex items-center gap-2 text-[11px] font-bold text-muted">
-          <span class="inline-flex items-center gap-1"><span class="w-4 h-4 rounded-full inline-block ball-available"></span>Libre</span>
+    <section class="bg-paper border-2 border-stone rounded-3xl p-3 sm:p-4 shadow-md space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h2 class="font-display text-base sm:text-lg font-bold text-ink text-center sm:text-left">Elegí tus números</h2>
+        <div class="flex items-center justify-center sm:justify-end gap-3 text-[11px] font-bold text-muted">
+          <span class="inline-flex items-center gap-1"><span class="w-3.5 h-3.5 rounded-full inline-block ball-available"></span>Libre</span>
           <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-clay"></span>Elegido</span>
           <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-stone"></span>Ocupado</span>
         </div>
       </div>
 
-      <div id="number-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+      <div id="number-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 sm:gap-1.5"></div>
 
-      <div class="pt-3 border-t-2 border-stone flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="text-xs space-y-0.5">
-          <p class="text-muted font-semibold">Números elegidos: <span id="selected-summary" class="text-ink font-extrabold">Ningún número elegido</span></p>
+      <div class="sticky bottom-2 z-20 mt-3 p-3 bg-paper/95 backdrop-blur-md border-2 border-stone rounded-2xl shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="text-xs space-y-0.5 text-center sm:text-left">
+          <p class="text-muted font-semibold truncate">Elegidos: <span id="selected-summary" class="text-ink font-extrabold">Ningún número elegido</span></p>
           <p class="text-sm font-extrabold text-clay">Total: <span id="selected-total">$0</span></p>
         </div>
-        <button id="btn-open-pay" type="button" onclick="openPayModal()" disabled class="px-5 py-2.5 rounded-2xl bg-sage hover:brightness-95 disabled:opacity-40 disabled:cursor-not-allowed text-paper text-sm font-extrabold shadow-md transition">
+        <button id="btn-open-pay" type="button" onclick="openPayModal()" disabled class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-2xl bg-sage hover:brightness-95 disabled:opacity-40 disabled:cursor-not-allowed text-ink sm:text-paper text-sm font-extrabold shadow-md transition">
           Reservar números
         </button>
       </div>
@@ -171,14 +141,15 @@
   <!-- ========================================================= -->
   <main id="admin-view" class="hidden w-full flex-1">
     <!-- Login Admin -->
-    <section id="admin-login" class="max-w-sm mx-auto my-8 bg-paper border-2 border-stone rounded-3xl p-6 shadow-lg space-y-5">
-      <div class="text-center space-y-2">
-        <div class="flex justify-center">
-          <span class="rifa-logo-slot h-[168px] w-auto min-w-[260px] max-w-full block"></span>
+    <section id="admin-login" class="max-w-sm mx-auto my-4 sm:my-8 px-3 sm:px-0">
+      <div class="bg-paper border-2 border-stone rounded-3xl p-5 sm:p-6 shadow-lg space-y-4 sm:space-y-5">
+        <div class="text-center space-y-2">
+          <div class="flex justify-center">
+            <span class="rifa-logo-slot h-[132px] sm:h-[168px] w-auto min-w-[200px] sm:min-w-[260px] max-w-full block"></span>
+          </div>
+          <h2 class="font-display text-2xl font-bold text-ink">Panel Organizador</h2>
+          <p class="text-xs text-muted font-medium">Ingresá con tu usuario o tu red social</p>
         </div>
-        <h2 class="font-display text-2xl font-bold text-ink">Panel Organizador</h2>
-        <p class="text-xs text-muted font-medium">Ingresá con tu usuario o tu red social</p>
-      </div>
 
       <!-- Pestañas: Ingresar / Crear cuenta -->
       <div class="grid grid-cols-2 gap-1.5 bg-linen p-1 rounded-xl border border-stone text-xs font-bold">
@@ -247,40 +218,41 @@
           </svg>
         </button>
       </div>
+      </div>
     </section>
 
     <!-- Panel Admin Estilo Dashboard -->
     <section id="admin-panel" class="hidden w-full min-h-[calc(100vh-4rem)] bg-[#F4F8FF]">
       <div class="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
         <!-- Sidebar Izquierda -->
-        <aside class="w-full lg:w-60 bg-[#17115C] text-white shrink-0 flex flex-col justify-between p-4 shadow-xl">
-          <div class="space-y-4">
+        <aside class="w-full lg:w-60 bg-[#17115C] text-white shrink-0 flex flex-col justify-between p-3 sm:p-4 shadow-xl">
+          <div class="space-y-2.5 sm:space-y-4">
             <div class="flex items-center justify-between lg:justify-center pb-2 border-b border-white/10">
               <div class="flex items-center gap-2">
-                <span class="rifa-logo-slot h-10 w-auto block"></span>
+                <span class="rifa-logo-slot h-9 sm:h-10 w-auto block"></span>
               </div>
-              <button type="button" onclick="logoutAdmin()" class="lg:hidden px-3 py-1 rounded-full bg-white/10 text-[11px] font-bold hover:bg-coral">
+              <button type="button" onclick="logoutAdmin()" class="lg:hidden px-3 py-1.5 rounded-full bg-white/10 text-[11px] font-bold hover:bg-coral">
                 Salir
               </button>
             </div>
-            <nav class="flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0 text-xs font-bold">
-              <button type="button" onclick="setAdminSection('inicio')" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#00A8FF] to-[#0088D6] text-white shadow-md whitespace-nowrap">
+            <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0 text-[11px] sm:text-xs font-bold">
+              <button type="button" onclick="setAdminSection('inicio')" class="admin-nav-btn flex items-center gap-1.5 sm:gap-2.5 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#00A8FF] to-[#0088D6] text-white shadow-md whitespace-nowrap shrink-0">
                 <span>🏠</span><span>Inicio</span>
               </button>
-              <button type="button" onclick="setAdminSection('rifas')" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
+              <button type="button" onclick="setAdminSection('rifas')" class="admin-nav-btn flex items-center gap-1.5 sm:gap-2.5 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap shrink-0">
                 <span>🎟️</span><span>Mis Rifas</span>
               </button>
-              <button type="button" onclick="setAdminSection('usuarios')" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
-                <span>👥</span><span>Compradores y Pagos</span>
+              <button type="button" onclick="setAdminSection('usuarios')" class="admin-nav-btn flex items-center gap-1.5 sm:gap-2.5 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap shrink-0">
+                <span>👥</span><span>Compradores</span>
               </button>
-              <button type="button" onclick="openDrawModal()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
-                <span>🏆</span><span>Realizar Sorteo</span>
+              <button type="button" onclick="openDrawModal()" class="flex items-center gap-1.5 sm:gap-2.5 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap shrink-0">
+                <span>🏆</span><span>Sortear</span>
               </button>
-              <button type="button" onclick="openProfileModal()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
+              <button type="button" onclick="openProfileModal()" class="flex items-center gap-1.5 sm:gap-2.5 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap shrink-0">
                 <span>🪪</span><span>Mis Datos</span>
               </button>
-              <button type="button" onclick="switchMode('player')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap">
-                <span>🌐</span><span>Ver Tienda</span>
+              <button type="button" onclick="switchMode('player')" class="flex items-center gap-1.5 sm:gap-2.5 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-white/80 hover:bg-white/10 whitespace-nowrap shrink-0">
+                <span>🌐</span><span>Tienda</span>
               </button>
             </nav>
           </div>
@@ -301,15 +273,15 @@
         <!-- Contenido Principal del Dashboard -->
         <div class="flex-1 min-w-0 flex flex-col">
           <!-- Top Bar -->
-          <div class="bg-[#17115C] border-b border-white/10 text-white px-4 py-2.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-xs font-bold text-white/85">
-              <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold" aria-label="Abrir menú">☰</button>
+          <div class="bg-[#17115C] border-b border-white/10 text-white px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-[11px] sm:text-xs font-bold text-white/85 min-w-0">
+              <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold shrink-0" aria-label="Abrir menú">☰</button>
               <span class="hidden sm:inline">Panel de Control ·</span>
-              <span id="admin-alias-label" class="text-pop">Alias: --</span>
+              <span id="admin-alias-label" class="text-pop truncate">Alias: --</span>
             </div>
-            <div class="flex items-center gap-2.5">
-              <button type="button" onclick="shareRaffleLink()" class="px-3 py-1 rounded-full bg-[#00A8FF] hover:bg-[#0088D6] text-white text-[11px] font-bold transition">
-                🔗 Copiar link de rifa
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="shareRaffleLink()" class="px-3 py-1.5 rounded-full bg-[#00A8FF] hover:bg-[#0088D6] text-white text-[11px] font-bold transition whitespace-nowrap">
+                🔗 Copiar link
               </button>
               <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00E640]/20 border border-[#00E640]/50 text-[#00E640] text-[11px] font-bold">
                 <span class="w-2 h-2 rounded-full bg-[#00E640] animate-pulse"></span> Online
@@ -317,81 +289,56 @@
               <span id="admin-account-badge" onclick="openProfileModal()" class="hidden cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold"></span>
             </div>
           </div>
-        </aside>
 
-        <!-- Contenido Principal del Dashboard -->
-        <div class="flex-1 min-w-0 flex flex-col">
-          <!-- Top Bar -->
-          <div class="bg-[#17115C] border-b border-white/10 text-white px-4 py-2.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-xs font-bold text-white/85">
-              <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold" aria-label="Abrir menú">☰</button>
-              <span class="hidden sm:inline">Panel de Control ·</span>
-              <span id="admin-alias-label" class="text-pop">Alias: --</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <button type="button" onclick="openProfileModal()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition">
-                🪪 Mis Datos
-              </button>
-              <button type="button" onclick="shareRaffleLink()" class="px-3 py-1 rounded-full bg-[#00A8FF] hover:bg-[#0088D6] text-white text-[11px] font-bold transition">
-                🔗 Copiar link de rifa
-              </button>
-              <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00E640]/20 border border-[#00E640]/50 text-[#00E640] text-[11px] font-bold">
-                <span class="w-2 h-2 rounded-full bg-[#00E640] animate-pulse"></span> Sistema Online
-              </span>
-              <span id="admin-account-badge" onclick="openProfileModal()" class="hidden cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold"></span>
-              <button type="button" onclick="logoutAdmin()" title="Salir" class="w-8 h-8 rounded-full bg-white/10 hover:bg-coral flex items-center justify-center text-xs transition">⏻</button>
-            </div>
-          </div>
-
-          <div class="p-2 sm:p-3 space-y-3 w-full">
+          <div class="p-2.5 sm:p-4 space-y-3 w-full">
             <!-- Banner de Bienvenida -->
-            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#E0F4FF] via-[#FFFFFF] to-[#FFF6B3] border border-[#D6E4FF] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-              <div class="flex items-center gap-3 z-10">
-                <span id="admin-welcome-avatar" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/90 border-2 border-[#00A8FF] shadow-md flex items-center justify-center text-2xl sm:text-3xl shrink-0 overflow-hidden">👋</span>
-                <div>
-                  <h2 id="admin-welcome-title" class="font-display text-2xl sm:text-3xl font-bold text-[#17115C]">¡Hola Admin!</h2>
-                  <p class="text-xs sm:text-sm font-semibold text-[#5B6280]">Bienvenido al panel de control de Rifas Colibrí</p>
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#E0F4FF] via-[#FFFFFF] to-[#FFF6B3] border border-[#D6E4FF] p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+              <div class="flex items-center gap-3 z-10 min-w-0">
+                <span id="admin-welcome-avatar" class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white/90 border-2 border-[#00A8FF] shadow-md flex items-center justify-center text-xl sm:text-3xl shrink-0 overflow-hidden">👋</span>
+                <div class="min-w-0">
+                  <h2 id="admin-welcome-title" class="font-display text-xl sm:text-3xl font-bold text-[#17115C] truncate">¡Hola Admin!</h2>
+                  <p class="text-[11px] sm:text-sm font-semibold text-[#5B6280]">Bienvenido al panel de control de Rifas Colibrí</p>
                 </div>
               </div>
-              <div class="bg-[#00A8FF] text-white rounded-2xl px-4 py-2.5 text-xs font-bold shadow-md flex flex-col gap-1 shrink-0 z-10">
-                <div class="flex items-center gap-2"><span>📅</span><span id="admin-clock-date">Hoy: --</span></div>
-                <div class="flex items-center gap-2"><span>🕒</span><span id="admin-clock-time">--:-- hs</span></div>
+              <div class="bg-[#00A8FF] text-white rounded-2xl px-3.5 py-2 text-[11px] sm:text-xs font-bold shadow-md flex flex-row sm:flex-col justify-between sm:justify-start gap-2 sm:gap-1 shrink-0 z-10">
+                <div class="flex items-center gap-1.5"><span>📅</span><span id="admin-clock-date">Hoy: --</span></div>
+                <div class="flex items-center gap-1.5"><span>🕒</span><span id="admin-clock-time">--:-- hs</span></div>
               </div>
             </div>
 
             <div id="admin-finished-banner" class="hidden bg-pop/30 border-2 border-pop rounded-2xl px-4 py-2.5 text-xs font-extrabold text-ink text-center"></div>
 
             <!-- 4 Tarjetas KPI de Colores -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div class="rounded-2xl bg-gradient-to-br from-[#00A8FF] to-[#0077CC] text-white p-4 shadow-md flex items-center gap-3">
-                <span class="text-3xl sm:text-4xl">🎟️</span>
-                <div>
-                  <p id="kpi-raffles-count" class="font-display text-2xl sm:text-3xl font-bold leading-none">0</p>
-                  <p class="text-[11px] sm:text-xs font-bold text-white/90 mt-1">Rifas Activas</p>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+              <div class="rounded-2xl bg-gradient-to-br from-[#00A8FF] to-[#0077CC] text-white p-3 sm:p-4 shadow-md flex items-center gap-2.5 sm:gap-3">
+                <span class="text-2xl sm:text-4xl shrink-0">🎟️</span>
+                <div class="min-w-0">
+                  <p id="kpi-raffles-count" class="font-display text-xl sm:text-3xl font-bold leading-none">0</p>
+                  <p class="text-[10px] sm:text-xs font-bold text-white/90 mt-1 leading-tight">Rifas Activas</p>
                   <p class="text-[10px] font-bold text-[#FFF6B3] mt-0.5">↑ En línea</p>
                 </div>
               </div>
-              <div class="rounded-2xl bg-gradient-to-br from-[#00E640] to-[#00A82E] text-[#17115C] p-4 shadow-md flex items-center gap-3">
-                <span class="text-3xl sm:text-4xl">👥</span>
-                <div>
-                  <p id="kpi-buyers-count" class="font-display text-2xl sm:text-3xl font-bold leading-none">0</p>
-                  <p class="text-[11px] sm:text-xs font-bold text-[#17115C]/90 mt-1">Compradores</p>
+              <div class="rounded-2xl bg-gradient-to-br from-[#00E640] to-[#00A82E] text-[#17115C] p-3 sm:p-4 shadow-md flex items-center gap-2.5 sm:gap-3">
+                <span class="text-2xl sm:text-4xl shrink-0">👥</span>
+                <div class="min-w-0">
+                  <p id="kpi-buyers-count" class="font-display text-xl sm:text-3xl font-bold leading-none">0</p>
+                  <p class="text-[10px] sm:text-xs font-bold text-[#17115C]/90 mt-1 leading-tight">Compradores</p>
                   <p id="kpi-resv" class="text-[10px] font-bold text-[#17115C]/80 mt-0.5">0 reservados</p>
                 </div>
               </div>
-              <div class="rounded-2xl bg-gradient-to-br from-[#F4CF00] to-[#D9B400] text-[#17115C] p-4 shadow-md flex items-center gap-3">
-                <span class="text-3xl sm:text-4xl">💰</span>
+              <div class="rounded-2xl bg-gradient-to-br from-[#F4CF00] to-[#D9B400] text-[#17115C] p-3 sm:p-4 shadow-md flex items-center gap-2.5 sm:gap-3">
+                <span class="text-2xl sm:text-4xl shrink-0">💰</span>
                 <div class="min-w-0">
-                  <p id="kpi-rev" class="font-display text-xl sm:text-2xl font-bold leading-none truncate">$0</p>
-                  <p class="text-[11px] sm:text-xs font-bold text-[#17115C]/90 mt-1">Ventas Totales</p>
-                  <p id="kpi-sold" class="text-[10px] font-bold text-[#17115C]/80 mt-0.5">0 / 100 pagados</p>
+                  <p id="kpi-rev" class="font-display text-lg sm:text-2xl font-bold leading-none truncate">$0</p>
+                  <p class="text-[10px] sm:text-xs font-bold text-[#17115C]/90 mt-1 leading-tight">Ventas Totales</p>
+                  <p id="kpi-sold" class="text-[10px] font-bold text-[#17115C]/80 mt-0.5 truncate">0 / 100 pagados</p>
                 </div>
               </div>
-              <div class="rounded-2xl bg-gradient-to-br from-[#17115C] to-[#2B228F] text-white p-4 shadow-md flex items-center gap-3">
-                <span class="text-3xl sm:text-4xl">🏆</span>
-                <div>
-                  <p id="kpi-draws-count" class="font-display text-2xl sm:text-3xl font-bold leading-none">0</p>
-                  <p class="text-[11px] sm:text-xs font-bold text-white/90 mt-1">Sorteos Realizados</p>
+              <div class="rounded-2xl bg-gradient-to-br from-[#17115C] to-[#2B228F] text-white p-3 sm:p-4 shadow-md flex items-center gap-2.5 sm:gap-3">
+                <span class="text-2xl sm:text-4xl shrink-0">🏆</span>
+                <div class="min-w-0">
+                  <p id="kpi-draws-count" class="font-display text-xl sm:text-3xl font-bold leading-none">0</p>
+                  <p class="text-[10px] sm:text-xs font-bold text-white/90 mt-1 leading-tight">Sorteos</p>
                   <p class="text-[10px] font-bold text-[#F4CF00] mt-0.5">↑ Actualizado</p>
                 </div>
               </div>
@@ -1491,6 +1438,8 @@
       const coverWrap = document.getElementById('player-cover-wrap');
       const coverImg = document.getElementById('player-cover-img');
       if (r.coverPhoto) {
+        coverImg.loading = 'lazy';
+        coverImg.decoding = 'async';
         coverImg.src = r.coverPhoto;
         coverImg.className = 'w-full max-h-64 sm:max-h-72 object-contain mx-auto bg-linen p-2';
         coverWrap.classList.remove('hidden');
@@ -1517,7 +1466,7 @@
                 ⭐ 1° PREMIO MAYOR
               </span>
               ${p.photo
-                ? `<img src="${p.photo}" alt="${p.name}" class="w-full max-h-52 object-contain rounded-2xl bg-white p-1 border border-amber-200" onerror="this.style.display='none'" />`
+                ? `<img loading="lazy" decoding="async" src="${p.photo}" alt="${p.name}" class="w-full max-h-52 object-contain rounded-2xl bg-white p-1 border border-amber-200" onerror="this.style.display='none'" />`
                 : `<div class="w-full h-28 rounded-2xl bg-paper border border-dashed border-amber-300 flex items-center justify-center text-5xl">🏆</div>`
               }
               <p class="font-display text-xl sm:text-2xl font-bold text-ink leading-tight">${p.name}</p>
@@ -1527,7 +1476,7 @@
         return `
           <div class="bg-linen border-2 border-stone rounded-2xl p-2.5 text-left flex flex-col gap-1.5">
             ${p.photo
-              ? `<img src="${p.photo}" alt="${p.name}" class="w-full h-28 object-contain rounded-xl bg-white p-1" onerror="this.style.display='none'" />`
+              ? `<img loading="lazy" decoding="async" src="${p.photo}" alt="${p.name}" class="w-full h-28 object-contain rounded-xl bg-white p-1" onerror="this.style.display='none'" />`
               : `<div class="w-full h-28 rounded-xl bg-paper border border-dashed border-stone flex items-center justify-center text-3xl">🎁</div>`
             }
             <p class="text-xs font-extrabold text-ink leading-tight">${idx + 1}° Premio: ${p.name}</p>
@@ -1551,7 +1500,7 @@
           cls = 'bg-stone/60 text-muted/70 border-stone cursor-not-allowed line-through rounded-full w-full aspect-square max-w-[84px] mx-auto';
           dis = 'disabled';
         }
-        html += `<button onclick="toggleNum('${key}')" ${dis} class="num-cell border-2 text-xl sm:text-2xl font-extrabold flex items-center justify-center ${cls}">${key}</button>`;
+        html += `<button onclick="toggleNum('${key}')" ${dis} class="num-cell border-2 text-lg sm:text-2xl font-extrabold flex items-center justify-center ${cls}">${key}</button>`;
       }
       grid.innerHTML = html;
 
