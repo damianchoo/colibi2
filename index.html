@@ -2129,6 +2129,58 @@
       input.value = '';
     };
 
+    window.clearProfilePhoto = function() {
+      draftProfileAvatar = '';
+      draftProfileStyle = { pos: '50% 50%', x: 50, y: 50, scale: 100, shape: 'circle' };
+      updateProfileAvatarPreview();
+    };
+
+    window.openProfileModal = function() {
+      const p = state.profile || {};
+      draftProfileAvatar = p.avatar || '';
+      const savedStyle = p.avatarStyle || {};
+      draftProfileStyle = {
+        pos: savedStyle.pos || '50% 50%',
+        x: Number(savedStyle.x ?? 50),
+        y: Number(savedStyle.y ?? 50),
+        scale: Number(savedStyle.scale) || 100,
+        shape: 'circle'
+      };
+      const nameInput = document.getElementById('profile-name-input');
+      const emailInput = document.getElementById('profile-email-input');
+      const aliasInput = document.getElementById('profile-alias-input');
+      const phoneInput = document.getElementById('profile-phone-input');
+      if (nameInput) nameInput.value = p.name || '';
+      if (emailInput) emailInput.value = p.email || '';
+      if (aliasInput) aliasInput.value = p.alias || '';
+      if (phoneInput) phoneInput.value = p.phone || '';
+      updateProfileAvatarPreview();
+      document.getElementById('profile-modal').classList.remove('hidden');
+    };
+
+    window.saveProfile = function() {
+      state.profile.name = document.getElementById('profile-name-input').value.trim() || 'Admin';
+      state.profile.email = document.getElementById('profile-email-input').value.trim();
+      state.profile.alias = document.getElementById('profile-alias-input').value.trim();
+      state.profile.phone = document.getElementById('profile-phone-input').value.trim();
+      state.profile.avatar = draftProfileAvatar || '';
+      state.profile.avatarStyle = { ...draftProfileStyle };
+      saveState();
+      closeModal('profile-modal');
+      renderAll();
+      showToast('✅ Datos guardados');
+    };
+
+    window.logoutSession = function() {
+      try {
+        localStorage.removeItem('colibri_logged_in');
+      } catch (e) {}
+      closeModal('profile-modal');
+      isAdminMode = false;
+      switchMode('login');
+      showToast('Sesión cerrada');
+    };
+
     function initDrawSession(r) {
       const configured = (r && Array.isArray(r.prizes) ? r.prizes : [])
         .map((p, i) => ({ order: i + 1, name: (p && p.name ? p.name.trim() : '') || `Premio ${i + 1}` }));
