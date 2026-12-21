@@ -103,7 +103,7 @@
          VISTA 0: PANEL DE INICIAR SESIÓN
          =================================================== -->
     <div id="login-view" class="hidden flex-1 flex items-center justify-center p-4 sm:p-8 min-w-0">
-      <div class="sketch-box bg-[#FCFBF7] w-full max-w-md p-6 sm:p-8 space-y-5 text-center mx-auto">
+      <div class="sketch-box bg-[#FCFBF7] w-full max-w-sm p-5 sm:p-7 space-y-4 text-center mx-auto">
         <div class="flex flex-col items-center gap-2 text-center">
           <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-56 w-auto object-contain rounded-xl drop-shadow-sm mx-auto" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
           <div class="grid grid-cols-2 gap-2 w-full mt-2">
@@ -171,12 +171,6 @@
               <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
             </svg>
             <span>Facebook</span>
-          </button>
-        </div>
-
-        <div class="pt-3 border-t border-dashed border-[#0E1F5E]/25">
-          <button type="button" onclick="switchMode('player')" class="text-lg underline text-blue-700">
-            Ver tienda de números →
           </button>
         </div>
       </div>
@@ -589,37 +583,27 @@
 
   <!-- MODAL: SORTEAR -->
   <div id="draw-modal" class="fixed inset-0 z-40 hidden bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="sketch-box bg-[#FCFBF7] w-full max-w-sm p-6 space-y-4 text-center">
+    <div class="sketch-box bg-[#FCFBF7] w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-4 text-center">
       <div class="flex items-center justify-between">
         <h3 class="text-2xl font-bold sketch-underline">🎲 Realizar Sorteo</h3>
         <button onclick="closeModal('draw-modal')" class="text-2xl leading-none px-2">×</button>
       </div>
+      <div id="draw-prize-badge" class="hidden sketch-box sketch-hl-blue px-3 py-1.5 text-lg font-bold"></div>
       <div class="sketch-box sketch-hl-yellow py-6">
         <div id="draw-result" class="text-6xl font-bold tracking-wider">??</div>
         <div id="draw-winner-name" class="text-xl mt-2 font-bold min-h-[28px]"></div>
       </div>
-      <button onclick="runDraw()" class="sketch-btn sketch-hl-purple px-6 py-2 text-xl font-bold w-full">
-        🎲 Girar y Sacar Ganador
-      </button>
-    </div>
-  </div>
-
-  <!-- MODAL: TRANSMITIR EN VIVO -->
-  <div id="live-modal" class="fixed inset-0 z-40 hidden bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="sketch-box bg-[#FCFBF7] w-full max-w-md p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-2xl font-bold sketch-underline">📡 Transmitir en Vivo</h3>
-        <button onclick="closeModal('live-modal')" class="text-2xl leading-none px-2">×</button>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button id="draw-spin-btn" onclick="runDraw()" class="sketch-btn sketch-hl-purple px-6 py-2 text-xl font-bold flex-1">
+          🎲 Girar y Sacar Ganador
+        </button>
+        <button id="draw-reset-btn" onclick="resetDrawSession()" class="hidden sketch-btn bg-white px-4 py-2 text-base font-bold">
+          🔄 Reiniciar
+        </button>
       </div>
-      <p class="text-lg text-[#0E1F5E]/80">Pegá el link de tu vivo (YouTube, Instagram, Twitch o TikTok) para compartirlo con los participantes.</p>
-      <label class="block text-lg">
-        Enlace de la transmisión
-        <input id="live-url" type="url" placeholder="https://youtube.com/live/..." class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white" />
-      </label>
-      <div class="flex flex-wrap justify-end gap-2 pt-2">
-        <button onclick="closeModal('live-modal')" class="sketch-btn bg-white px-4 py-1.5 text-lg">Cerrar</button>
-        <button onclick="saveLiveLink()" class="sketch-btn sketch-hl-blue px-4 py-1.5 text-lg font-bold">Guardar Link</button>
-        <button onclick="openLiveLink()" class="sketch-btn bg-[#FECACA] px-4 py-1.5 text-lg font-bold">Abrir Vivo ▶</button>
+      <div id="draw-winners-box" class="hidden text-left pt-2 border-t border-dashed border-[#0E1F5E]/30 space-y-2">
+        <h4 class="text-lg font-bold sketch-underline">🏆 Ganadores del sorteo</h4>
+        <div id="draw-winners-list" class="space-y-1.5 text-base"></div>
       </div>
     </div>
   </div>
@@ -700,6 +684,7 @@
     let isDraggingProfileAvatar = false;
     let profileDragMoved = false;
     let profileDragStart = { x: 0, y: 0, origX: 50, origY: 50 };
+    let drawSession = { raffleId: null, prizes: [], currentIdx: 0, winners: [], isSpinning: false };
 
     function getShapeClass(shape) {
       if (shape === 'circle') return 'rounded-full';
@@ -2144,87 +2129,90 @@
       input.value = '';
     };
 
-    window.clearProfilePhoto = function() {
-      draftProfileAvatar = '';
-      updateProfileAvatarPreview();
-    };
+    function initDrawSession(r) {
+      const configured = (r && Array.isArray(r.prizes) ? r.prizes : [])
+        .map((p, i) => ({ order: i + 1, name: (p && p.name ? p.name.trim() : '') || `Premio ${i + 1}` }));
+      const totalPrizes = configured.length ? configured : [{ order: 1, name: 'Premio Principal' }];
+      // Ordenar desde el último premio hasta el primero
+      const ordered = [...totalPrizes].sort((a, b) => b.order - a.order);
+      drawSession = {
+        raffleId: r ? r.id : null,
+        prizes: ordered,
+        currentIdx: 0,
+        winners: [],
+        isSpinning: false
+      };
+    }
 
-    window.openProfileModal = function() {
-      document.getElementById('profile-name-input').value = state.profile.name || '';
-      document.getElementById('profile-email-input').value = state.profile.email || '';
-      document.getElementById('profile-alias-input').value = state.profile.alias || '';
-      document.getElementById('profile-phone-input').value = state.profile.phone || '';
-      draftProfileAvatar = state.profile.avatar || '';
-      draftProfileStyle = state.profile.avatarStyle
-        ? { x: 50, y: 50, ...state.profile.avatarStyle }
-        : { pos: '50% 50%', x: 50, y: 50, scale: 100, shape: 'circle' };
-      updateProfileAvatarPreview();
-      document.getElementById('profile-modal').classList.remove('hidden');
-    };
+    function updateDrawModalUI() {
+      const badge = document.getElementById('draw-prize-badge');
+      const spinBtn = document.getElementById('draw-spin-btn');
+      const resetBtn = document.getElementById('draw-reset-btn');
+      const winnersBox = document.getElementById('draw-winners-box');
+      const winnersList = document.getElementById('draw-winners-list');
 
-    window.saveProfile = function() {
-      state.profile.name = document.getElementById('profile-name-input').value.trim() || 'Admin';
-      state.profile.email = document.getElementById('profile-email-input').value.trim();
-      state.profile.alias = document.getElementById('profile-alias-input').value.trim();
-      state.profile.phone = document.getElementById('profile-phone-input').value.trim();
-      state.profile.avatar = draftProfileAvatar || '';
-      state.profile.avatarStyle = { ...draftProfileStyle };
-      saveState();
-      closeModal('profile-modal');
-      renderAll();
-      showToast('Datos guardados');
-    };
+      const total = drawSession.prizes.length;
+      const done = drawSession.currentIdx >= total;
 
-    window.logoutSession = function() {
-      closeModal('profile-modal');
-      isAdminMode = false;
-      try {
-        localStorage.removeItem('colibri_logged_in');
-      } catch (e) {}
-      const emailEl = document.getElementById('login-email-input');
-      const passEl = document.getElementById('login-password-input');
-      if (emailEl) emailEl.value = state.profile.email || '';
-      if (passEl) passEl.value = '';
-      switchMode('login');
-      showToast('🚪 Sesión cerrada');
-    };
-
-    window.copyRaffleLink = async function(id) {
-      const targetId = id || state.activeRaffleId;
-      const raffle = state.raffles.find(r => r.id === targetId) || getActiveRaffle();
-      const url = `${window.location.origin}${window.location.pathname}?rifa=${encodeURIComponent(targetId)}`;
-      const title = raffle ? raffle.title : 'Rifas Colibrí';
-      const text = raffle
-        ? `🎟️ ¡Participá en "${raffle.title}"! Elegí tus números de la suerte (${formatMoney(raffle.price)} c/u):`
-        : '🎟️ ¡Elegí tus números de la suerte en nuestra rifa!';
-
-      if (navigator.share) {
-        try {
-          await navigator.share({ title, text, url });
-          return;
-        } catch (err) {
-          // Si el usuario cancela el menú, no mostramos error
-          if (err && err.name === 'AbortError') return;
+      if (badge) {
+        if (!total) {
+          badge.classList.add('hidden');
+        } else {
+          badge.classList.remove('hidden');
+          if (done) {
+            badge.textContent = '🎉 ¡Todos los premios sorteados!';
+          } else {
+            const p = drawSession.prizes[drawSession.currentIdx];
+            badge.textContent = `Sorteando ${p.order}° Premio: ${p.name} (${drawSession.currentIdx + 1}/${total})`;
+          }
         }
       }
 
-      // Respaldo: copiar al portapapeles si el dispositivo no tiene menú nativo
-      const temp = document.createElement('input');
-      temp.value = url;
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        document.execCommand('copy');
-        showToast('🔗 Link copiado al portapapeles');
-      } catch (e) {
-        showToast('No se pudo compartir el link');
+      if (spinBtn) {
+        spinBtn.disabled = done || drawSession.isSpinning;
+        spinBtn.classList.toggle('opacity-50', done || drawSession.isSpinning);
+        if (done) {
+          spinBtn.textContent = '✅ Sorteo finalizado';
+        } else {
+          const p = drawSession.prizes[drawSession.currentIdx];
+          spinBtn.textContent = `🎲 Sortear ${p.order}° Premio`;
+        }
       }
-      document.body.removeChild(temp);
+
+      if (resetBtn) {
+        resetBtn.classList.toggle('hidden', drawSession.winners.length === 0);
+      }
+
+      if (winnersBox && winnersList) {
+        winnersBox.classList.toggle('hidden', drawSession.winners.length === 0);
+        winnersList.innerHTML = drawSession.winners.map(w => `
+          <div class="sketch-box bg-white px-3 py-1.5 flex items-center justify-between gap-2">
+            <span class="font-bold">${w.order}° · ${w.prizeName}</span>
+            <span class="text-right"><strong>N° ${w.number}</strong> · ${w.buyerName}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    window.resetDrawSession = function() {
+      const r = getActiveRaffle();
+      if (!r || drawSession.isSpinning) return;
+      initDrawSession(r);
+      document.getElementById('draw-result').textContent = '??';
+      document.getElementById('draw-winner-name').textContent = '';
+      updateDrawModalUI();
+      showToast('🔄 Sorteo reiniciado');
     };
 
     window.openDrawModal = function() {
+      const r = getActiveRaffle();
+      if (!r) return showToast('No hay una rifa seleccionada');
+      if (drawSession.raffleId !== r.id || !drawSession.prizes.length) {
+        initDrawSession(r);
+      }
       document.getElementById('draw-result').textContent = '??';
       document.getElementById('draw-winner-name').textContent = '';
+      updateDrawModalUI();
       document.getElementById('draw-modal').classList.remove('hidden');
     };
 
@@ -2295,15 +2283,25 @@
 
     window.runDraw = function() {
       const r = getActiveRaffle();
-      if (!r) return;
+      if (!r || drawSession.isSpinning) return;
+      if (drawSession.currentIdx >= drawSession.prizes.length) {
+        return showToast('Ya se sortearon todos los premios');
+      }
+      const alreadyWon = new Set(drawSession.winners.map(w => w.number));
       const paidNumbers = Object.entries(r.numbers || {})
-        .filter(([, info]) => info.status === 'sold')
+        .filter(([num, info]) => info.status === 'sold' && !alreadyWon.has(num))
         .map(([num]) => num);
       if (!paidNumbers.length) {
-        return showToast('No hay números pagados para sortear');
+        return showToast('No quedan números pagados disponibles para sortear');
       }
+
+      const currentPrize = drawSession.prizes[drawSession.currentIdx];
+      drawSession.isSpinning = true;
+      updateDrawModalUI();
+
       const resEl = document.getElementById('draw-result');
       const nameEl = document.getElementById('draw-winner-name');
+      nameEl.textContent = `Girando por ${currentPrize.order}° Premio...`;
       let ticks = 0;
       const interval = setInterval(() => {
         const pick = paidNumbers[Math.floor(Math.random() * paidNumbers.length)];
@@ -2312,8 +2310,18 @@
         if (ticks >= 18) {
           clearInterval(interval);
           const buyer = (r.buyers || []).find(b => b.numbers && b.numbers.includes(pick));
-          nameEl.textContent = buyer ? `Ganador/a: ${buyer.name}` : 'Ganador confirmado';
-          showToast(`🎉 ¡Número ganador: ${pick}!`);
+          const buyerName = buyer ? buyer.name : 'Ganador confirmado';
+          nameEl.textContent = `${currentPrize.order}° Premio: ${buyerName}`;
+          drawSession.winners.push({
+            order: currentPrize.order,
+            prizeName: currentPrize.name,
+            number: pick,
+            buyerName
+          });
+          drawSession.currentIdx++;
+          drawSession.isSpinning = false;
+          updateDrawModalUI();
+          showToast(`🎉 ¡${currentPrize.order}° Premio (${currentPrize.name}): N° ${pick}!`);
         }
       }, 90);
     };
