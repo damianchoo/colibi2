@@ -766,6 +766,49 @@
     <canvas id="draw-video-canvas" class="w-full h-full object-contain"></canvas>
   </div>
 
+  <!-- CONEXIÓN REAL A FIREBASE AUTHENTICATION (GOOGLE Y FACEBOOK) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      FacebookAuthProvider,
+      signInWithPopup,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAHSbk-qThopXP2n2pZI7aOyOfALcz9oSM",
+      authDomain: "colibri-3ff31.firebaseapp.com",
+      databaseURL: "https://colibri-3ff31-default-rtdb.firebaseio.com",
+      projectId: "colibri-3ff31",
+      storageBucket: "colibri-3ff31.firebasestorage.app",
+      messagingSenderId: "708377025950",
+      appId: "1:708377025950:web:25163b7e72fb1317e30a8f",
+      measurementId: "G-6HCWR55H5H"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    auth.languageCode = "es";
+
+    window.__FIREBASE_AUTH_POPUP__ = async (providerName) => {
+      const provider = providerName === "Facebook"
+        ? new FacebookAuthProvider()
+        : new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      return result.user;
+    };
+
+    window.__FIREBASE_SIGN_OUT__ = async () => {
+      try {
+        await signOut(auth);
+      } catch (e) {
+        console.warn("Error al cerrar sesión en Firebase:", e);
+      }
+    };
+  </script>
+
   <script>
     const STORAGE_KEY = 'colibri_anotador_state_v2';
 
