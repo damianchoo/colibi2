@@ -141,7 +141,10 @@
     }
 
     .sketch-stat-card {
-      background: #fdfcf8;
+      background-color: #fdfcf8;
+      background-image: url('./cuadro.svg');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
       border: 2px solid var(--pen-blue);
       border-radius: 18px 22px 16px 20px / 20px 16px 22px 18px;
       position: relative;
@@ -163,6 +166,9 @@
     }
 
     .sketch-btn {
+      background-image: url('./cuadro.svg');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
       border: 2px solid var(--ink-border);
       border-radius: 12px;
       font-weight: 700;
@@ -264,12 +270,20 @@
       cursor: not-allowed;
     }
 
+    .number-ball img.ring,
     .number-ball svg.ring {
       position: absolute;
       inset: -3px;
       width: calc(100% + 6px);
       height: calc(100% + 6px);
       pointer-events: none;
+    }
+
+    .number-ball span {
+      position: relative;
+      z-index: 1;
+      line-height: 1;
+      display: block;
     }
 
     /* Confeti / animación de sorteo */
@@ -320,107 +334,47 @@
 
   <script>
     // =========================================================================
-    // ICONOS SVG EN ESTILO TRAZO A LAPICERA (basados en los SVG del usuario)
+    // ICONOS SVG: USA TUS ARCHIVOS LOCALES (./*.svg y ./ticket.jpg)
+    // Si un archivo aún no está en la carpeta al abrir Preview, onerror carga
+    // un respaldo vectorial prolijo para no mostrar imagen rota.
     // =========================================================================
+    const FALLBACK_URIS = {
+      logocolibri: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 215"><text x="130" y="115" text-anchor="middle" fill="#0212b5" font-family="Georgia,serif" font-weight="700" font-size="44">Colibrí</text><text x="130" y="150" text-anchor="middle" fill="#0212b5" font-family="Georgia,serif" font-weight="700" font-size="24">de la Suerte</text></svg>`),
+      ticket: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44" fill="none"><g transform="rotate(-12 32 22)"><path d="M6 8 H58 V16 C54 16 54 28 58 28 V36 H6 V28 C10 28 10 16 6 16 Z" stroke="#0212b5" stroke-width="2.8" fill="#eef2ff"/><polygon points="32,14 34.8,19.8 41,20.5 36.4,24.8 37.6,31 32,27.8 26.4,31 27.6,24.8 23,20.5 29.2,19.8" fill="#0212b5"/></g></svg>`),
+      redes: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" fill="none"><circle cx="24" cy="14" r="8" stroke="#0212b5" stroke-width="2.6" fill="#dbeafe"/><path d="M10 40 C10 29, 38 29, 38 40 Z" stroke="#0212b5" stroke-width="2.6" fill="#dbeafe"/><circle cx="42" cy="17" r="6.5" stroke="#0212b5" stroke-width="2.4" fill="#eff6ff"/><path d="M32 40 C32 31, 54 31, 54 40 Z" stroke="#0212b5" stroke-width="2.4" fill="#eff6ff"/></svg>`),
+      copa: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" fill="none"><path d="M16 10 H40 V22 C40 31, 34 36, 28 36 C22 36, 16 31, 16 22 Z" stroke="#0212b5" stroke-width="2.6" fill="#eef2ff"/><path d="M24 36 V43 M32 36 V43 M18 44 H38 V49 H18 Z" stroke="#0212b5" stroke-width="2.5" fill="#dbeafe"/><polygon points="28,16 30,20.5 34.8,21 31.2,24.2 32.2,29 28,26.5 23.8,29 24.8,24.2 21.2,21 26,20.5" fill="#0212b5"/></svg>`),
+      dado: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect x="6" y="6" width="36" height="36" rx="8" stroke="#0212b5" stroke-width="3" fill="#eef2ff"/><circle cx="16" cy="16" r="3" fill="#0212b5"/><circle cx="32" cy="16" r="3" fill="#0212b5"/><circle cx="24" cy="24" r="3" fill="#0212b5"/><circle cx="16" cy="32" r="3" fill="#0212b5"/><circle cx="32" cy="32" r="3" fill="#0212b5"/></svg>`),
+      aceptar: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M6 25 L18 37 L42 10" stroke="#1e7e34" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
+      ajustes: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M20 5 H28 L29.5 11 L34.5 13 L39.5 9.5 L44 15 L40.5 20 L42 25 L47 27 L45 35 L39 35 L36 39 L38.5 44.5 L31.5 47.5 L28 42.5 L22 42.5 L18.5 47.5 L11.5 44.5 L14 39 L10.5 35 L4.5 35 L2.5 27 L7.5 25 L9 20 L5.5 15 L10 9.5 L15 13 L20 11 Z" fill="#6b7280" stroke="#111827" stroke-width="2.4"/><circle cx="24" cy="25" r="8.5" fill="#fdfcf8" stroke="#111827" stroke-width="2.6"/></svg>`),
+      atras: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44" fill="none"><path d="M22 6 L6 22 L22 38 V28 H42 V16 H22 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.6"/></svg>`),
+      cerrar: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M10 10 L38 38 M38 10 L10 38" stroke="#b91c1c" stroke-width="7.5" stroke-linecap="round"/></svg>`),
+      circulo: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="32" rx="28" ry="27" stroke="#0212b5" stroke-width="3"/><ellipse cx="32.5" cy="31.5" rx="26.5" ry="28" stroke="#0212b5" stroke-width="1.8" opacity="0.7" transform="rotate(14 32 32)"/></svg>`)
+    };
+
+    function assetImg(src, fallbackKey, cls = 'w-6 h-6', alt = '') {
+      const fb = FALLBACK_URIS[fallbackKey] || '';
+      return `<img src="${src}" alt="${alt}" class="${cls} object-contain" onerror="this.onerror=null; this.src='${fb}';" />`;
+    }
+
     const SVG_ICONS = {
-      colibriLogo: (cls = 'w-44 h-auto') => `
-        <svg viewBox="0 0 260 215" class="${cls}" xmlns="http://www.w3.org/2000/svg" aria-label="Colibrí de la Suerte">
-          <!-- Alas y cuerpo del colibrí trazados en azul -->
-          <g fill="none" stroke="#0212b5" stroke-linecap="round" stroke-linejoin="round">
-            <!-- Ala superior izquierda -->
-            <path d="M98 78 C78 52, 54 24, 34 12 C38 30, 50 56, 74 82" stroke-width="2.4" fill="#eef2ff"/>
-            <path d="M84 82 C62 66, 36 46, 18 38 C28 56, 46 76, 70 90" stroke-width="2.2" fill="#eef2ff"/>
-            <path d="M74 92 C52 82, 30 74, 16 74 C30 92, 52 104, 78 106" stroke-width="2.1" fill="#eef2ff"/>
-            <!-- Líneas de sombreado / hatching del ala -->
-            <path d="M46 28 L66 48 M52 44 L72 62 M34 50 L62 72 M42 64 L68 82 M28 78 L58 92 M40 90 L66 100" stroke-width="1.2" opacity="0.75"/>
-            <!-- Cuerpo principal -->
-            <path d="M88 118 C108 98, 128 72, 152 60 C166 54, 178 56, 186 64 C194 64, 206 62, 214 60 C200 68, 186 72, 178 78 C168 96, 152 118, 130 130 C112 138, 92 140, 74 152 C60 162, 46 178, 36 188 C42 164, 52 146, 66 132 C52 142, 40 156, 28 168 C38 142, 56 126, 88 118 Z" stroke-width="2.5" fill="#fff"/>
-            <!-- Sombreado azul del pecho y lomo -->
-            <path d="M98 116 C118 98, 136 78, 158 66 C168 62, 176 64, 180 70" stroke-width="3.2"/>
-            <path d="M84 128 L104 114 M92 132 L116 116 M102 134 L126 118 M112 134 L134 120" stroke-width="1.4" opacity="0.8"/>
-            <path d="M46 168 L68 144 M54 152 L74 134 M38 156 L62 136" stroke-width="1.4" opacity="0.85"/>
-            <!-- Ojo -->
-            <circle cx="164" cy="69" r="3.8" fill="#0212b5" stroke="none"/>
-            <circle cx="165" cy="68" r="1.2" fill="#fff" stroke="none"/>
-            <!-- Ticket con estrella en el pico -->
-            <g transform="translate(194, 56) rotate(-18)">
-              <path d="M4 6 L34 6 L34 13 C31 13, 31 19, 34 19 L34 26 L4 26 L4 19 C7 19, 7 13, 4 13 Z" fill="#fff" stroke="#0212b5" stroke-width="2.2"/>
-              <path d="M11 6 L11 26 M27 6 L27 26" stroke-width="1.3" stroke-dasharray="2 2"/>
-              <polygon points="19,10 21,14 25,14.5 22,17 22.8,21 19,19 15.2,21 16,17 13,14.5 17,14" fill="#0212b5" stroke="none"/>
-            </g>
-          </g>
-          <!-- Texto dibujado "Colibrí de la Suerte" -->
-          <text x="130" y="166" text-anchor="middle" fill="#0212b5" font-family="Caveat, Merriweather, serif" font-weight="700" font-size="68" letter-spacing="-1">Colibrí</text>
-          <text x="130" y="198" text-anchor="middle" fill="#0212b5" font-family="Caveat, Merriweather, serif" font-weight="700" font-size="31">de la Suerte</text>
-        </svg>
-      `,
-      ticket: (cls = 'w-10 h-10', color = '#0212b5') => `
-        <svg viewBox="0 0 64 44" class="${cls}" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g transform="rotate(-12 32 22)">
-            <path d="M6 8 H58 V16 C54 16 54 28 58 28 V36 H6 V28 C10 28 10 16 6 16 Z" stroke="${color}" stroke-width="2.8" fill="#eef2ff" stroke-linejoin="round"/>
-            <path d="M14 12 H50 V32 H14 Z" stroke="${color}" stroke-width="1.6" stroke-dasharray="3 2"/>
-            <path d="M16 14 L20 10 M24 14 L28 10 M40 34 L44 30 M48 34 L52 30" stroke="${color}" stroke-width="1" opacity="0.5"/>
-            <polygon points="32,14 34.8,19.8 41,20.5 36.4,24.8 37.6,31 32,27.8 26.4,31 27.6,24.8 23,20.5 29.2,19.8" fill="${color}"/>
-          </g>
-        </svg>
-      `,
-      people: (cls = 'w-10 h-10') => `
-        <svg viewBox="0 0 64 48" class="${cls}" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="24" cy="14" r="8" stroke="#0212b5" stroke-width="2.6" fill="#dbeafe"/>
-          <path d="M10 40 C10 29, 38 29, 38 40 Z" stroke="#0212b5" stroke-width="2.6" fill="#dbeafe" stroke-linejoin="round"/>
-          <circle cx="42" cy="17" r="6.5" stroke="#0212b5" stroke-width="2.4" fill="#eff6ff"/>
-          <path d="M32 40 C32 31, 54 31, 54 40 Z" stroke="#0212b5" stroke-width="2.4" fill="#eff6ff" stroke-linejoin="round"/>
-          <path d="M14 38 L22 31 M18 39 L27 31 M24 39 L31 32 M38 39 L45 33" stroke="#0212b5" stroke-width="1.2" opacity="0.55"/>
-        </svg>
-      `,
+      colibriLogo: (cls = 'w-44 h-auto') => assetImg('./logocolibri.svg', 'logocolibri', cls, 'Colibrí de la Suerte'),
+      ticket: (cls = 'w-10 h-10') => assetImg('./ticket.jpg', 'ticket', cls, 'Ticket'),
+      people: (cls = 'w-10 h-10') => assetImg('./redes.svg', 'redes', cls, 'Compradores'),
       moneyBag: (cls = 'w-10 h-10') => `
         <svg viewBox="0 0 56 56" class="${cls}" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M22 14 L18 7 H38 L34 14 Z" stroke="#0212b5" stroke-width="2.4" fill="#dbeafe" stroke-linejoin="round"/>
           <path d="M21 15 C12 22, 10 34, 14 44 C17 49, 39 49, 42 44 C46 34, 44 22, 35 15 Z" stroke="#0212b5" stroke-width="2.6" fill="#eef2ff" stroke-linejoin="round"/>
           <path d="M20 15 H36" stroke="#0212b5" stroke-width="3" stroke-linecap="round"/>
           <text x="28" y="38" text-anchor="middle" fill="#0212b5" font-family="Merriweather, serif" font-weight="900" font-size="22">$</text>
-          <path d="M15 36 L20 31 M16 42 L22 36 M36 42 L42 36" stroke="#0212b5" stroke-width="1.2" opacity="0.45"/>
         </svg>
       `,
-      trophy: (cls = 'w-10 h-10') => `
-        <svg viewBox="0 0 56 56" class="${cls}" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M16 10 H40 V22 C40 31, 34 36, 28 36 C22 36, 16 31, 16 22 Z" stroke="#0212b5" stroke-width="2.6" fill="#eef2ff"/>
-          <path d="M16 14 H10 C10 22, 13 26, 16 26 M40 14 H46 C46 22, 43 26, 40 26" stroke="#0212b5" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M24 36 V43 M32 36 V43 M18 44 H38 V49 H18 Z" stroke="#0212b5" stroke-width="2.5" fill="#dbeafe" stroke-linejoin="round"/>
-          <polygon points="28,16 30,20.5 34.8,21 31.2,24.2 32.2,29 28,26.5 23.8,29 24.8,24.2 21.2,21 26,20.5" fill="#0212b5"/>
-        </svg>
-      `,
-      aceptar: (cls = 'w-5 h-5') => `
-        <svg viewBox="0 0 48 48" class="${cls}" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M6 25 L18 37 L42 10" stroke="#1e7e34" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M8 24 L19 34 L40 12" stroke="#2fb344" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      `,
-      ajustes: (cls = 'w-5 h-5') => `
-        <svg viewBox="0 0 48 48" class="${cls}" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M20 5 H28 L29.5 11 L34.5 13 L39.5 9.5 L44 15 L40.5 20 L42 25 L47 27 L45 35 L39 35 L36 39 L38.5 44.5 L31.5 47.5 L28 42.5 L22 42.5 L18.5 47.5 L11.5 44.5 L14 39 L10.5 35 L4.5 35 L2.5 27 L7.5 25 L9 20 L5.5 15 L10 9.5 L15 13 L20 11 Z" fill="#6b7280" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
-          <circle cx="24" cy="25" r="8.5" fill="#fdfcf8" stroke="#111827" stroke-width="2.6"/>
-        </svg>
-      `,
-      atras: (cls = 'w-5 h-5') => `
-        <svg viewBox="0 0 48 44" class="${cls}" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M22 6 L6 22 L22 38 V28 H42 V16 H22 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.6" stroke-linejoin="round"/>
-          <path d="M12 22 L20 14 M16 24 L26 18 M24 24 L36 18" stroke="#fca5a5" stroke-width="1.6" stroke-linecap="round"/>
-        </svg>
-      `,
-      cerrar: (cls = 'w-5 h-5') => `
-        <svg viewBox="0 0 48 48" class="${cls}" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M10 10 L38 38 M38 10 L10 38" stroke="#b91c1c" stroke-width="7.5" stroke-linecap="round"/>
-          <path d="M12 12 L36 36 M36 12 L12 36" stroke="#ef4444" stroke-width="2.8" stroke-linecap="round"/>
-        </svg>
-      `,
-      circulo: (cls = 'ring', color = '#0212b5') => `
-        <svg viewBox="0 0 64 64" class="${cls}" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="32" cy="32" rx="28" ry="27" stroke="${color}" stroke-width="3"/>
-          <ellipse cx="32.5" cy="31.5" rx="26.5" ry="28" stroke="${color}" stroke-width="1.8" opacity="0.75" transform="rotate(14 32 32)"/>
-          <ellipse cx="31.5" cy="32.5" rx="27.5" ry="25.5" stroke="${color}" stroke-width="1.4" opacity="0.6" transform="rotate(-18 32 32)"/>
-        </svg>
-      `,
+      trophy: (cls = 'w-10 h-10') => assetImg('./copa.svg', 'copa', cls, 'Vendidos'),
+      dado: (cls = 'w-5 h-5') => assetImg('./dado.svg', 'dado', cls, 'Sorteo'),
+      aceptar: (cls = 'w-5 h-5') => assetImg('./aceptar.svg', 'aceptar', cls, 'Aceptar'),
+      ajustes: (cls = 'w-5 h-5') => assetImg('./ajustes.svg', 'ajustes', cls, 'Ajustes'),
+      atras: (cls = 'w-5 h-5') => assetImg('./atras.svg', 'atras', cls, 'Atrás'),
+      cerrar: (cls = 'w-5 h-5') => assetImg('./cerrar.svg', 'cerrar', cls, 'Cerrar'),
+      circulo: (cls = 'ring') => assetImg('./circulo.svg', 'circulo', `${cls} pointer-events-none`, ''),
       pencil: (cls = 'w-4 h-4') => `
         <svg viewBox="0 0 24 24" class="${cls}" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
@@ -712,6 +666,11 @@
               <button onclick="navigate('dashboard')" class="focus:outline-none hover:scale-105 transition-transform" title="Ir al Panel">
                 ${SVG_ICONS.colibriLogo('w-28 sm:w-32 h-auto')}
               </button>
+              ${state.isLoggedIn ? `
+                <button onclick="openSettingsModal()" class="absolute right-0 top-2 sketch-btn bg-white border-slate-700 p-2 hover:bg-slate-50" aria-label="Ajustes" title="Ajustes">
+                  ${SVG_ICONS.ajustes('w-6 h-6')}
+                </button>
+              ` : ''}
               <div class="w-full border-b border-indigo-200 mt-2"></div>
             </header>
 
@@ -923,7 +882,8 @@
             <span>Abrir Tienda Pública</span>
           </button>
           <button onclick="navigate('draw')" class="sketch-btn bg-amber-50 border-amber-700 text-amber-900 px-4 py-2 text-sm flex items-center gap-2 hover:bg-amber-100">
-            <span>🎲 Ir al Sorteo Automático</span>
+            ${SVG_ICONS.dado('w-5 h-5')}
+            <span>Ir al Sorteo Automático</span>
           </button>
         </div>
 
@@ -1031,11 +991,11 @@
                       ${SVG_ICONS.cart('w-4 h-4')}
                       <span>Tienda</span>
                     </button>
-                    <button onclick="openRaffleModal('${r.id}')" class="sketch-btn bg-white border-slate-700 p-2 hover:bg-orange-50" title="Editar rifa">
-                      ${SVG_ICONS.pencil('w-4 h-4')}
+                    <button onclick="openRaffleModal('${r.id}')" class="sketch-btn bg-white border-slate-700 p-2 hover:bg-slate-50" aria-label="Ajustes" title="Ajustes">
+                      ${SVG_ICONS.ajustes('w-5 h-5')}
                     </button>
-                    <button onclick="deleteRaffle('${r.id}')" class="sketch-btn bg-white border-slate-700 p-2 hover:bg-red-50" title="Eliminar rifa">
-                      ${SVG_ICONS.trash('w-4 h-4')}
+                    <button onclick="deleteRaffle('${r.id}')" class="sketch-btn bg-white border-red-700 p-2 hover:bg-red-50" aria-label="Cerrar" title="Cerrar / Eliminar">
+                      ${SVG_ICONS.cerrar('w-5 h-5')}
                     </button>
                   </div>
                 </div>
@@ -1140,12 +1100,12 @@
                 </div>
                 <div id="modal-prizes-list" class="space-y-2 max-h-40 overflow-y-auto custom-scrollbar pr-1"></div>
               </div>
-
-              <div class="flex items-center justify-end gap-2 pt-3 border-t border-dashed border-slate-300">
-                <button type="button" onclick="closeModal()" class="sketch-btn bg-white border-slate-600 text-slate-700 px-4 py-2 text-sm">Cancelar</button>
-                <button type="submit" class="sketch-btn sketch-btn-green px-5 py-2 text-sm flex items-center gap-1.5">
-                  ${SVG_ICONS.aceptar('w-4 h-4')}
-                  <span>Guardar Rifa</span>
+              <div class="flex items-center justify-end gap-3 pt-3 border-t border-dashed border-slate-300">
+                <button type="button" onclick="closeModal()" class="sketch-btn bg-white border-red-700 p-2 hover:bg-red-50" aria-label="Cerrar" title="Cancelar">
+                  ${SVG_ICONS.cerrar('w-6 h-6')}
+                </button>
+                <button type="submit" class="sketch-btn sketch-btn-green p-2 hover:bg-green-100" aria-label="Aceptar" title="Aceptar">
+                  ${SVG_ICONS.aceptar('w-6 h-6')}
                 </button>
               </div>
             </form>
@@ -1230,145 +1190,223 @@
       document.getElementById('modal-root').innerHTML = '';
     }
 
-    // =========================================================================
-    // 4. VISTA TIENDA (PÚBLICA / COMPRADOR) + COMPROBANTE PNG CANVAS
-    // =========================================================================
-    function renderStoreView() {
-      const raffle = state.raffles.find(r => r.id === state.selectedRaffleId) || state.raffles[0];
-      if (!raffle) {
-        return `<div class="text-center py-10 text-slate-600">No hay rifas disponibles en este momento.</div>`;
-      }
-      const taken = getTakenNumbersMap(raffle.id);
-      const selected = state.storeSelectedNumbers;
-      const totalAmount = selected.length * raffle.price;
-      const drawMs = new Date(raffle.drawDate).getTime();
-
-      const ballsHtml = Array.from({ length: raffle.totalNumbers }, (_, i) => i + 1).map(num => {
-        const info = taken[num];
-        const isSel = selected.includes(num);
-        let cls = 'available';
-        let ringColor = '#0212b5';
-        let disabledAttr = '';
-        let titleText = `Número ${String(num).padStart(2, '0')} disponible`;
-
-        if (info) {
-          disabledAttr = 'disabled';
-          if (info.status === 'pagado') {
-            cls = 'paid disabled';
-            ringColor = '#1e7e34';
-            titleText = `Pagado por ${info.buyerName}`;
-          } else {
-            cls = 'reserved disabled';
-            ringColor = '#64748b';
-            titleText = `Reservado por ${info.buyerName}`;
-          }
-        } else if (isSel) {
-          cls = 'selected';
-          ringColor = '#0212b5';
-        }
-
-        return `
-          <button
-            type="button"
-            class="number-ball ${cls}"
-            title="${titleText}"
-            ${disabledAttr}
-            onclick="toggleStoreNumber(${num}, '${raffle.id}')"
-          >
-            ${SVG_ICONS.circulo('ring', ringColor)}
-            <span class="relative z-10">${String(num).padStart(2, '0')}</span>
-          </button>
-        `;
-      }).join('');
-
-      return `
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <button onclick="navigate('${state.isLoggedIn ? 'raffles' : 'dashboard'}')" class="sketch-btn bg-white border-red-700 px-3 py-1.5 text-sm flex items-center gap-2 hover:bg-red-50">
-            ${SVG_ICONS.atras('w-5 h-4')}
-            <span>Volver</span>
-          </button>
-          <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-[#0212b5] border border-[#0212b5]">
-            Alias de pago: ${raffle.alias || 'No informado'}
-          </span>
-        </div>
-
-        <div class="sketch-card p-5 sm:p-6 mb-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 class="text-2xl sm:text-3xl font-bold text-[#0212b5]">${raffle.title}</h1>
-              <p class="text-sm text-slate-600 mt-1">
-                Valor por número: <strong class="text-[#0212b5]">${formatARS(raffle.price)}</strong> • Premios: ${raffle.prizes.join(' / ')}
-              </p>
+    function openSettingsModal() {
+      const modalRoot = document.getElementById('modal-root');
+      modalRoot.innerHTML = `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div class="sketch-card w-full max-w-md p-6 bg-[#fdfcf8]">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-xl font-bold text-[#0212b5]">Ajustes</h2>
+              <button type="button" onclick="closeModal()" class="p-1 hover:scale-110 transition" aria-label="Cerrar" title="Cerrar">${SVG_ICONS.cerrar('w-6 h-6')}</button>
             </div>
-            <div class="bg-indigo-50 border-2 border-[#0212b5] rounded-xl px-4 py-2 text-center shrink-0">
-              <div class="text-[11px] font-bold uppercase text-[#0054a0]">Faltan para sortear</div>
-              <div class="text-xl font-mono font-bold text-[#0212b5] countdown-draw" data-draw-ms="${drawMs}">
-                ${formatCountdown(drawMs)}
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-4 text-xs mt-4 pt-3 border-t border-dashed border-slate-300">
-            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full border-2 border-[#0212b5] bg-white inline-block"></span> Disponible</span>
-            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#0212b5] inline-block"></span> Seleccionado</span>
-            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-slate-300 border border-slate-500 inline-block"></span> Reservado</span>
-            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-green-200 border border-green-700 inline-block"></span> Pagado</span>
-            <button type="button" onclick="pickRandomStoreNumber('${raffle.id}')" class="ml-auto sketch-btn sketch-btn-blue px-3 py-1 text-xs">
-              🎲 Elegir al azar
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- Grilla de bolillas -->
-          <div class="lg:col-span-2 sketch-card p-4 sm:p-5">
-            <div class="flex flex-wrap justify-center gap-2.5 sm:gap-3">
-              ${ballsHtml}
-            </div>
-          </div>
-
-          <!-- Carrito / Reserva del comprador -->
-          <div class="sketch-card p-5 h-fit sticky top-4">
-            <h2 class="text-lg font-bold text-[#0212b5] mb-3">Tu Reserva</h2>
-            ${selected.length === 0 ? `
-              <p class="text-sm text-slate-500 mb-4">Tocá uno o más números disponibles en la grilla para reservar.</p>
-            ` : `
-              <div class="mb-3">
-                <div class="flex flex-wrap gap-1.5 mb-2">
-                  ${selected.sort((a, b) => a - b).map(n => `
-                    <span class="px-2.5 py-1 rounded-full bg-[#0212b5] text-white text-xs font-bold">#${String(n).padStart(2, '0')}</span>
-                  `).join('')}
-                </div>
-                <div class="text-sm font-bold text-slate-700">Total a pagar: <span class="text-[#0212b5] text-lg">${formatARS(totalAmount)}</span></div>
-              </div>
-            `}
-
-            <form onsubmit="submitStoreReservation(event, '${raffle.id}')" class="space-y-3">
+            <form onsubmit="saveSettingsModal(event)" class="space-y-3">
               <div>
-                <label class="block text-xs font-bold text-[#0212b5] mb-1">Tu nombre y apellido</label>
-                <input id="buy-name" class="sketch-input" placeholder="Ej: Ana López" required />
+                <label class="block text-xs font-bold text-[#0212b5] mb-1">Nombre del organizador</label>
+                <input id="set-name" class="sketch-input" value="${state.user.name}" required />
               </div>
               <div>
-                <label class="block text-xs font-bold text-[#0212b5] mb-1">WhatsApp / Teléfono</label>
-                <input id="buy-phone" class="sketch-input" placeholder="+54 9 362 ..." required />
+                <label class="block text-xs font-bold text-[#0212b5] mb-1">Correo electrónico</label>
+                <input id="set-email" type="email" class="sketch-input" value="${state.user.email}" required />
               </div>
-              <button type="submit" ${selected.length === 0 ? 'disabled' : ''} class="sketch-btn sketch-btn-green w-full py-2.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-                ${SVG_ICONS.aceptar('w-4 h-4')}
-                <span>Reservar y Descargar Comprobante</span>
-              </button>
+              <div class="flex items-center justify-end gap-3 pt-3 border-t border-dashed border-slate-300">
+                <button type="button" onclick="closeModal()" class="sketch-btn bg-white border-red-700 p-2 hover:bg-red-50" aria-label="Cerrar" title="Cancelar">
+                  ${SVG_ICONS.cerrar('w-6 h-6')}
+                </button>
+                <button type="submit" class="sketch-btn sketch-btn-green p-2 hover:bg-green-100" aria-label="Aceptar" title="Aceptar">
+                  ${SVG_ICONS.aceptar('w-6 h-6')}
+                </button>
+              </div>
             </form>
-            <p class="text-[11px] text-slate-500 mt-3 text-center">
-              Se generará un comprobante PNG de reserva. NO es válido como pago hasta ser aprobado por el organizador.
-            </p>
           </div>
         </div>
       `;
     }
 
-    function toggleStoreNumber(num, raffleId) {
+    function saveSettingsModal(e) {
+      e.preventDefault();
+      state.user.name = document.getElementById('set-name').value.trim();
+      state.user.email = document.getElementById('set-email').value.trim();
+      saveState();
+      closeModal();
+      showToast('Ajustes guardados', 'success');
+      render();
+    }
+
+    // =========================================================================
+    // 4. VISTA TIENDA PÚBLICA (Grilla de bolillas y reserva)
+    // =========================================================================
+    function renderStoreView() {
+      const raffle = state.raffles.find(r => r.id === state.selectedRaffleId) || state.raffles[0];
+      if (!raffle) {
+        return `
+          <div class="flex items-center gap-3 mb-5">
+            <button onclick="navigate('dashboard')" class="sketch-btn bg-white border-red-700 p-1.5 hover:bg-red-50" title="Volver">
+              ${SVG_ICONS.atras('w-6 h-5')}
+            </button>
+            <h1 class="text-2xl font-bold text-[#0212b5]">Tienda Pública</h1>
+          </div>
+          <div class="sketch-card p-8 text-center text-slate-500">
+            No hay rifas disponibles todavía.
+          </div>
+        `;
+      }
+
+      const taken = getTakenNumbersMap(raffle.id);
+      const st = getRaffleStats(raffle.id);
+      const selectedNums = [...state.storeSelectedNumbers].sort((a, b) => a - b);
+      const totalSelectedPrice = selectedNums.length * raffle.price;
+      const drawMs = raffle.drawDate ? new Date(raffle.drawDate).getTime() : 0;
+
+      const ballsHtml = [];
+      for (let i = 1; i <= raffle.totalNumbers; i++) {
+        const info = taken[i];
+        const isSelected = selectedNums.includes(i);
+        let cls = 'available';
+        let disabledAttr = '';
+        let titleAttr = `Número #${String(i).padStart(2, '0')} disponible`;
+
+        if (info) {
+          if (info.status === 'pagado') {
+            cls = 'paid disabled';
+            titleAttr = `Pagado por ${info.buyerName}`;
+          } else {
+            cls = 'reserved disabled';
+            titleAttr = `Reservado por ${info.buyerName}`;
+          }
+          disabledAttr = 'disabled';
+        } else if (isSelected) {
+          cls = 'selected';
+          titleAttr = `Seleccionado — tocar para quitar`;
+        }
+
+        ballsHtml.push(`
+          <button
+            type="button"
+            onclick="toggleStoreNumber(${i})"
+            ${disabledAttr}
+            title="${titleAttr}"
+            class="number-ball ${cls}"
+          >
+            ${SVG_ICONS.circulo('ring')}
+            <span>${String(i).padStart(2, '0')}</span>
+          </button>
+        `);
+      }
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-3">
+            <button onclick="navigate('${state.isLoggedIn ? 'raffles' : 'dashboard'}')" class="sketch-btn bg-white border-red-700 p-1.5 hover:bg-red-50" title="Volver">
+              ${SVG_ICONS.atras('w-6 h-5')}
+            </button>
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold text-[#0212b5] leading-tight">${raffle.title}</h1>
+              <p class="text-xs sm:text-sm text-[#0054a0] font-bold">
+                Valor por número: ${formatARS(raffle.price)}
+                ${drawMs > Date.now() ? ` • Sortea en <span class="countdown-draw font-mono" data-draw-ms="${drawMs}">${formatCountdown(drawMs)}</span>` : ''}
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="pickRandomStoreNumber('${raffle.id}')" class="sketch-btn bg-amber-50 border-amber-700 text-amber-900 px-3.5 py-2 text-sm flex items-center gap-1.5 hover:bg-amber-100">
+              ${SVG_ICONS.dado('w-5 h-5')}
+              <span>Al azar</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Grilla de números -->
+          <div class="lg:col-span-2 sketch-card p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-dashed border-slate-200">
+              <div class="text-xs sm:text-sm font-bold text-slate-700">
+                Vendidos: <span class="text-[#0212b5]">${st.paidCount}/${raffle.totalNumbers}</span>
+                • Reservados: <span class="text-amber-700">${st.reservedCount}</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-bold text-slate-600">
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-white border-2 border-[#0212b5]"></span> Libre</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#0212b5]"></span> Elegido</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-400"></span> Reservado</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-green-100 border border-green-600"></span> Pagado</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2.5 sm:gap-3">
+              ${ballsHtml.join('')}
+            </div>
+
+            ${raffle.prizes && raffle.prizes.length ? `
+              <div class="mt-5 pt-4 border-t border-dashed border-slate-200">
+                <h3 class="text-sm font-bold text-[#0212b5] mb-2">🏆 Premios de esta rifa</h3>
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs sm:text-sm text-slate-700">
+                  ${raffle.prizes.map((p, i) => `
+                    <li class="flex items-center gap-2">
+                      <span class="font-bold text-[#0212b5]">${i + 1}°</span>
+                      <span>${p}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Formulario de reserva -->
+          <div class="sketch-card p-4 sm:p-5 h-fit">
+            <h2 class="text-lg font-bold text-[#0212b5] mb-3 underline decoration-2 underline-offset-4">
+              Reservar Números
+            </h2>
+
+            ${selectedNums.length === 0 ? `
+              <p class="text-sm text-slate-500 py-4 text-center">
+                Tocá los números que quieras elegir o usá el botón <strong>Al azar</strong>.
+              </p>
+            ` : `
+              <div class="mb-4">
+                <div class="text-xs font-bold text-slate-600 mb-1.5">Seleccionados (${selectedNums.length}):</div>
+                <div class="flex flex-wrap gap-1.5 mb-2">
+                  ${selectedNums.map(n => `
+                    <button type="button" onclick="toggleStoreNumber(${n})" class="px-2.5 py-0.5 rounded-full bg-[#0212b5] text-white text-xs font-bold hover:bg-red-600 transition" title="Quitar">
+                      #${String(n).padStart(2, '0')} ×
+                    </button>
+                  `).join('')}
+                </div>
+                <div class="text-base font-black text-[#0212b5]">
+                  Total a pagar: ${formatARS(totalSelectedPrice)}
+                </div>
+                ${raffle.alias ? `
+                  <div class="text-xs text-slate-600 mt-1">
+                    Alias: <strong class="text-[#0212b5]">${raffle.alias}</strong>
+                  </div>
+                ` : ''}
+              </div>
+
+              <form onsubmit="submitStoreReservation(event, '${raffle.id}')" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-[#0212b5] mb-1">Tu nombre y apellido</label>
+                  <input id="buy-name" class="sketch-input" placeholder="Ej: Ana García" required />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#0212b5] mb-1">WhatsApp</label>
+                  <input id="buy-phone" class="sketch-input" placeholder="+54 9 ..." required />
+                </div>
+                <button type="submit" class="sketch-btn sketch-btn-green w-full py-2.5 text-sm flex items-center justify-center gap-2">
+                  ${SVG_ICONS.aceptar('w-5 h-5')}
+                  <span>Confirmar Reserva</span>
+                </button>
+              </form>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleStoreNumber(num) {
       const idx = state.storeSelectedNumbers.indexOf(num);
-      if (idx === -1) state.storeSelectedNumbers.push(num);
-      else state.storeSelectedNumbers.splice(idx, 1);
+      if (idx === -1) {
+        state.storeSelectedNumbers.push(num);
+      } else {
+        state.storeSelectedNumbers.splice(idx, 1);
+      }
       render();
     }
 
@@ -1491,7 +1529,7 @@
       return `
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div class="flex items-center gap-3">
-            <button onclick="navigate('dashboard')" class="sketch-btn bg-white border-red-700 p-1.5 hover:bg-red-50">
+            <button onclick="navigate('dashboard')" class="sketch-btn bg-white border-red-700 p-1.5 hover:bg-red-50" title="Volver al Panel">
               ${SVG_ICONS.atras('w-6 h-5')}
             </button>
             <h1 class="text-2xl sm:text-3xl font-bold text-[#0212b5] underline decoration-2 underline-offset-4">Compradores y Pagos</h1>
@@ -1544,13 +1582,12 @@
                     <td class="p-3 text-right">
                       <div class="inline-flex items-center gap-2">
                         ${!isPaid ? `
-                          <button onclick="approveBuyer('${b.id}')" class="sketch-btn sketch-btn-green px-2.5 py-1 text-xs flex items-center gap-1" title="Aprobar Pago">
-                            ${SVG_ICONS.aceptar('w-4 h-4')}
-                            <span class="hidden sm:inline">Aprobar</span>
+                          <button onclick="approveBuyer('${b.id}')" class="sketch-btn sketch-btn-green p-1.5" aria-label="Aceptar" title="Aprobar pago">
+                            ${SVG_ICONS.aceptar('w-5 h-5')}
                           </button>
                         ` : ''}
-                        <button onclick="deleteBuyer('${b.id}')" class="sketch-btn bg-white border-red-700 p-1.5 hover:bg-red-50" title="Eliminar">
-                          ${SVG_ICONS.cerrar('w-4 h-4')}
+                        <button onclick="deleteBuyer('${b.id}')" class="sketch-btn bg-white border-red-700 p-1.5 hover:bg-red-50" aria-label="Cerrar" title="Eliminar">
+                          ${SVG_ICONS.cerrar('w-5 h-5')}
                         </button>
                       </div>
                     </td>
@@ -1593,7 +1630,7 @@
           <div class="sketch-card w-full max-w-md p-6 bg-[#fdfcf8]">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-lg font-bold text-[#0212b5]">Carga Manual / Efectivo</h2>
-              <button onclick="closeModal()">${SVG_ICONS.cerrar('w-5 h-5')}</button>
+              <button type="button" onclick="closeModal()" aria-label="Cerrar" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
             </div>
             <form onsubmit="saveManualBuyer(event)" class="space-y-3">
               <div>
@@ -1612,9 +1649,13 @@
                 <label class="block text-xs font-bold text-[#0212b5] mb-1">Números (separados por coma)</label>
                 <input id="mb-nums" class="sketch-input" placeholder="Ej: 4, 11, 27" required />
               </div>
-              <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeModal()" class="sketch-btn bg-white border-slate-600 px-4 py-2 text-sm">Cancelar</button>
-                <button type="submit" class="sketch-btn sketch-btn-green px-4 py-2 text-sm">Guardar como Pagado</button>
+              <div class="flex justify-end gap-3 pt-2">
+                <button type="button" onclick="closeModal()" class="sketch-btn bg-white border-red-700 p-2 hover:bg-red-50" aria-label="Cerrar" title="Cancelar">
+                  ${SVG_ICONS.cerrar('w-5 h-5')}
+                </button>
+                <button type="submit" class="sketch-btn sketch-btn-green p-2 hover:bg-green-100" aria-label="Aceptar" title="Guardar como Pagado">
+                  ${SVG_ICONS.aceptar('w-5 h-5')}
+                </button>
               </div>
             </form>
           </div>
@@ -1699,8 +1740,9 @@
             </div>
 
             ${selected.status === 'activa' ? `
-              <button onclick="startAutomaticDraw('${selected.id}')" ${drawState.isRunning || paidEntries.length === 0 ? 'disabled' : ''} class="sketch-btn sketch-btn-green px-8 py-3 text-base disabled:opacity-50">
-                🎲 Iniciar Sorteo Automático
+              <button onclick="startAutomaticDraw('${selected.id}')" ${drawState.isRunning || paidEntries.length === 0 ? 'disabled' : ''} class="sketch-btn sketch-btn-green px-8 py-3 text-base disabled:opacity-50 inline-flex items-center gap-2">
+                ${SVG_ICONS.dado('w-6 h-6')}
+                <span>Iniciar Sorteo Automático</span>
               </button>
             ` : ''}
 
