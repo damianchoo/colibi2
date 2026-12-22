@@ -272,11 +272,19 @@
       cuadro: './cuadro.svg'
     };
 
+    const SVG_FALLBACKS = {
+      aceptar: `<svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M20 6L9 17l-5-5"/></svg>`,
+      cerrar: `<svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M18 6L6 18M6 6l12 12"/></svg>`
+    };
+
     const imgIcon = (key, cls = 'w-6 h-6', alt = '') => {
-      const fallbackAttr = key === 'logo'
-        ? `onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='${SVG_ASSETS.logoAlt}';}else{this.style.display='none';}"`
-        : `onerror="this.style.display='none'"`;
-      return `<img src="${SVG_ASSETS[key]}" alt="${alt}" class="${cls} object-contain shrink-0" ${fallbackAttr} />`;
+      if (key === 'logo') {
+        return `<img src="${SVG_ASSETS[key]}" alt="${alt}" class="${cls} object-contain shrink-0" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='${SVG_ASSETS.logoAlt}';}else{this.style.display='none';}" />`;
+      }
+      if (SVG_FALLBACKS[key]) {
+        return `<span class="inline-flex items-center justify-center ${cls} shrink-0"><img src="${SVG_ASSETS[key]}" alt="${alt}" class="w-full h-full object-contain" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';" /><span class="hidden w-full h-full">${SVG_FALLBACKS[key]}</span></span>`;
+      }
+      return `<img src="${SVG_ASSETS[key]}" alt="${alt}" class="${cls} object-contain shrink-0" onerror="this.style.display='none'" />`;
     };
 
     const SVG_ICONS = {
