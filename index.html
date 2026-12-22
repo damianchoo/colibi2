@@ -334,13 +334,14 @@
 
   <script>
     // =========================================================================
-    // ICONOS SVG: USA TUS ARCHIVOS LOCALES (./*.svg y ./ticket.jpg)
+    // ICONOS SVG: USA TUS ARCHIVOS ORIGINALES (./*.svg)
     // Si un archivo aún no está en la carpeta al abrir Preview, onerror carga
     // un respaldo vectorial prolijo para no mostrar imagen rota.
     // =========================================================================
     const FALLBACK_URIS = {
       logocolibri: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 215"><text x="130" y="115" text-anchor="middle" fill="#0212b5" font-family="Georgia,serif" font-weight="700" font-size="44">Colibrí</text><text x="130" y="150" text-anchor="middle" fill="#0212b5" font-family="Georgia,serif" font-weight="700" font-size="24">de la Suerte</text></svg>`),
       ticket: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44" fill="none"><g transform="rotate(-12 32 22)"><path d="M6 8 H58 V16 C54 16 54 28 58 28 V36 H6 V28 C10 28 10 16 6 16 Z" stroke="#0212b5" stroke-width="2.8" fill="#eef2ff"/><polygon points="32,14 34.8,19.8 41,20.5 36.4,24.8 37.6,31 32,27.8 26.4,31 27.6,24.8 23,20.5 29.2,19.8" fill="#0212b5"/></g></svg>`),
+      pesos: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" fill="none"><path d="M22 14 L18 7 H38 L34 14 Z" stroke="#0212b5" stroke-width="2.4" fill="#dbeafe" stroke-linejoin="round"/><path d="M21 15 C12 22, 10 34, 14 44 C17 49, 39 49, 42 44 C46 34, 44 22, 35 15 Z" stroke="#0212b5" stroke-width="2.6" fill="#eef2ff" stroke-linejoin="round"/><path d="M20 15 H36" stroke="#0212b5" stroke-width="3" stroke-linecap="round"/><text x="28" y="38" text-anchor="middle" fill="#0212b5" font-family="Georgia,serif" font-weight="900" font-size="22">$</text></svg>`),
       redes: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" fill="none"><circle cx="24" cy="14" r="8" stroke="#0212b5" stroke-width="2.6" fill="#dbeafe"/><path d="M10 40 C10 29, 38 29, 38 40 Z" stroke="#0212b5" stroke-width="2.6" fill="#dbeafe"/><circle cx="42" cy="17" r="6.5" stroke="#0212b5" stroke-width="2.4" fill="#eff6ff"/><path d="M32 40 C32 31, 54 31, 54 40 Z" stroke="#0212b5" stroke-width="2.4" fill="#eff6ff"/></svg>`),
       copa: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" fill="none"><path d="M16 10 H40 V22 C40 31, 34 36, 28 36 C22 36, 16 31, 16 22 Z" stroke="#0212b5" stroke-width="2.6" fill="#eef2ff"/><path d="M24 36 V43 M32 36 V43 M18 44 H38 V49 H18 Z" stroke="#0212b5" stroke-width="2.5" fill="#dbeafe"/><polygon points="28,16 30,20.5 34.8,21 31.2,24.2 32.2,29 28,26.5 23.8,29 24.8,24.2 21.2,21 26,20.5" fill="#0212b5"/></svg>`),
       dado: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect x="6" y="6" width="36" height="36" rx="8" stroke="#0212b5" stroke-width="3" fill="#eef2ff"/><circle cx="16" cy="16" r="3" fill="#0212b5"/><circle cx="32" cy="16" r="3" fill="#0212b5"/><circle cx="24" cy="24" r="3" fill="#0212b5"/><circle cx="16" cy="32" r="3" fill="#0212b5"/><circle cx="32" cy="32" r="3" fill="#0212b5"/></svg>`),
@@ -357,17 +358,10 @@
     }
 
     const SVG_ICONS = {
-      colibriLogo: (cls = 'w-44 h-auto') => assetImg('./logocolibri.svg', 'logocolibri', cls, 'Colibrí de la Suerte'),
-      ticket: (cls = 'w-10 h-10') => assetImg('./ticket.jpg', 'ticket', cls, 'Ticket'),
+      colibriLogo: (cls = 'w-44 h-auto') => assetImg('./logocolibri(1).svg', 'logocolibri', cls, 'Colibrí de la Suerte'),
+      ticket: (cls = 'w-10 h-10') => assetImg('./ticket.svg', 'ticket', cls, 'Ticket'),
       people: (cls = 'w-10 h-10') => assetImg('./redes.svg', 'redes', cls, 'Compradores'),
-      moneyBag: (cls = 'w-10 h-10') => `
-        <svg viewBox="0 0 56 56" class="${cls}" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M22 14 L18 7 H38 L34 14 Z" stroke="#0212b5" stroke-width="2.4" fill="#dbeafe" stroke-linejoin="round"/>
-          <path d="M21 15 C12 22, 10 34, 14 44 C17 49, 39 49, 42 44 C46 34, 44 22, 35 15 Z" stroke="#0212b5" stroke-width="2.6" fill="#eef2ff" stroke-linejoin="round"/>
-          <path d="M20 15 H36" stroke="#0212b5" stroke-width="3" stroke-linecap="round"/>
-          <text x="28" y="38" text-anchor="middle" fill="#0212b5" font-family="Merriweather, serif" font-weight="900" font-size="22">$</text>
-        </svg>
-      `,
+      moneyBag: (cls = 'w-10 h-10') => assetImg('./pesos.svg', 'pesos', cls, 'Finanzas'),
       trophy: (cls = 'w-10 h-10') => assetImg('./copa.svg', 'copa', cls, 'Vendidos'),
       dado: (cls = 'w-5 h-5') => assetImg('./dado.svg', 'dado', cls, 'Sorteo'),
       aceptar: (cls = 'w-5 h-5') => assetImg('./aceptar.svg', 'aceptar', cls, 'Aceptar'),
