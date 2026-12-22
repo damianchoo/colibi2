@@ -252,6 +252,56 @@
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
   <div id="modal-root"></div>
 
+  <!-- Firebase SDK para autenticación real con Google y Facebook -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      FacebookAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+    try {
+      const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+      if (firebaseConfig) {
+        const fbApp = initializeApp(firebaseConfig);
+        const fbAuth = getAuth(fbApp);
+
+        // Exponer utilidades de autenticación al script principal
+        window._fbAuth = {
+          auth: fbAuth,
+          GoogleAuthProvider,
+          FacebookAuthProvider,
+          signInWithPopup,
+          signInWithEmailAndPassword,
+          createUserWithEmailAndPassword,
+          updateProfile,
+          signOut
+        };
+
+        // Mantener sincronizado el estado si el usuario ya inició sesión
+        onAuthStateChanged(fbAuth, (user) => {
+          if (user && !user.isAnonymous && typeof window.applyAuthenticatedUser === 'function') {
+            window.applyAuthenticatedUser({
+              name: user.displayName || user.email?.split('@')[0] || 'Usuario',
+              email: user.email || '',
+              photoURL: user.photoURL || null,
+              provider: user.providerData?.[0]?.providerId || 'email'
+            });
+          }
+        });
+      }
+    } catch (err) {
+      console.warn('Auth real en espera de configuración de Firebase:', err);
+    }
+  </script>
+
   <script>
     // =========================================================================
     // 1. RECURSOS GRÁFICOS ORIGINALES (SVG)
@@ -405,21 +455,97 @@
     // =========================================================================
     // 3. AUTENTICACIÓN (LOGIN / REGISTRO / GOOGLE / FACEBOOK)
     // =========================================================================
-    function socialLogin(provider) {
+    window.applyAuthenticatedUser = function (userData) {
       state.isAuthenticated = true;
       state.user = {
-        name: provider === 'Google' ? 'damian Veronese' : 'damian Veronese',
-        email: `${provider.toLowerCase()}@colibri.com`
+        name: userData.name || 'Usuario',
+        email: userData.email || '',
+        photoURL: userData.photoURL || null,
+        provider: userData.provider || 'local'
       };
-      addActivity(`Inicio de sesión con ${provider}`);
+      addActivity(`Sesión iniciada con ${userData.provider === 'google.com' ? 'Google' : userData.provider === 'facebook.com' ? 'Facebook' : 'correo'} (${state.user.email || state.user.name})`);
+      saveState();
+      render();
+    };
+
+    async function socialLogin(provider) {
+      if (window._fbAuth) {
+        try {
+          showToast(`Conectando con ${provider}...`, 'info');
+          const authProvider = provider === 'Google'
+            ? new window._fbAuth.GoogleAuthProvider()
+            : new window._fbAuth.FacebookAuthProvider();
+
+          const result = await window._fbAuth.signInWithPopup(window._fbAuth.auth, authProvider);
+          const u = result.user;
+          window.applyAuthenticatedUser({
+            name: u.displayName || 'Usuario',
+            email: u.email || `${provider.toLowerCase()}@usuario.com`,
+            photoURL: u.photoURL || null,
+            provider: provider === 'Google' ? 'google.com' : 'facebook.com'
+          });
+          showToast(`¡Bienvenido, ${u.displayName || 'Usuario'}!`, 'success');
+          return;
+        } catch (err) {
+          console.error(`Error al conectar con ${provider}:`, err);
+          if (err.code === 'auth/popup-closed-by-user') {
+            showToast('Cancelaste el inicio de sesión', 'info');
+            return;
+          }
+          if (err.code === 'auth/operation-not-allowed' || err.code === 'auth/unauthorized-domain') {
+            showToast(`Habilitá ${provider} y este dominio en tu panel de autenticación.`, 'error');
+            return;
+          }
+          showToast(`No se pudo conectar con ${provider}. Ingresando en modo demo...`, 'error');
+        }
+      }
+
+      // Respaldo demo si todavía no está configurado el proyecto en la nube
+      state.isAuthenticated = true;
+      state.user = {
+        name: 'damian Veronese',
+        email: `${provider.toLowerCase()}@colibri.com`,
+        photoURL: null,
+        provider: provider.toLowerCase()
+      };
+      addActivity(`Inicio de sesión demo con ${provider}`);
+      showToast(`Conectado con ${provider} (modo demo)`, 'success');
       saveState();
       render();
     }
 
-    function handleAuthSubmit(e) {
+    async function handleAuthSubmit(e) {
       e.preventDefault();
       const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value;
       const nameInput = document.getElementById('auth-name');
+      const isLogin = state.authTab === 'login';
+
+      if (window._fbAuth && email && pass) {
+        try {
+          let cred;
+          if (isLogin) {
+            cred = await window._fbAuth.signInWithEmailAndPassword(window._fbAuth.auth, email, pass);
+          } else {
+            cred = await window._fbAuth.createUserWithEmailAndPassword(window._fbAuth.auth, email, pass);
+            if (nameInput && nameInput.value.trim()) {
+              await window._fbAuth.updateProfile(cred.user, { displayName: nameInput.value.trim() });
+            }
+          }
+          const u = cred.user;
+          window.applyAuthenticatedUser({
+            name: (nameInput && nameInput.value.trim()) || u.displayName || email.split('@')[0],
+            email: u.email || email,
+            photoURL: u.photoURL || null,
+            provider: 'password'
+          });
+          showToast(isLogin ? '¡Sesión iniciada!' : '¡Cuenta creada con éxito!', 'success');
+          return;
+        } catch (err) {
+          console.error('Error de autenticación por correo:', err);
+        }
+      }
+
       state.isAuthenticated = true;
       state.user.email = email || state.user.email;
       if (nameInput && nameInput.value.trim()) state.user.name = nameInput.value.trim();
@@ -428,7 +554,10 @@
       render();
     }
 
-    function logout() {
+    async function logout() {
+      if (window._fbAuth) {
+        try { await window._fbAuth.signOut(window._fbAuth.auth); } catch {}
+      }
       state.isAuthenticated = false;
       saveState();
       render();
@@ -460,8 +589,21 @@
               </form>
               <div class="my-4 text-center text-xs font-semibold text-slate-400">o ingresá con</div>
               <div class="grid grid-cols-2 gap-2">
-                <button onclick="socialLogin('Google')" class="btn btn-outline py-2 text-sm">Google</button>
-                <button onclick="socialLogin('Facebook')" class="btn bg-[#1877f2] hover:bg-[#166fe5] text-white py-2 text-sm">Facebook</button>
+                <button type="button" onclick="socialLogin('Google')" class="btn btn-outline py-2 text-sm flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                    <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+                    <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+                    <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                  </svg>
+                  <span>Google</span>
+                </button>
+                <button type="button" onclick="socialLogin('Facebook')" class="btn bg-[#1877f2] hover:bg-[#166fe5] text-white py-2 text-sm flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                  </svg>
+                  <span>Facebook</span>
+                </button>
               </div>
             </div>
           </div>
@@ -818,9 +960,11 @@
             <!-- Columna izquierda: Menú rápido -->
             <aside class="hidden lg:block lg:col-span-3 sticky top-[72px] space-y-1">
               <button onclick="navigate('dashboard')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#e4e6eb] transition text-left">
-                <div class="relative w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0">
-                  ${SVG_ICONS.circulo('absolute inset-0 w-full h-full')}
-                  <span class="text-xs font-black text-[#0212b5]">${(state.user.name || 'U').slice(0, 1).toUpperCase()}</span>
+                <div class="relative w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0 overflow-hidden">
+                  ${state.user.photoURL
+                    ? `<img src="${state.user.photoURL}" alt="${state.user.name}" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'" />`
+                    : `<span class="text-xs font-black text-[#0212b5]">${(state.user.name || 'U').slice(0, 1).toUpperCase()}</span>`}
+                  ${SVG_ICONS.circulo('absolute inset-0 w-full h-full pointer-events-none')}
                 </div>
                 <span class="font-bold text-sm text-slate-900 truncate">${state.user.name}</span>
               </button>
