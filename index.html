@@ -110,6 +110,49 @@
     .num-cell {
       transition: transform 0.12s ease, background-color 0.12s ease;
     }
+    /* ====== ANIMACIÓN DEL COLIBRÍ EN EL SORTEO ====== */
+    @keyframes hummingbird-fly {
+      0%   { left: 6%;  top: 28%; transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
+      25%  { left: 34%; top: 18%; transform: translate(-50%, -50%) rotate(6deg) scale(1.04); }
+      50%  { left: 68%; top: 30%; transform: translate(-50%, -50%) rotate(-6deg) scale(1); }
+      75%  { left: 90%; top: 20%; transform: translate(-50%, -50%) rotate(5deg) scale(1.04); }
+      100% { left: 50%; top: 26%; transform: translate(-50%, -50%) rotate(0deg) scale(1.05); }
+    }
+    @keyframes hummingbird-hover {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px) rotate(-2deg); }
+      50%      { transform: translate(-50%, -50%) translateY(-6px) rotate(2deg); }
+    }
+    @keyframes hummingbird-pick {
+      0%   { left: 50%; top: 26%; transform: translate(-50%, -50%) rotate(0deg) scale(1.05); }
+      45%  { left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-18deg) scale(1.12); }
+      100% { left: 50%; top: 28%; transform: translate(-50%, -50%) rotate(-4deg) scale(1.05); }
+    }
+    @keyframes ticket-pop {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .hummingbird-actor {
+      position: absolute;
+      left: 50%;
+      top: 26%;
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(2, 18, 181, 0.25));
+      transform: translate(-50%, -50%);
+      animation: hummingbird-hover 1.6s ease-in-out infinite;
+    }
+    .hummingbird-actor.is-flying {
+      animation: hummingbird-fly 1.5s ease-in-out forwards;
+    }
+    .hummingbird-actor.is-picking {
+      animation: hummingbird-pick 0.55s ease-out forwards;
+    }
+    .ticket-pop {
+      animation: ticket-pop 0.45s ease-out;
+    }
   </style>
 </head>
 <body class="min-h-screen p-0 sm:p-4 md:p-6">
@@ -610,7 +653,8 @@
         <button onclick="closeModal('draw-modal')" class="text-2xl leading-none px-2">×</button>
       </div>
       <div id="draw-prize-badge" class="hidden sketch-box sketch-hl-blue px-3 py-1.5 text-lg font-bold"></div>
-      <div class="sketch-box sketch-hl-yellow py-6">
+      <div class="sketch-box sketch-hl-yellow pt-16 pb-6 px-4 relative overflow-hidden">
+        <img id="draw-hummingbird" src="logocolibri.svg" alt="Colibrí sorteador" class="hummingbird-actor" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
         <div id="draw-result" class="text-6xl font-bold tracking-wider">??</div>
         <div id="draw-winner-name" class="text-xl mt-2 font-bold min-h-[28px]"></div>
       </div>
@@ -2430,7 +2474,16 @@
 
       const resEl = document.getElementById('draw-result');
       const nameEl = document.getElementById('draw-winner-name');
-      nameEl.textContent = `Girando por ${currentPrize.order}° Premio...`;
+      const birdEl = document.getElementById('draw-hummingbird');
+      nameEl.textContent = `El colibrí está eligiendo el ${currentPrize.order}° Premio...`;
+
+      // Iniciar vuelo del colibrí
+      if (birdEl) {
+        birdEl.classList.remove('is-picking');
+        void birdEl.offsetWidth;
+        birdEl.classList.add('is-flying');
+      }
+
       let ticks = 0;
       const interval = setInterval(() => {
         const pick = paidNumbers[Math.floor(Math.random() * paidNumbers.length)];
@@ -2438,6 +2491,16 @@
         ticks++;
         if (ticks >= 18) {
           clearInterval(interval);
+          // Picoteo del colibrí sobre el ticket ganador
+          if (birdEl) {
+            birdEl.classList.remove('is-flying');
+            void birdEl.offsetWidth;
+            birdEl.classList.add('is-picking');
+          }
+          resEl.classList.remove('ticket-pop');
+          void resEl.offsetWidth;
+          resEl.classList.add('ticket-pop');
+
           const buyer = (r.buyers || []).find(b => b.numbers && b.numbers.includes(pick));
           const buyerName = buyer ? buyer.name : 'Ganador confirmado';
           nameEl.textContent = `${currentPrize.order}° Premio: ${buyerName}`;
