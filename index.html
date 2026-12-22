@@ -60,6 +60,12 @@
       border-radius: 12px 15px 13px 14px / 14px 12px 15px 13px;
       box-shadow: 1.5px 2px 0 rgba(17, 24, 39, 0.2);
       transition: transform 0.1s ease, box-shadow 0.1s ease;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      line-height: 1.2;
     }
     .sketch-btn:hover {
       transform: translateY(-1px);
@@ -188,7 +194,7 @@
             <input id="login-password-input" type="password" required placeholder="••••••" class="w-full mt-0.5 px-2.5 py-1.5 border-2 border-[#0E1F5E] rounded-xl bg-white text-sm sm:text-base font-normal" />
           </label>
           <button type="submit" class="sketch-btn sketch-hl-blue w-full py-2 text-base sm:text-lg font-bold">
-            🔓 Ingresar al Panel
+            Ingresar al Panel
           </button>
         </form>
 
@@ -247,45 +253,30 @@
 
       <!-- Área de contenido principal -->
       <main class="flex-1 min-w-0 p-3 sm:p-6 flex flex-col gap-3 sm:gap-5">
-        <!-- Cabecera limpia y compacta en móvil -->
-        <header class="relative flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b-2 border-[#0212B5]/20">
-          <div class="hidden sm:block w-36 shrink-0"></div>
-          <div class="flex-1 flex items-center justify-start sm:justify-center gap-2 sm:gap-3 min-w-0 text-left sm:text-center">
-            <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-10 sm:h-14 w-auto object-contain rounded-lg drop-shadow-sm shrink-0" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
-            <h1 class="text-lg sm:text-3xl font-bold leading-tight sketch-underline truncate">Anotador de Rifas</h1>
-          </div>
-          <div class="flex flex-col items-end gap-1 shrink-0">
-            <button onclick="openProfileModal()" class="md:hidden sketch-btn sketch-hl-blue px-2.5 py-1 text-sm font-bold flex items-center gap-1.5 shrink-0">
-              <span id="mobile-profile-avatar" class="w-6 h-6 rounded-full border border-[#111827] bg-white flex items-center justify-center text-sm overflow-hidden shrink-0">👤</span>
-              <span id="mobile-profile-name">Admin</span>
-            </button>
-            <button onclick="openProfileModal()" class="hidden md:flex items-center gap-2.5 sketch-btn bg-white px-3 py-1.5 text-left shrink-0">
-              <span id="header-profile-avatar" class="w-9 h-9 rounded-full border-2 border-[#111827] sketch-hl-blue flex items-center justify-center text-xl overflow-hidden shrink-0">👤</span>
-              <span id="header-profile-name" class="text-base font-bold">Admin</span>
-            </button>
-            <button id="header-back-inicio-btn" onclick="setAdminSection('inicio')" class="hidden sketch-btn bg-white px-2.5 py-0.5 text-sm sm:text-base font-bold">
-              ← Inicio
-            </button>
-          </div>
+        <!-- Cabecera limpia y centrada -->
+        <header class="relative flex items-center justify-center gap-2 sm:gap-3 pb-2.5 sm:pb-3 border-b-2 border-[#0212B5]/20">
+          <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-12 sm:h-16 w-auto object-contain rounded-lg drop-shadow-sm shrink-0" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
         </header>
 
         <!-- ===== SECCIÓN: INICIO ===== -->
         <section id="sec-inicio" class="space-y-3.5 sm:space-y-5 max-w-5xl mx-auto w-full">
-          <!-- Saludo centrado (solo escritorio/tablet para no repetir en móvil) -->
-          <div class="hidden sm:flex items-center justify-center gap-3 text-center">
-            <div id="welcome-avatar" class="w-14 h-14 rounded-full border-2 border-[#111827] sketch-hl-blue flex items-center justify-center text-2xl overflow-hidden shrink-0">👤</div>
-            <h2 id="welcome-title" class="text-2xl sm:text-3xl font-bold">Admin</h2>
+          <!-- Perfil centrado (visible en celular y escritorio, abre Mis Datos) -->
+          <div class="flex items-center justify-center text-center">
+            <button type="button" onclick="openProfileModal()" title="Mis Datos" class="flex items-center gap-3 px-4 py-1.5 rounded-full hover:bg-white/80 transition">
+              <div id="welcome-avatar" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-[#111827] sketch-hl-blue flex items-center justify-center text-2xl overflow-hidden shrink-0 shadow">👤</div>
+              <h2 id="welcome-title" class="text-xl sm:text-3xl font-bold"></h2>
+            </button>
           </div>
 
           <!-- Tarjetas KPI centradas -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-            <button onclick="setAdminSection('rifas')" class="kpi-frame p-3 sm:p-4 text-center flex flex-col items-center justify-center hover:-translate-y-0.5 transition">
+            <button onclick="setAdminSection('rifas')" class="kpi-frame p-3 sm:p-4 min-h-[155px] sm:min-h-[175px] text-center flex flex-col items-center justify-center hover:-translate-y-0.5 transition">
               <img src="ticket.jpg" alt="Rifas Activas" class="w-10 h-10 sm:w-12 sm:h-12 object-contain mb-0.5 sm:mb-1 rounded-md" onerror="const list=['ticket.png','ticket.svg','ticket.jpeg','./ticket.jpg'];const i=Number(this.dataset.i||0);if(i<list.length){this.dataset.i=i+1;this.src=list[i];}else{this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'text-3xl sm:text-4xl mb-0.5 sm:mb-1',textContent:'🎟️'}));}" />
               <span id="kpi-raffles" class="text-2xl sm:text-3xl font-bold leading-none">0</span>
               <div class="text-sm sm:text-lg font-bold mt-1">Rifas Activas</div>
               <div class="text-[11px] sm:text-sm opacity-80 leading-tight">Tocar para gestionar</div>
             </button>
-            <button onclick="setAdminSection('compradores')" class="relative kpi-frame p-3 sm:p-4 text-center flex flex-col items-center justify-center hover:-translate-y-0.5 transition">
+            <button onclick="setAdminSection('compradores')" class="relative kpi-frame p-3 sm:p-4 min-h-[155px] sm:min-h-[175px] text-center flex flex-col items-center justify-center hover:-translate-y-0.5 transition">
               <span id="kpi-buyers-badge" class="hidden absolute -top-2 -right-2 min-w-[24px] h-6 sm:min-w-[28px] sm:h-7 px-1.5 sm:px-2 rounded-full bg-[#C81E1E] text-white text-xs sm:text-base font-bold flex items-center justify-center border-2 border-[#111827] shadow">0</span>
               <img src="redes.svg" alt="Compradores" class="w-10 h-10 sm:w-12 sm:h-12 object-contain mb-0.5 sm:mb-1" />
               <span id="kpi-buyers" class="text-2xl sm:text-3xl font-bold leading-none">0</span>
@@ -293,14 +284,14 @@
               <div id="kpi-buyers-sub" class="text-[11px] sm:text-sm opacity-80 leading-tight">Tocar para ver pagos</div>
             </button>
 
-            <div class="kpi-frame p-3 sm:p-4 text-center flex flex-col items-center justify-center">
+            <div class="kpi-frame p-3 sm:p-4 min-h-[155px] sm:min-h-[175px] text-center flex flex-col items-center justify-center">
               <img src="pesos.svg" alt="Ventas Totales" class="w-10 h-10 sm:w-12 sm:h-12 object-contain mb-0.5 sm:mb-1" />
               <span id="kpi-sales" class="text-xl sm:text-2xl font-bold leading-none truncate">$0</span>
               <div class="text-sm sm:text-lg font-bold mt-1">Ventas Totales</div>
               <div class="text-[11px] sm:text-sm opacity-80 leading-tight">Números pagados</div>
             </div>
 
-            <button onclick="openDrawModal()" class="kpi-frame p-3 sm:p-4 text-center flex flex-col items-center justify-center hover:-translate-y-0.5 transition">
+            <button onclick="openDrawModal()" class="kpi-frame p-3 sm:p-4 min-h-[155px] sm:min-h-[175px] text-center flex flex-col items-center justify-center hover:-translate-y-0.5 transition">
               <img src="copa.svg" alt="Vendidos" class="w-10 h-10 sm:w-12 sm:h-12 object-contain mb-0.5 sm:mb-1" />
               <span id="kpi-sold" class="text-2xl sm:text-3xl font-bold leading-none">0</span>
               <div class="text-sm sm:text-lg font-bold mt-1">Vendidos</div>
@@ -311,7 +302,7 @@
           <!-- Actividad Reciente -->
           <div class="sketch-box bg-white p-3 sm:p-4">
             <div class="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
-              <h3 class="text-lg sm:text-2xl font-bold sketch-underline leading-tight">⚡ Actividad Reciente</h3>
+              <h3 class="text-lg sm:text-2xl font-bold sketch-underline leading-tight">Actividad Reciente</h3>
               <button onclick="setAdminSection('compradores')" class="text-xs sm:text-base underline text-blue-700 whitespace-nowrap shrink-0">Ver todos →</button>
             </div>
             <div id="activity-list" class="space-y-2 text-sm sm:text-lg"></div>
@@ -322,7 +313,7 @@
         <section id="sec-rifas" class="hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-              <h2 class="text-2xl sm:text-3xl font-bold sketch-underline">🎟️ Mis Rifas</h2>
+              <h2 class="text-2xl sm:text-3xl font-bold sketch-underline">Mis Rifas</h2>
             </div>
             <div class="flex items-center gap-2">
               <button onclick="loadDemoRaffle()" class="sketch-btn bg-white border-dashed px-3 py-1.5 text-lg font-bold">
@@ -353,6 +344,13 @@
           </div>
         </section>
 
+        <!-- Botón de cerrar sesión abajo en el panel de administrador -->
+        <div class="mt-auto pt-4 border-t border-dashed border-[#0212B5]/20 flex justify-center sm:justify-end">
+          <button type="button" onclick="logoutSession()" class="sketch-btn bg-[#FECACA] hover:bg-[#FCA5A5] border-[#991B1B] text-[#7F1D1D] px-5 py-2 text-base font-bold">
+            Cerrar sesión
+          </button>
+        </div>
+
       </main>
     </div>
 
@@ -365,20 +363,20 @@
           <h2 id="player-raffle-title" class="text-2xl sm:text-4xl font-bold leading-tight">Rifa Demo - Smart TV 55" 4K</h2>
           <p id="player-raffle-subtitle" class="text-base sm:text-lg text-[#0212B5]/75">Elegí tus números de la suerte · Valor: $1.000 c/u</p>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button type="button" onclick="openDrawModal()" class="admin-only sketch-btn sketch-hl-purple px-3 sm:px-4 py-1.5 text-base sm:text-lg font-bold flex items-center gap-1.5">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          <button type="button" onclick="openDrawModal()" class="admin-only sketch-btn sketch-hl-purple px-3 sm:px-4 py-2 text-sm sm:text-base font-bold sm:min-w-[140px]">
             🎲 Sortear
           </button>
-          <button type="button" onclick="openLiveModal()" class="admin-only sketch-btn sketch-hl-yellow px-3 sm:px-4 py-1.5 text-base sm:text-lg font-bold flex items-center gap-1.5">
+          <button type="button" onclick="openLiveModal()" class="admin-only sketch-btn sketch-hl-yellow px-3 sm:px-4 py-2 text-sm sm:text-base font-bold sm:min-w-[140px]">
             📡 Transmitir
           </button>
-          <button type="button" onclick="toggleBuyerPreview(true)" class="admin-only sketch-btn sketch-hl-blue px-3 sm:px-4 py-1.5 text-base sm:text-lg font-bold flex items-center gap-1.5">
-            👁️ Ver como comprador
+          <button type="button" onclick="toggleBuyerPreview(true)" class="admin-only sketch-btn sketch-hl-blue px-3 sm:px-4 py-2 text-sm sm:text-base font-bold sm:min-w-[140px]">
+            👁️ Vista comprador
           </button>
-          <button type="button" onclick="copyRaffleLink()" class="sketch-btn bg-white px-3 sm:px-4 py-1.5 text-base sm:text-lg font-bold flex items-center gap-1.5">
+          <button type="button" onclick="copyRaffleLink()" class="sketch-btn bg-white px-3 sm:px-4 py-2 text-sm sm:text-base font-bold sm:min-w-[140px]">
             🔗 Compartir
           </button>
-          <button type="button" onclick="switchMode('admin')" class="admin-only sketch-btn bg-white px-3 sm:px-4 py-1.5 text-base sm:text-lg font-bold flex items-center gap-1.5">
+          <button type="button" onclick="switchMode('admin')" class="admin-only sketch-btn bg-white px-3 sm:px-4 py-2 text-sm sm:text-base font-bold sm:min-w-[140px] col-span-2 sm:col-span-1">
             ← Volver
           </button>
         </div>
@@ -426,10 +424,10 @@
       <!-- Acciones de selección para el comprador -->
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="pickRandomNumber()" class="sketch-btn sketch-hl-purple px-4 py-1.5 text-lg font-bold flex items-center gap-1.5">
+          <button type="button" onclick="pickRandomNumber()" class="sketch-btn sketch-hl-purple px-4 py-2 text-base font-bold min-w-[130px]">
             🎲 Al azar
           </button>
-          <button type="button" id="btn-clear-selected" onclick="clearSelectedNumbers()" class="hidden sketch-btn bg-white px-4 py-1.5 text-lg font-bold text-red-700 flex items-center gap-1.5">
+          <button type="button" id="btn-clear-selected" onclick="clearSelectedNumbers()" class="hidden sketch-btn bg-white px-4 py-2 text-base font-bold text-red-700 min-w-[150px]">
             🧹 Desmarcar todo
           </button>
         </div>
@@ -501,54 +499,68 @@
         <input id="raffle-draw-date-input" type="datetime-local" class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white" />
       </label>
 
-      <!-- Datos de cobro y contacto (se cargan solos desde Mis Datos y se pueden cambiar por rifa) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-dashed border-[#0E1F5E]/30">
-        <label class="block text-lg">
-          Alias / CBU de esta rifa
-          <input id="raffle-alias-input" type="text" placeholder="Ej: veronese.damian" class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white" />
-        </label>
-        <label class="block text-lg">
-          WhatsApp de esta rifa
-          <input id="raffle-phone-input" type="tel" placeholder="+54 9 ..." class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white" />
-        </label>
+      <!-- Botón desplegable de opciones avanzadas -->
+      <div class="pt-2 border-t border-dashed border-[#0E1F5E]/30">
+        <button type="button" id="toggle-advanced-btn" onclick="toggleRaffleAdvanced()" class="sketch-btn bg-white w-full justify-between px-3.5 py-2 text-base font-bold">
+          <span>⚙️ Opciones avanzadas (cobro, portada y premios)</span>
+          <span id="toggle-advanced-arrow">▼</span>
+        </button>
       </div>
 
-      <!-- Foto de portada -->
-      <div class="space-y-2 pt-2 border-t border-dashed border-[#0E1F5E]/30">
-        <div class="flex items-center justify-between">
-          <span class="text-lg font-bold">🖼️ Foto de portada (opcional)</span>
-          <button type="button" onclick="clearCoverImage()" id="btn-clear-cover" class="hidden text-sm underline text-red-600">Quitar</button>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <label class="sketch-btn bg-white px-3 py-1.5 text-base font-bold text-center cursor-pointer shrink-0">
-            📷 Subir foto
-            <input type="file" accept="image/*" class="hidden" onchange="handleCoverUpload(this)" />
+      <div id="raffle-advanced-options" class="hidden space-y-4 pt-2">
+        <!-- Datos de cobro y contacto (se cargan solos desde Mis Datos y se pueden cambiar por rifa) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block text-base sm:text-lg">
+            Alias / CBU de esta rifa
+            <input id="raffle-alias-input" type="text" placeholder="Ej: veronese.damian" class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white" />
           </label>
-          <input id="raffle-cover-url-input" type="url" placeholder="O pegá el link de la imagen..." oninput="onCoverUrlInput(this.value)" class="flex-1 px-3 py-1.5 border-2 border-[#0E1F5E] rounded-xl bg-white text-base" />
-        </div>
-        <p class="text-xs text-[#0212B5]/70">Medida recomendada: <strong>1200 × 450 px</strong> (horizontal, o 1280 × 720 px centrado).</p>
-        <div id="raffle-cover-preview-wrap" class="hidden w-full max-h-40 overflow-hidden rounded-xl border-2 border-[#0E1F5E] cursor-grab active:cursor-grabbing touch-none select-none" title="Arrastrá con el ratón o el dedo para acomodar la imagen">
-          <img id="raffle-cover-preview" src="" alt="Vista previa portada" draggable="false" class="w-full h-40 object-cover pointer-events-none select-none" />
-        </div>
-        <!-- Control de tamaño (zoom) para portada -->
-        <div id="cover-style-controls" class="hidden text-sm bg-white p-2.5 rounded-xl border border-[#0E1F5E]/30">
-          <label class="flex flex-col gap-1 font-bold">
-            <span>Tamaño (<span id="cover-scale-label">100%</span>) · <span class="font-normal text-[#0212B5]/70">Arrastrá la foto para moverla</span></span>
-            <input id="cover-scale-input" type="range" min="100" max="200" step="5" value="100" oninput="updateCoverStyle('scale', this.value)" class="accent-[#0212B5] w-full" />
+          <label class="block text-base sm:text-lg">
+            WhatsApp de esta rifa
+            <input id="raffle-phone-input" type="tel" placeholder="+54 9 ..." class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white" />
           </label>
         </div>
-      </div>
+        <label class="block text-base sm:text-lg">
+          Correo del administrador
+          <input id="raffle-email-input" type="email" placeholder="correo@ejemplo.com" class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white" />
+        </label>
 
-      <!-- Premios (hasta 10) -->
-      <div class="space-y-2 pt-2 border-t border-dashed border-[#0E1F5E]/30">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-lg font-bold">🎁 Premios (<span id="prizes-count-label">0</span>/10)</span>
-          <button type="button" id="btn-add-prize" onclick="addPrizeField()" class="sketch-btn sketch-hl-yellow px-3 py-1 text-base font-bold">
-            + Agregar premio
-          </button>
+        <!-- Foto de portada -->
+        <div class="space-y-2 pt-2 border-t border-dashed border-[#0E1F5E]/30">
+          <div class="flex items-center justify-between">
+            <span class="text-lg font-bold">Foto de portada (opcional)</span>
+            <button type="button" onclick="clearCoverImage()" id="btn-clear-cover" class="hidden text-sm underline text-red-600">Quitar</button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <label class="sketch-btn bg-white px-3 py-1.5 text-base font-bold text-center cursor-pointer shrink-0">
+              Subir foto
+              <input type="file" accept="image/*" class="hidden" onchange="handleCoverUpload(this)" />
+            </label>
+            <input id="raffle-cover-url-input" type="url" placeholder="O pegá el link de la imagen..." oninput="onCoverUrlInput(this.value)" class="flex-1 px-3 py-1.5 border-2 border-[#0E1F5E] rounded-xl bg-white text-base" />
+          </div>
+          <p class="text-xs text-[#0212B5]/70">Medida recomendada: <strong>1200 × 450 px</strong> (horizontal, o 1280 × 720 px centrado).</p>
+          <div id="raffle-cover-preview-wrap" class="hidden w-full max-h-40 overflow-hidden rounded-xl border-2 border-[#0E1F5E] cursor-grab active:cursor-grabbing touch-none select-none" title="Arrastrá con el ratón o el dedo para acomodar la imagen">
+            <img id="raffle-cover-preview" src="" alt="Vista previa portada" draggable="false" class="w-full h-40 object-cover pointer-events-none select-none" />
+          </div>
+          <!-- Control de tamaño (zoom) para portada -->
+          <div id="cover-style-controls" class="hidden text-sm bg-white p-2.5 rounded-xl border border-[#0E1F5E]/30">
+            <label class="flex flex-col gap-1 font-bold">
+              <span>Tamaño (<span id="cover-scale-label">100%</span>) · <span class="font-normal text-[#0212B5]/70">Arrastrá la foto para moverla</span></span>
+              <input id="cover-scale-input" type="range" min="100" max="200" step="5" value="100" oninput="updateCoverStyle('scale', this.value)" class="accent-[#0212B5] w-full" />
+            </label>
+          </div>
         </div>
-        <p class="text-xs text-[#0212B5]/70">Medida recomendada para fotos de premios: <strong>600 × 600 px</strong> (cuadrada) o <strong>800 × 600 px</strong>.</p>
-        <div id="modal-prizes-list" class="space-y-2.5"></div>
+
+        <!-- Premios (hasta 10) -->
+        <div class="space-y-2 pt-2 border-t border-dashed border-[#0E1F5E]/30">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-lg font-bold">Premios (<span id="prizes-count-label">0</span>/10)</span>
+            <button type="button" id="btn-add-prize" onclick="addPrizeField()" class="sketch-btn sketch-hl-yellow px-3 py-1 text-base font-bold">
+              + Agregar premio
+            </button>
+          </div>
+          <p class="text-xs text-[#0212B5]/70">Medida recomendada para fotos de premios: <strong>600 × 600 px</strong> (cuadrada) o <strong>800 × 600 px</strong>.</p>
+          <div id="modal-prizes-list" class="space-y-2.5"></div>
+        </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-2">
@@ -585,7 +597,7 @@
   <div id="profile-modal" class="fixed inset-0 z-40 hidden bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="sketch-box bg-[#FCFBF7] w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-2xl font-bold sketch-underline">🪪 Mis Datos</h3>
+        <h3 class="text-2xl font-bold sketch-underline">Mis Datos</h3>
         <button onclick="closeModal('profile-modal')" class="text-2xl leading-none px-2">×</button>
       </div>
 
@@ -630,14 +642,26 @@
         Tu WhatsApp
         <input id="profile-phone-input" type="tel" placeholder="+54 9 ..." class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white" />
       </label>
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dashed border-[#0E1F5E]/30">
-        <button type="button" onclick="logoutSession()" class="sketch-btn bg-[#FECACA] px-4 py-1.5 text-lg font-bold text-red-900">
-          🚪 Cerrar sesión
+
+      <!-- Botón desplegable de opciones avanzadas del perfil -->
+      <div class="pt-1 border-t border-dashed border-[#0E1F5E]/30">
+        <button type="button" id="toggle-profile-advanced-btn" onclick="toggleProfileAdvanced()" class="sketch-btn bg-white w-full justify-between px-3 py-1.5 text-sm sm:text-base font-bold">
+          <span>Opciones avanzadas</span>
+          <span id="toggle-profile-advanced-arrow">▼</span>
         </button>
-        <div class="flex items-center gap-2">
-          <button onclick="closeModal('profile-modal')" class="sketch-btn bg-white px-4 py-1.5 text-lg">Cerrar</button>
+        <div id="profile-advanced-options" class="hidden mt-2 p-3 rounded-xl border border-dashed border-[#0E1F5E]/40 bg-white text-sm text-[#0E1F5E]/75">
+          Próximamente vas a poder cargar más configuraciones aquí.
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-2 border-t border-dashed border-[#0E1F5E]/30">
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="closeModal('profile-modal')" class="sketch-btn bg-white px-4 py-1.5 text-lg">Cancelar</button>
           <button onclick="saveProfile()" class="sketch-btn sketch-hl-blue px-5 py-1.5 text-lg font-bold">Guardar Datos</button>
         </div>
+        <button type="button" onclick="logoutSession()" class="sketch-btn bg-[#FECACA] px-4 py-1.5 text-lg font-bold text-red-900 w-full">
+          Cerrar sesión
+        </button>
       </div>
     </div>
   </div>
@@ -762,6 +786,7 @@
     let isAdminMode = true;
     let isBuyerPreview = false;
     let countdownInterval = null;
+    let listCountdownInterval = null;
     let draftCoverImage = '';
     let draftCoverStyle = { pos: '50% 50%', x: 50, y: 50, scale: 100, shape: 'rounded' };
     let isDraggingCover = false;
@@ -1089,41 +1114,58 @@
       const file = input.files && input.files[0];
       if (!file || !draftPrizes[idx]) return;
       try {
-        draftPrizes[idx].image = await compressImageFile(file, 640, 0.72);
+        draftPrizes[idx].image = await compressImageFile(file, 600, 0.78);
         renderModalPrizes();
       } catch (e) {
-        showToast('No se pudo cargar la foto del premio');
+        showToast('No se pudo cargar la imagen del premio');
       }
       input.value = '';
     };
+
     function createEmptyNumbers(count) {
-      const map = {};
+      const nums = {};
       for (let i = 1; i <= count; i++) {
-        const key = String(i).padStart(2, '0');
-        map[key] = { status: 'available', buyerId: null };
+        nums[String(i).padStart(2, '0')] = { status: 'available', buyerId: null };
       }
-      return map;
+      return nums;
     }
 
-    function createDemoRaffleObject() {
-      const numbers = createEmptyNumbers(50);
-      const b1 = { id: 'b1', name: 'Lucía Fernández', phone: '+54 9 362 411-2293', numbers: ['13', '14', '27'], amount: 3000, status: 'paid', createdAt: Date.now() - 3600000 };
-      const b2 = { id: 'b2', name: 'Martín Gómez', phone: '+54 9 362 455-6877', numbers: ['21', '36', '40'], amount: 3000, status: 'paid', createdAt: Date.now() - 2400000 };
-      const b3 = { id: 'b3', name: 'Sofía Ruiz', phone: '+54 9 362 444-5980', numbers: ['07', '15', '19'], amount: 3000, status: 'reserved', createdAt: Date.now() - 1200000 };
+    function purgeExpiredRaffles() {
+      const now = Date.now();
+      const TTL_24H = 24 * 60 * 60 * 1000;
+      const before = state.raffles.length;
+      state.raffles = state.raffles.filter(r => !r.drawnAt || (now - r.drawnAt) < TTL_24H);
+      if (state.raffles.length !== before) {
+        if (!state.raffles.some(r => r.id === state.activeRaffleId)) {
+          state.activeRaffleId = state.raffles.length ? state.raffles[0].id : null;
+        }
+        saveState();
+      }
+    }
 
-      b1.numbers.forEach(n => { numbers[n] = { status: 'sold', buyerId: b1.id }; });
-      b2.numbers.forEach(n => { numbers[n] = { status: 'sold', buyerId: b2.id }; });
-      b3.numbers.forEach(n => { numbers[n] = { status: 'reserved', buyerId: b3.id }; });
+    function formatRemainingShort(ms) {
+      if (ms <= 0) return '¡Ya es hora!';
+      const d = Math.floor(ms / 86400000);
+      const h = Math.floor((ms % 86400000) / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d > 0 ? d + 'd ' : ''}${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
 
-      return {
-        id: 'demo-' + Date.now(),
-        title: 'Rifa Demo - Smart TV 55" 4K',
-        price: 1000,
-        count: 50,
-        liveUrl: '',
-        numbers,
-        buyers: [b3, b2, b1]
-      };
+    function updateRaffleListTimers() {
+      const now = Date.now();
+      document.querySelectorAll('[data-draw-countdown]').forEach(el => {
+        const target = new Date(el.dataset.drawCountdown).getTime();
+        if (isNaN(target)) return;
+        const diff = target - now;
+        el.textContent = diff <= 0 ? '🎉 ¡Llegó el sorteo!' : `⏳ Falta ${formatRemainingShort(diff)}`;
+      });
+      document.querySelectorAll('[data-expire-at]').forEach(el => {
+        const exp = Number(el.dataset.expireAt);
+        const diff = exp - now;
+        el.textContent = diff <= 0 ? 'Se elimina ahora' : `Se borra en ${formatRemainingShort(diff)}`;
+      });
     }
 
     function loadState() {
@@ -1138,6 +1180,7 @@
       } catch (e) {
         console.warn('No se pudo leer localStorage:', e);
       }
+      purgeExpiredRaffles();
       if (!state.raffles.length) {
         state.activeRaffleId = null;
       } else if (!state.activeRaffleId || !state.raffles.some(r => r.id === state.activeRaffleId)) {
@@ -1327,7 +1370,7 @@
       if (headerName) headerName.textContent = pName;
       if (headerAvatar) {
         const pStyle = state.profile.avatarStyle || { pos: 'center', scale: 100, shape: 'circle' };
-        headerAvatar.className = `w-9 h-9 ${getShapeClass(pStyle.shape)} border-2 border-[#111827] sketch-hl-blue flex items-center justify-center text-xl overflow-hidden shrink-0`;
+        headerAvatar.className = `w-10 h-10 sm:w-12 sm:h-12 ${getShapeClass(pStyle.shape)} border-2 border-[#111827] sketch-hl-blue flex items-center justify-center text-xl sm:text-2xl overflow-hidden shrink-0 shadow`;
         headerAvatar.innerHTML = state.profile.avatar
           ? `<img src="${state.profile.avatar}" alt="Perfil" class="w-full h-full object-cover" style="object-position:${pStyle.pos || 'center'};transform:scale(${(Number(pStyle.scale) || 100) / 100});" />`
           : '👤';
@@ -1414,23 +1457,35 @@
           const pct = Math.round((soldCount / Math.max(1, r.count)) * 100);
           const rev = (r.buyers || []).filter(b => b.status === 'paid').reduce((s, b) => s + Number(b.amount || 0), 0);
           const isSelected = r.id === state.activeRaffleId;
+          const isDrawn = Boolean(r.drawnAt);
+          const expireAt = isDrawn ? r.drawnAt + 24 * 60 * 60 * 1000 : 0;
+          const cardCls = isDrawn
+            ? 'bg-[#FEE2E2] border-[#C81E1E] text-[#7F1D1D]'
+            : 'bg-white';
+          const statusBadge = isDrawn
+            ? '<span class="px-2 py-0.5 text-sm border border-[#991B1B] bg-[#DC2626] text-white rounded-full font-bold">Sorteada</span>'
+            : '<span class="px-2 py-0.5 text-sm border border-[#0E1F5E] rounded-full sketch-hl-green">Activa</span>';
+          const countdownHtml = isDrawn
+            ? `<div class="text-sm font-bold text-[#991B1B] mt-1">🗑️ <span data-expire-at="${expireAt}">Se borra en 24hs</span></div>`
+            : (r.drawDate ? `<div class="text-sm font-bold text-[#0212B5] mt-1" data-draw-countdown="${r.drawDate}">⏳ Calculando...</div>` : '');
           return `
-            <div class="sketch-box bg-white p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isSelected ? 'ring-2 ring-blue-500' : ''}">
+            <div class="sketch-box ${cardCls} p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isSelected ? 'ring-2 ring-blue-500' : ''}">
               <div class="min-w-0 flex-1 cursor-pointer" onclick="selectRaffle('${r.id}')">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-2xl">🎟️</span>
                   <span class="text-2xl font-bold truncate">${r.title}</span>
-                  <span class="px-2 py-0.5 text-sm border border-[#0E1F5E] rounded-full sketch-hl-green">Activa</span>
+                  ${statusBadge}
                   ${isSelected ? '<span class="px-2 py-0.5 text-sm border border-[#0E1F5E] rounded-full sketch-hl-blue">Seleccionada</span>' : ''}
                 </div>
                 <div class="flex items-center gap-3 mt-2 text-base">
                   <span>${soldCount} / ${r.count}</span>
                   <div class="flex-1 max-w-[200px] h-3 border border-[#0E1F5E] rounded-full bg-slate-100 overflow-hidden">
-                    <div class="h-full bg-emerald-400" style="width:${pct}%"></div>
+                    <div class="h-full ${isDrawn ? 'bg-red-500' : 'bg-emerald-400'}" style="width:${pct}%"></div>
                   </div>
                   <span class="font-bold">${pct}%</span>
                   <span class="font-bold">${formatMoney(rev)}</span>
                 </div>
+                ${countdownHtml}
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <button onclick="openRaffleStore('${r.id}')" class="sketch-btn sketch-hl-green px-3 py-1.5 text-lg font-bold" title="Abrir tienda y bolillas">
@@ -1442,76 +1497,41 @@
             </div>
           `;
         }).join('');
-      }
-
-      // Lista Compradores
-      const buyersLabel = document.getElementById('buyers-raffle-label');
-      if (buyersLabel) buyersLabel.textContent = active ? active.title : 'Sin rifa seleccionada';
-      const buyersEl = document.getElementById('buyers-list');
-      if (!buyers.length) {
-        buyersEl.innerHTML = '<div class="py-6 text-center text-xl text-[#0E1F5E]/60">No hay compradores todavía en esta rifa.</div>';
-      } else {
-        buyersEl.innerHTML = buyers.map(b => {
-          const cleanPhone = String(b.phone || '').replace(/\D/g, '');
-          const waMsg = encodeURIComponent(`Hola ${b.name}, te escribo por tus números ${b.numbers.join(', ')} de "${active ? active.title : ''}" (${b.status === 'paid' ? 'PAGADO' : 'PENDIENTE'}).`);
-          const waUrl = cleanPhone ? `https://wa.me/${cleanPhone}?text=${waMsg}` : '#';
-          return `
-            <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-2xl font-bold">${b.name}</span>
-                  <span class="px-2.5 py-0.5 text-sm border border-[#0E1F5E] rounded-full ${b.status === 'paid' ? 'sketch-hl-green' : 'sketch-hl-yellow'}">
-                    ${b.status === 'paid' ? 'Pagado' : 'Pendiente'}
-                  </span>
-                </div>
-                <div class="text-base text-[#0E1F5E]/80">
-                  N°: ${b.numbers.join(', ')} · ${formatMoney(b.amount)} · ${b.phone || 'Sin tel.'}
-                </div>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
-                ${cleanPhone ? `<a href="${waUrl}" target="_blank" rel="noopener" class="sketch-btn bg-white px-3 py-1.5 text-lg" title="WhatsApp">💬</a>` : ''}
-                ${b.status !== 'paid' ? `<button onclick="confirmBuyer('${b.id}')" class="sketch-btn sketch-hl-green px-3 py-1.5 text-lg font-bold">✓ Confirmar</button>` : ''}
-                <button onclick="releaseBuyer('${b.id}')" class="sketch-btn bg-white px-3 py-1.5 text-lg">Liberar</button>
-              </div>
-            </div>
-          `;
-        }).join('');
+        updateRaffleListTimers();
+        if (!listCountdownInterval) {
+          listCountdownInterval = setInterval(() => {
+            purgeExpiredRaffles();
+            updateRaffleListTimers();
+          }, 1000);
+        }
       }
     }
 
     // ===================================================
-    // TIENDA / GRILLA DE BOLILLAS
+    // RENDERIZADO DE LA TIENDA / BOLILLAS (VISTA JUGADOR)
     // ===================================================
-    function renderPlayerGrid() {
+    window.renderPlayerGrid = function() {
       const r = getActiveRaffle();
       if (!r) return;
-      document.querySelectorAll('.admin-only').forEach(el => {
-        el.classList.toggle('hidden', !isAdminMode || isBuyerPreview);
-      });
-      document.getElementById('player-raffle-title').textContent = r.title;
-      document.getElementById('player-raffle-subtitle').textContent = `Elegí tus números de la suerte · Valor: ${formatMoney(r.price)} c/u`;
+
+      const titleEl = document.getElementById('player-raffle-title');
+      const subtitleEl = document.getElementById('player-raffle-subtitle');
+      if (titleEl) titleEl.textContent = r.title || 'Rifa';
+      if (subtitleEl) subtitleEl.textContent = `Elegí tus números de la suerte · Valor: ${formatMoney(r.price)} c/u`;
 
       updateDrawCountdown(r);
 
-      // Mostrar botón "Ver en vivo" si el organizador cargó un link de transmisión
       const liveBanner = document.getElementById('player-live-banner');
-      if (liveBanner) {
-        liveBanner.classList.toggle('hidden', !(r.liveUrl && r.liveUrl.trim()));
-      }
+      if (liveBanner) liveBanner.classList.toggle('hidden', !r.liveUrl);
 
-      // Mostrar portada y premios en la tienda
       const coverBox = document.getElementById('player-cover-box');
       const coverImg = document.getElementById('player-cover-img');
       if (coverBox && coverImg) {
         if (r.coverImage) {
-          const cStyle = r.coverStyle || { pos: 'center', scale: 100, shape: 'rounded' };
           coverImg.src = r.coverImage;
-          coverImg.className = `w-full max-h-64 object-cover`;
-          applyImageStyle(coverImg, cStyle);
-          coverBox.className = `sketch-box bg-white overflow-hidden ${getShapeClass(cStyle.shape)}`;
+          applyImageStyle(coverImg, r.coverStyle);
           coverBox.classList.remove('hidden');
         } else {
-          coverImg.src = '';
           coverBox.classList.add('hidden');
         }
       }
@@ -1570,90 +1590,6 @@
       const clearBtn = document.getElementById('btn-clear-selected');
       if (clearBtn) {
         clearBtn.classList.toggle('hidden', selectedNumbers.length === 0);
-      }
-    }
-
-    function updateDrawCountdown(r) {
-      const box = document.getElementById('draw-countdown-box');
-      const timerEl = document.getElementById('draw-countdown-timer');
-      if (!box || !timerEl) return;
-
-      if (countdownInterval) {
-        clearInterval(countdownInterval);
-        countdownInterval = null;
-      }
-
-      if (!r || !r.drawDate) {
-        box.classList.add('hidden');
-        return;
-      }
-
-      const targetTime = new Date(r.drawDate).getTime();
-      if (isNaN(targetTime)) {
-        box.classList.add('hidden');
-        return;
-      }
-
-      box.classList.remove('hidden');
-
-      const tick = () => {
-        const diff = targetTime - Date.now();
-        if (diff <= 0) {
-          timerEl.textContent = '🎉 ¡Llegó el momento del sorteo!';
-          if (countdownInterval) {
-            clearInterval(countdownInterval);
-            countdownInterval = null;
-          }
-          return;
-        }
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-        const mins = Math.floor((diff / (1000 * 60)) % 60);
-        const secs = Math.floor((diff / 1000) % 60);
-        const pad = n => String(n).padStart(2, '0');
-        timerEl.textContent = `${days > 0 ? days + 'd ' : ''}${pad(hours)}h : ${pad(mins)}m : ${pad(secs)}s`;
-      };
-
-      tick();
-      countdownInterval = setInterval(tick, 1000);
-    }
-
-    window.toggleNumber = function(num) {
-      if (selectedNumbers.includes(num)) {
-        selectedNumbers = selectedNumbers.filter(n => n !== num);
-      } else {
-        selectedNumbers.push(num);
-        selectedNumbers.sort((a, b) => Number(a) - Number(b));
-      }
-      renderPlayerGrid();
-    };
-
-    window.pickRandomNumber = function() {
-      const r = getActiveRaffle();
-      if (!r || !r.numbers) return;
-      const available = Object.entries(r.numbers)
-        .filter(([num, info]) => info.status === 'available' && !selectedNumbers.includes(num))
-        .map(([num]) => num);
-      if (!available.length) {
-        return showToast('No quedan más números libres para elegir');
-      }
-      const chosen = available[Math.floor(Math.random() * available.length)];
-      selectedNumbers.push(chosen);
-      selectedNumbers.sort((a, b) => Number(a) - Number(b));
-      renderPlayerGrid();
-      showToast(`🎲 ¡Se eligió el N° ${chosen} al azar!`);
-    };
-
-    window.clearSelectedNumbers = function() {
-      if (!selectedNumbers.length) return;
-      selectedNumbers = [];
-      renderPlayerGrid();
-      showToast('🧹 Se desmarcaron todos los números');
-    };
-    window.onAdminNumStatusChange = function(status) {
-      const fields = document.getElementById('admin-num-buyer-fields');
-      if (fields) {
-        fields.classList.toggle('hidden', status === 'available');
       }
     };
 
@@ -1961,21 +1897,13 @@
       renderAll();
     };
 
-    window.openRaffleStore = function(id) {
-      state.activeRaffleId = id;
-      selectedNumbers = [];
-      saveState();
-      switchMode('player');
-    };
-
-    window.loadDemoRaffle = function() {
-      const demo = createDemoRaffleObject();
-      state.raffles.unshift(demo);
-      state.activeRaffleId = demo.id;
-      selectedNumbers = [];
-      saveState();
-      renderAll();
-      showToast('Rifa Demo cargada');
+    window.toggleRaffleAdvanced = function(forceOpen) {
+      const box = document.getElementById('raffle-advanced-options');
+      const arrow = document.getElementById('toggle-advanced-arrow');
+      if (!box) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !shouldOpen);
+      if (arrow) arrow.textContent = shouldOpen ? '▲' : '▼';
     };
 
     window.openNewRaffleModal = function() {
@@ -1987,12 +1915,15 @@
       document.getElementById('raffle-draw-date-input').value = '';
       document.getElementById('raffle-alias-input').value = state.profile.alias || '';
       document.getElementById('raffle-phone-input').value = state.profile.phone || '';
+      const emailIn = document.getElementById('raffle-email-input');
+      if (emailIn) emailIn.value = state.profile.email || '';
       draftCoverImage = '';
       draftCoverStyle = { pos: 'center', scale: 100, shape: 'rounded' };
       document.getElementById('raffle-cover-url-input').value = '';
       updateCoverPreview();
       draftPrizes = [];
       renderModalPrizes();
+      toggleRaffleAdvanced(false);
       document.getElementById('raffle-modal').classList.remove('hidden');
     };
 
@@ -2007,12 +1938,15 @@
       document.getElementById('raffle-draw-date-input').value = r.drawDate || '';
       document.getElementById('raffle-alias-input').value = r.alias || state.profile.alias || '';
       document.getElementById('raffle-phone-input').value = r.phone || state.profile.phone || '';
+      const emailIn = document.getElementById('raffle-email-input');
+      if (emailIn) emailIn.value = r.email || state.profile.email || '';
       draftCoverImage = r.coverImage || '';
       draftCoverStyle = r.coverStyle ? { ...r.coverStyle } : { pos: 'center', scale: 100, shape: 'rounded' };
       document.getElementById('raffle-cover-url-input').value = (draftCoverImage && !draftCoverImage.startsWith('data:')) ? draftCoverImage : '';
       updateCoverPreview();
       draftPrizes = Array.isArray(r.prizes) ? r.prizes.map(p => ({ name: p.name || '', image: p.image || '', pos: p.pos || 'center', scale: p.scale || 100, shape: p.shape || 'rounded' })) : [];
       renderModalPrizes();
+      toggleRaffleAdvanced(false);
       document.getElementById('raffle-modal').classList.remove('hidden');
     };
 
@@ -2024,6 +1958,7 @@
       const drawDate = document.getElementById('raffle-draw-date-input').value || '';
       const alias = document.getElementById('raffle-alias-input').value.trim() || state.profile.alias || '';
       const phone = document.getElementById('raffle-phone-input').value.trim() || state.profile.phone || '';
+      const email = (document.getElementById('raffle-email-input')?.value || '').trim() || state.profile.email || '';
       const cleanPrizes = draftPrizes.slice(0, 10).map(p => ({
         name: (p.name || '').trim(),
         image: p.image || '',
@@ -2041,6 +1976,7 @@
           r.drawDate = drawDate;
           r.alias = alias;
           r.phone = phone;
+          r.email = email;
           r.coverImage = draftCoverImage || '';
           r.coverStyle = { ...draftCoverStyle };
           r.prizes = cleanPrizes;
@@ -2062,10 +1998,12 @@
           drawDate,
           alias,
           phone,
+          email,
           coverImage: draftCoverImage || '',
           coverStyle: { ...draftCoverStyle },
           prizes: cleanPrizes,
           liveUrl: '',
+          drawnAt: null,
           numbers: createEmptyNumbers(count),
           buyers: []
         };
@@ -2248,7 +2186,17 @@
       if (aliasInput) aliasInput.value = p.alias || '';
       if (phoneInput) phoneInput.value = p.phone || '';
       updateProfileAvatarPreview();
+      toggleProfileAdvanced(false);
       document.getElementById('profile-modal').classList.remove('hidden');
+    };
+
+    window.toggleProfileAdvanced = function(forceOpen) {
+      const box = document.getElementById('profile-advanced-options');
+      const arrow = document.getElementById('toggle-profile-advanced-arrow');
+      if (!box) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !shouldOpen);
+      if (arrow) arrow.textContent = shouldOpen ? '▲' : '▼';
     };
 
     window.saveProfile = function() {
@@ -2521,6 +2469,11 @@
           buyerName
         });
         drawSession.currentIdx++;
+        if (drawSession.currentIdx >= drawSession.prizes.length) {
+          r.drawnAt = Date.now();
+          saveState();
+          renderAll();
+        }
         drawSession.isSpinning = false;
         updateDrawModalUI();
         showToast(`🎉 ¡Ganador del ${currentPrize.order}° Premio: N° ${pick} (${buyerName})!`);
