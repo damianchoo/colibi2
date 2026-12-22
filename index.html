@@ -3,232 +3,149 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Colibrí de la Suerte — Sorteos de Rifa</title>
+  <title>Colibrí de la Suerte — Plataforma de Sorteos</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --pen-blue: #0212b5;
-      --pen-blue-light: #0054a0;
-      --paper-bg: #fdfcf8;
-      --ink-border: #1e293b;
-      --sketch-green: #1e7e34;
-      --sketch-red: #c81e1e;
-      --sketch-gray: #555555;
+      --brand: #0212b5;
+      --brand-light: #e8ecff;
+      --surface: #ffffff;
+      --bg: #f8fafc;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
-      font-family: 'Merriweather', Georgia, serif;
-      background-color: var(--paper-bg);
-      color: var(--pen-blue);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
       margin: 0;
       min-height: 100vh;
     }
 
-    .font-hand {
-      font-family: 'Patrick Hand', 'Caveat', cursive;
+    /* Tarjeta moderna con sutil acento del marco ilustrado */
+    .card-modern {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.03);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
-    .font-script {
-      font-family: 'Caveat', cursive;
+    .card-modern:hover {
+      box-shadow: 0 6px 24px rgba(2, 18, 181, 0.07);
     }
 
-    /* Fondo realista de hoja rayada de cuaderno con espirales */
-    .notebook-bg {
-      background-color: #fbfaf5;
-      background-image:
-        linear-gradient(90deg, transparent 78px, #e11d48 78px, #e11d48 80px, transparent 80px),
-        repeating-linear-gradient(
-          to bottom,
-          transparent 0px,
-          transparent 31px,
-          #7aa7d9 31px,
-          #7aa7d9 33px
-        );
+    .card-sketch-accent {
       position: relative;
-      overflow-x: hidden;
+      background-color: #fff;
+      background-image: url('./cuadro.svg');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      border: 1px solid #cbd5e1;
+      border-radius: 1.25rem;
     }
 
-    @media (max-width: 640px) {
-      .notebook-bg {
-        background-image:
-          linear-gradient(90deg, transparent 36px, #e11d48 36px, #e11d48 38px, transparent 38px),
-          repeating-linear-gradient(
-            to bottom,
-            transparent 0px,
-            transparent 31px,
-            #7aa7d9 31px,
-            #7aa7d9 33px
-          );
-      }
-    }
-
-    .spiral-column {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: 58px;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-around;
-      padding: 12px 0;
-      pointer-events: none;
-    }
-
-    @media (max-width: 640px) {
-      .spiral-column {
-        width: 28px;
-      }
-    }
-
-    .spiral-ring {
-      position: relative;
-      width: 100%;
-      height: 22px;
-      display: flex;
+    /* Botones modernos con estados interactivos */
+    .btn {
+      display: inline-flex;
       align-items: center;
-    }
-
-    .spiral-ring::before {
-      content: '';
-      position: absolute;
-      left: -6px;
-      width: 44px;
-      height: 12px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #1e293b 0%, #94a3b8 35%, #0f172a 75%, #334155 100%);
-      box-shadow: 2px 3px 4px rgba(0,0,0,0.35);
-      transform: rotate(-8deg);
-    }
-
-    .spiral-ring::after {
-      content: '';
-      position: absolute;
-      left: 32px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #0f172a;
-      box-shadow: inset 1px 2px 3px rgba(0,0,0,0.85), 0 0 0 2px #e2e8f0;
-    }
-
-    @media (max-width: 640px) {
-      .spiral-ring::before {
-        width: 24px;
-        height: 9px;
-      }
-      .spiral-ring::after {
-        left: 16px;
-        width: 10px;
-        height: 10px;
-      }
-    }
-
-    /* Bordes y sombras dibujadas a mano */
-    .sketch-card {
-      background: #fdfcf8;
-      border: 2px solid var(--ink-border);
-      border-radius: 16px;
-      box-shadow: 3px 4px 0 rgba(2, 18, 181, 0.08);
-    }
-
-    .sketch-stat-card {
-      background-color: #fdfcf8;
-      background-image: url('./cuadro.svg');
-      background-size: 100% 100%;
-      background-repeat: no-repeat;
-      border: 2px solid var(--pen-blue);
-      border-radius: 18px 22px 16px 20px / 20px 16px 22px 18px;
-      position: relative;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .sketch-stat-card::after {
-      content: '';
-      position: absolute;
-      inset: 3px;
-      border: 1px solid rgba(2, 18, 181, 0.25);
-      border-radius: 15px 19px 14px 17px / 17px 14px 19px 15px;
-      pointer-events: none;
-    }
-
-    .sketch-stat-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 4px 6px 0 rgba(2, 18, 181, 0.12);
-    }
-
-    .sketch-btn {
-      background-image: url('./cuadro.svg');
-      background-size: 100% 100%;
-      background-repeat: no-repeat;
-      border: 2px solid var(--ink-border);
-      border-radius: 12px;
-      font-weight: 700;
-      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      justify-content: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      border-radius: 0.875rem;
+      transition: all 0.15s ease;
       cursor: pointer;
     }
 
-    .sketch-btn:active {
-      transform: translateY(1px);
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
     }
 
-    .sketch-btn-blue {
-      background: #e6ebff;
-      border-color: var(--pen-blue);
-      color: var(--pen-blue);
-      box-shadow: 2px 3px 0 rgba(2, 18, 181, 0.15);
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
-    .sketch-btn-blue:hover {
-      background: #d5ddff;
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(2, 18, 181, 0.22);
     }
 
-    .sketch-btn-green {
-      background: #e8f7ec;
-      border-color: var(--sketch-green);
-      color: var(--sketch-green);
+    .btn-primary:hover:not(:disabled) {
+      background: #010e8f;
     }
 
-    .sketch-btn-green:hover {
-      background: #d3f0db;
+    .btn-soft {
+      background: var(--brand-light);
+      color: var(--brand);
     }
 
-    .sketch-btn-red {
-      background: #ffe0e0;
-      border-color: var(--sketch-red);
-      color: #8b0000;
+    .btn-soft:hover:not(:disabled) {
+      background: #d8e0ff;
     }
 
-    .sketch-btn-red:hover {
-      background: #ffcccc;
-    }
-
-    .sketch-input {
-      width: 100%;
-      padding: 10px 14px;
-      border: 2px solid #1e3a5f;
-      border-radius: 10px;
+    .btn-outline {
       background: #fff;
-      color: #0f172a;
-      outline: none;
-      font-family: 'Merriweather', Georgia, serif;
-      font-size: 0.92rem;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
     }
 
-    .sketch-input:focus {
-      border-color: var(--pen-blue);
+    .btn-outline:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.75rem;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-icon:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+
+    .btn-icon:active {
+      transform: scale(0.95);
+    }
+
+    .input-modern {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.75rem;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-modern:focus {
+      border-color: var(--brand);
       box-shadow: 0 0 0 3px rgba(2, 18, 181, 0.12);
     }
 
-    /* Grilla de números de rifa */
+    /* Bolillas de números de rifa */
     .number-ball {
       position: relative;
       width: 52px;
@@ -236,31 +153,33 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 50%;
+      border-radius: 9999px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.12s ease, background-color 0.15s ease;
+      transition: transform 0.14s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .number-ball:hover:not(.disabled) {
-      transform: scale(1.08);
+      transform: translateY(-2px) scale(1.06);
+      box-shadow: 0 6px 14px rgba(2, 18, 181, 0.16);
     }
 
     .number-ball.available {
       background: #fff;
-      color: var(--pen-blue);
+      color: var(--brand);
     }
 
     .number-ball.selected {
-      background: #0212b5;
+      background: var(--brand);
       color: #fff;
+      box-shadow: 0 4px 12px rgba(2, 18, 181, 0.35);
     }
 
     .number-ball.reserved {
-      background: #e2e8f0;
-      color: #475569;
+      background: #fef3c7;
+      color: #92400e;
       cursor: not-allowed;
     }
 
@@ -270,26 +189,25 @@
       cursor: not-allowed;
     }
 
-    .number-ball img.ring,
-    .number-ball svg.ring {
+    .number-ball img.ring {
       position: absolute;
-      inset: -3px;
-      width: calc(100% + 6px);
-      height: calc(100% + 6px);
+      inset: -2px;
+      width: calc(100% + 4px);
+      height: calc(100% + 4px);
       pointer-events: none;
+      opacity: 0.9;
     }
 
     .number-ball span {
       position: relative;
       z-index: 1;
       line-height: 1;
-      display: block;
     }
 
-    /* Confeti / animación de sorteo */
+    /* Animaciones de sorteo */
     @keyframes spinPulse {
-      0%, 100% { transform: scale(1) rotate(-1deg); }
-      50% { transform: scale(1.06) rotate(1deg); }
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      50% { transform: scale(1.06) rotate(2deg); }
     }
 
     .draw-spinning {
@@ -298,7 +216,7 @@
 
     @keyframes confettiFall {
       0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(380px) rotate(540deg); opacity: 0; }
+      100% { transform: translateY(420px) rotate(540deg); opacity: 0; }
     }
 
     .confetti-piece {
@@ -310,797 +228,854 @@
       animation: confettiFall 2.4s ease-out forwards;
       pointer-events: none;
     }
-
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 999px;
-    }
   </style>
 </head>
 <body>
 
-  <!-- Contenedor raíz de la app -->
   <div id="app" class="min-h-screen w-full"></div>
-
-  <!-- Contenedor de toasts / notificaciones sin usar alert() -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
-
-  <!-- Contenedor de modales -->
   <div id="modal-root"></div>
 
   <script>
     // =========================================================================
-    // ICONOS SVG: USA TUS ARCHIVOS ORIGINALES (./*.svg)
-    // Si un archivo aún no está en la carpeta al abrir Preview, onerror carga
-    // un respaldo vectorial prolijo para no mostrar imagen rota.
+    // 1. RECURSOS GRÁFICOS ORIGINALES (SVG)
     // =========================================================================
-    const FALLBACK_URIS = {
-      logocolibri: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 215"><text x="130" y="115" text-anchor="middle" fill="#0212b5" font-family="Georgia,serif" font-weight="700" font-size="44">Colibrí</text><text x="130" y="150" text-anchor="middle" fill="#0212b5" font-family="Georgia,serif" font-weight="700" font-size="24">de la Suerte</text></svg>`),
-      ticket: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44" fill="none"><g transform="rotate(-12 32 22)"><path d="M6 8 H58 V16 C54 16 54 28 58 28 V36 H6 V28 C10 28 10 16 6 16 Z" stroke="#0212b5" stroke-width="2.8" fill="#eef2ff"/><polygon points="32,14 34.8,19.8 41,20.5 36.4,24.8 37.6,31 32,27.8 26.4,31 27.6,24.8 23,20.5 29.2,19.8" fill="#0212b5"/></g></svg>`),
-      pesos: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" fill="none"><path d="M22 14 L18 7 H38 L34 14 Z" stroke="#0212b5" stroke-width="2.4" fill="#dbeafe" stroke-linejoin="round"/><path d="M21 15 C12 22, 10 34, 14 44 C17 49, 39 49, 42 44 C46 34, 44 22, 35 15 Z" stroke="#0212b5" stroke-width="2.6" fill="#eef2ff" stroke-linejoin="round"/><path d="M20 15 H36" stroke="#0212b5" stroke-width="3" stroke-linecap="round"/><text x="28" y="38" text-anchor="middle" fill="#0212b5" font-family="Georgia,serif" font-weight="900" font-size="22">$</text></svg>`),
-      redes: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" fill="none"><circle cx="24" cy="14" r="8" stroke="#0212b5" stroke-width="2.6" fill="#dbeafe"/><path d="M10 40 C10 29, 38 29, 38 40 Z" stroke="#0212b5" stroke-width="2.6" fill="#dbeafe"/><circle cx="42" cy="17" r="6.5" stroke="#0212b5" stroke-width="2.4" fill="#eff6ff"/><path d="M32 40 C32 31, 54 31, 54 40 Z" stroke="#0212b5" stroke-width="2.4" fill="#eff6ff"/></svg>`),
-      copa: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" fill="none"><path d="M16 10 H40 V22 C40 31, 34 36, 28 36 C22 36, 16 31, 16 22 Z" stroke="#0212b5" stroke-width="2.6" fill="#eef2ff"/><path d="M24 36 V43 M32 36 V43 M18 44 H38 V49 H18 Z" stroke="#0212b5" stroke-width="2.5" fill="#dbeafe"/><polygon points="28,16 30,20.5 34.8,21 31.2,24.2 32.2,29 28,26.5 23.8,29 24.8,24.2 21.2,21 26,20.5" fill="#0212b5"/></svg>`),
-      dado: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><rect x="6" y="6" width="36" height="36" rx="8" stroke="#0212b5" stroke-width="3" fill="#eef2ff"/><circle cx="16" cy="16" r="3" fill="#0212b5"/><circle cx="32" cy="16" r="3" fill="#0212b5"/><circle cx="24" cy="24" r="3" fill="#0212b5"/><circle cx="16" cy="32" r="3" fill="#0212b5"/><circle cx="32" cy="32" r="3" fill="#0212b5"/></svg>`),
-      aceptar: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M6 25 L18 37 L42 10" stroke="#1e7e34" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`),
-      ajustes: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M20 5 H28 L29.5 11 L34.5 13 L39.5 9.5 L44 15 L40.5 20 L42 25 L47 27 L45 35 L39 35 L36 39 L38.5 44.5 L31.5 47.5 L28 42.5 L22 42.5 L18.5 47.5 L11.5 44.5 L14 39 L10.5 35 L4.5 35 L2.5 27 L7.5 25 L9 20 L5.5 15 L10 9.5 L15 13 L20 11 Z" fill="#6b7280" stroke="#111827" stroke-width="2.4"/><circle cx="24" cy="25" r="8.5" fill="#fdfcf8" stroke="#111827" stroke-width="2.6"/></svg>`),
-      atras: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44" fill="none"><path d="M22 6 L6 22 L22 38 V28 H42 V16 H22 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.6"/></svg>`),
-      cerrar: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><path d="M10 10 L38 38 M38 10 L10 38" stroke="#b91c1c" stroke-width="7.5" stroke-linecap="round"/></svg>`),
-      circulo: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="32" rx="28" ry="27" stroke="#0212b5" stroke-width="3"/><ellipse cx="32.5" cy="31.5" rx="26.5" ry="28" stroke="#0212b5" stroke-width="1.8" opacity="0.7" transform="rotate(14 32 32)"/></svg>`)
+    const SVG_ASSETS = {
+      logo: './logocolibri(1).svg',
+      ticket: './ticket.svg',
+      pesos: './pesos.svg',
+      trophy: './copa.svg',
+      dado: './dado.svg',
+      redes: './redes.svg',
+      aceptar: './aceptar.svg',
+      ajustes: './ajustes.svg',
+      atras: './atras.svg',
+      cerrar: './cerrar.svg',
+      circulo: './circulo.svg',
+      cuadro: './cuadro.svg'
     };
 
-    function assetImg(src, fallbackKey, cls = 'w-6 h-6', alt = '') {
-      const fb = FALLBACK_URIS[fallbackKey] || '';
-      return `<img src="${src}" alt="${alt}" class="${cls} object-contain" onerror="this.onerror=null; this.src='${fb}';" />`;
-    }
+    const imgIcon = (key, cls = 'w-6 h-6', alt = '') =>
+      `<img src="${SVG_ASSETS[key]}" alt="${alt || key}" class="${cls} object-contain shrink-0" onerror="this.style.opacity='0.25'" />`;
 
     const SVG_ICONS = {
-      colibriLogo: (cls = 'w-44 h-auto') => assetImg('./logocolibri(1).svg', 'logocolibri', cls, 'Colibrí de la Suerte'),
-      ticket: (cls = 'w-10 h-10') => assetImg('./ticket.svg', 'ticket', cls, 'Ticket'),
-      people: (cls = 'w-10 h-10') => assetImg('./redes.svg', 'redes', cls, 'Compradores'),
-      moneyBag: (cls = 'w-10 h-10') => assetImg('./pesos.svg', 'pesos', cls, 'Finanzas'),
-      trophy: (cls = 'w-10 h-10') => assetImg('./copa.svg', 'copa', cls, 'Vendidos'),
-      dado: (cls = 'w-5 h-5') => assetImg('./dado.svg', 'dado', cls, 'Sorteo'),
-      aceptar: (cls = 'w-5 h-5') => assetImg('./aceptar.svg', 'aceptar', cls, 'Aceptar'),
-      ajustes: (cls = 'w-5 h-5') => assetImg('./ajustes.svg', 'ajustes', cls, 'Ajustes'),
-      atras: (cls = 'w-5 h-5') => assetImg('./atras.svg', 'atras', cls, 'Atrás'),
-      cerrar: (cls = 'w-5 h-5') => assetImg('./cerrar.svg', 'cerrar', cls, 'Cerrar'),
-      circulo: (cls = 'ring') => assetImg('./circulo.svg', 'circulo', `${cls} pointer-events-none`, ''),
-      pencil: (cls = 'w-4 h-4') => `
-        <svg viewBox="0 0 24 24" class="${cls}" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-        </svg>
-      `,
-      trash: (cls = 'w-4 h-4') => `
-        <svg viewBox="0 0 24 24" class="${cls}" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-        </svg>
-      `,
-      cart: (cls = 'w-4 h-4') => `
-        <svg viewBox="0 0 24 24" class="${cls}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-        </svg>
-      `
+      logo: (cls = 'w-10 h-10') => imgIcon('logo', cls, 'Colibrí de la Suerte'),
+      ticket: (cls = 'w-6 h-6') => imgIcon('ticket', cls, 'Ticket'),
+      pesos: (cls = 'w-6 h-6') => imgIcon('pesos', cls, 'Pesos'),
+      trophy: (cls = 'w-6 h-6') => imgIcon('trophy', cls, 'Copa'),
+      dado: (cls = 'w-6 h-6') => imgIcon('dado', cls, 'Dado'),
+      redes: (cls = 'w-6 h-6') => imgIcon('redes', cls, 'Compradores'),
+      aceptar: (cls = 'w-5 h-5') => imgIcon('aceptar', cls, 'Aceptar'),
+      ajustes: (cls = 'w-5 h-5') => imgIcon('ajustes', cls, 'Ajustes'),
+      atras: (cls = 'w-5 h-5') => imgIcon('atras', cls, 'Atrás'),
+      cerrar: (cls = 'w-5 h-5') => imgIcon('cerrar', cls, 'Cerrar'),
+      circulo: (cls = 'w-full h-full') => imgIcon('circulo', cls, 'Círculo'),
+      cuadro: (cls = 'w-6 h-6') => imgIcon('cuadro', cls, 'Cuadro')
     };
 
     // =========================================================================
-    // ESTADO GLOBAL Y PERSISTENCIA EN LOCALSTORAGE
+    // 2. ESTADO GLOBAL Y PERSISTENCIA
     // =========================================================================
-    const STORAGE_KEY = 'colibri_suerte_state_v1';
+    const STORAGE_KEY = 'colibri_suerte_state_v3';
 
-    function getDefaultState() {
-      const now = Date.now();
-      return {
-        isLoggedIn: false,
-        authTab: 'login',
-        user: {
-          name: 'damian Veronese',
-          email: 'damian@colibridelasuerte.com',
-          avatar: 'https://placehold.co/96x96/1e293b/ffffff?text=DV'
-        },
-        currentView: 'dashboard', // dashboard | raffles | buyers | store | draw
-        selectedRaffleId: 'demo-1',
-        storeSelectedNumbers: [],
-        raffles: [
-          {
-            id: 'demo-1',
-            title: 'Rifa Demo - Smart TV 55" 4K',
-            price: 1000,
-            totalNumbers: 50,
-            drawDate: new Date(now + 5 * 86400000).toISOString().slice(0, 16),
-            alias: 'colibri.suerte.mp',
-            prizes: ['Smart TV 55" 4K', 'Parlante Bluetooth', 'Voucher $25.000'],
-            status: 'activa', // activa | sorteada
-            drawnAt: null,
-            deleteAt: null,
-            winners: []
-          },
-          {
-            id: 'demo-2',
-            title: 'Rifa Demo - Moto 110cc 0KM',
-            price: 2500,
-            totalNumbers: 50,
-            drawDate: new Date(now + 10 * 86400000).toISOString().slice(0, 16),
-            alias: 'colibri.moto.mp',
-            prizes: ['Moto 110cc 0KM', 'Casco Integral', 'Kit de Herramientas'],
-            status: 'activa',
-            drawnAt: null,
-            deleteAt: null,
-            winners: []
-          },
-          {
-            id: 'demo-3',
-            title: 'Rifa Demo - Notebook Gamer',
-            price: 1500,
-            totalNumbers: 50,
-            drawDate: new Date(now - 3600000).toISOString().slice(0, 16),
-            alias: 'colibri.pc.mp',
-            prizes: ['Notebook Gamer RTX', 'Mouse Inalámbrico'],
-            status: 'sorteada',
-            drawnAt: now - 3600000,
-            deleteAt: now + 23 * 3600000 + 48 * 60000 + 31000,
-            winners: [
-              { prizeIndex: 2, prizeName: 'Mouse Inalámbrico', number: 12, buyerName: 'Sofía Gómez' },
-              { prizeIndex: 1, prizeName: 'Notebook Gamer RTX', number: 7, buyerName: 'Lucas Fernández' }
-            ]
-          }
-        ],
-        buyers: [
-          {
-            id: 'b-1',
-            raffleId: 'demo-1',
-            name: 'Lucas Fernández',
-            phone: '+54 9 362 4551122',
-            numbers: [3, 7, 15],
-            status: 'pagado',
-            createdAt: now - 7200000
-          },
-          {
-            id: 'b-2',
-            raffleId: 'demo-1',
-            name: 'Sofía Gómez',
-            phone: '+54 9 362 4993344',
-            numbers: [12, 24, 38],
-            status: 'pagado',
-            createdAt: now - 5400000
-          },
-          {
-            id: 'b-3',
-            raffleId: 'demo-1',
-            name: 'Martín Pérez',
-            phone: '+54 9 362 4118877',
-            numbers: [9, 19],
-            status: 'reservado',
-            createdAt: now - 1800000
-          },
-          {
-            id: 'b-4',
-            raffleId: 'demo-3',
-            name: 'Lucas Fernández',
-            phone: '+54 9 362 4551122',
-            numbers: [7, 18, 22],
-            status: 'pagado',
-            createdAt: now - 9000000
-          },
-          {
-            id: 'b-5',
-            raffleId: 'demo-3',
-            name: 'Sofía Gómez',
-            phone: '+54 9 362 4993344',
-            numbers: [12, 29, 44],
-            status: 'pagado',
-            createdAt: now - 8600000
-          }
-        ],
-        activities: [
-          { id: 'act-1', text: 'Sorteo realizado en "Rifa Demo - Notebook Gamer" — Ganador #07 (Lucas Fernández)', time: now - 3600000 },
-          { id: 'act-2', text: 'Martín Pérez reservó 2 números (#09, #19) en "Rifa Demo - Smart TV 55\\" 4K"', time: now - 1800000 },
-          { id: 'act-3', text: 'Pago aprobado: Sofía Gómez (3 números) — $3.000', time: now - 5400000 }
-        ]
-      };
-    }
-
-    let state = loadState();
-    let drawState = {
-      isRunning: false,
-      currentPrizeIdx: -1,
-      spinningNumber: null,
-      completedWinners: []
+    const DEFAULT_STATE = {
+      isAuthenticated: false,
+      authTab: 'login',
+      currentView: 'dashboard',
+      user: { name: 'damian Veronese', email: 'damian@colibri.com' },
+      selectedRaffleId: 'rifa-demo-1',
+      raffleSearch: '',
+      raffleFilter: 'todas',
+      buyerSearch: '',
+      buyerFilter: 'todos',
+      storeSelectedNumbers: [],
+      raffles: [
+        {
+          id: 'rifa-demo-1',
+          title: 'Rifa Demo - Smart TV 55" 4K',
+          price: 1000,
+          totalNumbers: 50,
+          drawDate: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 16),
+          alias: 'colibri.suerte.mp',
+          prizes: ['Smart TV 55" 4K', 'Auriculares Bluetooth', 'Orden de compra $15.000'],
+          status: 'activa',
+          drawnAt: null,
+          deleteAt: null,
+          winners: []
+        }
+      ],
+      buyers: [
+        { id: 'b-1', raffleId: 'rifa-demo-1', name: 'Lucía Fernández', phone: '3624001122', numbers: [3, 12, 25], status: 'pagado', createdAt: Date.now() - 3600000 },
+        { id: 'b-2', raffleId: 'rifa-demo-1', name: 'Martín Gómez', phone: '3624334455', numbers: [7, 19], status: 'reservado', createdAt: Date.now() - 1800000 }
+      ],
+      activities: [
+        { text: 'Bienvenido a Colibrí de la Suerte', time: Date.now() }
+      ]
     };
 
-    function loadState() {
+    let state = (() => {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
-        const parsed = JSON.parse(raw);
-        if (!parsed.raffles) return getDefaultState();
-        return { ...getDefaultState(), ...parsed, storeSelectedNumbers: [] };
-      } catch (e) {
-        return getDefaultState();
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
       }
-    }
+    })();
+
+    const drawState = { isRunning: false, spinningNumber: null };
 
     function saveState() {
-      try {
-        const toSave = { ...state, storeSelectedNumbers: [] };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-      } catch (e) {
-        console.warn('No se pudo guardar en localStorage', e);
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
     }
 
     function addActivity(text) {
-      state.activities.unshift({
-        id: 'act-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        text,
-        time: Date.now()
-      });
-      if (state.activities.length > 30) state.activities.pop();
+      state.activities.unshift({ text, time: Date.now() });
+      state.activities = state.activities.slice(0, 30);
+    }
+
+    function navigate(view) {
+      state.currentView = view;
       saveState();
+      render();
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const colors = {
-        success: 'bg-green-50 border-green-700 text-green-900',
-        error: 'bg-red-50 border-red-700 text-red-900',
-        info: 'bg-blue-50 border-[#0212b5] text-[#0212b5]'
-      };
-      el.className = `pointer-events-auto border-2 rounded-xl px-4 py-3 shadow-md text-sm font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
-      el.innerHTML = `<span>${message}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateX(20px)';
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
-    }
-
-    function formatARS(num) {
-      return '$' + Number(num || 0).toLocaleString('es-AR');
+    function selectRaffle(id) {
+      state.selectedRaffleId = id;
+      state.storeSelectedNumbers = [];
+      saveState();
+      render();
     }
 
     function formatCountdown(targetMs) {
       const diff = Math.max(0, targetMs - Date.now());
-      const hrs = Math.floor(diff / 3600000);
-      const mins = Math.floor((diff % 3600000) / 60000);
-      const secs = Math.floor((diff % 60000) / 1000);
-      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-    }
-
-    function formatTimeAgo(ts) {
-      const diff = Math.floor((Date.now() - ts) / 1000);
-      if (diff < 60) return 'Hace instantes';
-      if (diff < 3600) return `Hace ${Math.floor(diff / 60)} min`;
-      if (diff < 86400) return `Hace ${Math.floor(diff / 3600)} h`;
-      return new Date(ts).toLocaleDateString('es-AR');
-    }
-
-    function getRaffleStats(raffleId) {
-      const raffle = state.raffles.find(r => r.id === raffleId);
-      if (!raffle) return { paidCount: 0, reservedCount: 0, revenue: 0, percent: 0 };
-      const rBuyers = state.buyers.filter(b => b.raffleId === raffleId);
-      let paidCount = 0;
-      let reservedCount = 0;
-      rBuyers.forEach(b => {
-        if (b.status === 'pagado') paidCount += b.numbers.length;
-        else reservedCount += b.numbers.length;
-      });
-      const revenue = paidCount * raffle.price;
-      const percent = raffle.totalNumbers > 0 ? Math.round((paidCount / raffle.totalNumbers) * 100) : 0;
-      return { paidCount, reservedCount, revenue, percent };
-    }
-
-    function getGlobalStats() {
-      const activeRaffles = state.raffles.filter(r => r.status === 'activa').length;
-      const totalBuyers = state.buyers.length;
-      let totalRevenue = 0;
-      let totalPaidNumbers = 0;
-      state.buyers.forEach(b => {
-        if (b.status === 'pagado') {
-          const r = state.raffles.find(x => x.id === b.raffleId);
-          totalPaidNumbers += b.numbers.length;
-          if (r) totalRevenue += b.numbers.length * r.price;
-        }
-      });
-      return { activeRaffles, totalBuyers, totalRevenue, totalPaidNumbers };
-    }
-
-    function getTakenNumbersMap(raffleId) {
-      const map = {};
-      state.buyers
-        .filter(b => b.raffleId === raffleId)
-        .forEach(b => {
-          b.numbers.forEach(n => {
-            map[n] = { status: b.status, buyerName: b.name, buyerId: b.id };
-          });
-        });
-      return map;
+      const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      return `${h}:${m}:${s}`;
     }
 
     // =========================================================================
-    // RENDER PRINCIPAL Y ENRUTADOR DE VISTAS
+    // 3. AUTENTICACIÓN (LOGIN / REGISTRO / GOOGLE / FACEBOOK)
     // =========================================================================
-    function render() {
-      const app = document.getElementById('app');
-      if (!state.isLoggedIn && state.currentView !== 'store') {
-        app.innerHTML = renderLoginView();
-        return;
-      }
-
-      let content = '';
-      switch (state.currentView) {
-        case 'raffles':
-          content = renderRafflesView();
-          break;
-        case 'buyers':
-          content = renderBuyersView();
-          break;
-        case 'store':
-          content = renderStoreView();
-          break;
-        case 'draw':
-          content = renderDrawView();
-          break;
-        case 'dashboard':
-        default:
-          content = renderDashboardView();
-          break;
-      }
-
-      app.innerHTML = `
-        <div class="min-h-screen w-full bg-[#fdfcf8] px-3 sm:px-6 py-4 flex flex-col items-center">
-          <div class="w-full max-w-5xl border-2 border-[#0212b5] rounded-2xl bg-[#fdfcf8] shadow-sm px-4 sm:px-8 py-5 min-h-[90vh] flex flex-col">
-            <!-- Header con Logo centrado -->
-            <header class="flex flex-col items-center relative">
-              <button onclick="navigate('dashboard')" class="focus:outline-none hover:scale-105 transition-transform" title="Ir al Panel">
-                ${SVG_ICONS.colibriLogo('w-28 sm:w-32 h-auto')}
-              </button>
-              ${state.isLoggedIn ? `
-                <button onclick="openSettingsModal()" class="absolute right-0 top-2 sketch-btn bg-white border-slate-700 p-2 hover:bg-slate-50" aria-label="Ajustes" title="Ajustes">
-                  ${SVG_ICONS.ajustes('w-6 h-6')}
-                </button>
-              ` : ''}
-              <div class="w-full border-b border-indigo-200 mt-2"></div>
-            </header>
-
-            <!-- Contenido de la vista actual -->
-            <main class="flex-1 py-5">
-              ${content}
-            </main>
-
-            <!-- Pie con botón Cerrar sesión -->
-            <footer class="pt-4 border-t border-dashed border-indigo-200 flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2 text-xs text-slate-500 font-hand">
-                <span>Colibrí de la Suerte</span>
-                <span>•</span>
-                <span>Plataforma automática de sorteos</span>
-              </div>
-              ${state.isLoggedIn ? `
-                <button onclick="logout()" class="sketch-btn sketch-btn-red px-5 py-2 text-sm">
-                  Cerrar sesión
-                </button>
-              ` : `
-                <button onclick="navigate('dashboard')" class="sketch-btn sketch-btn-blue px-5 py-2 text-sm">
-                  Volver al Panel
-                </button>
-              `}
-            </footer>
-          </div>
-        </div>
-      `;
-    }
-
-    function navigate(view, raffleId = null) {
-      if (raffleId) state.selectedRaffleId = raffleId;
-      state.currentView = view;
-      state.storeSelectedNumbers = [];
+    function socialLogin(provider) {
+      state.isAuthenticated = true;
+      state.user = {
+        name: provider === 'Google' ? 'damian Veronese' : 'damian Veronese',
+        email: `${provider.toLowerCase()}@colibri.com`
+      };
+      addActivity(`Inicio de sesión con ${provider}`);
       saveState();
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // =========================================================================
-    // 1. VISTA LOGIN / CREAR CUENTA (Fondo de cuaderno espiral)
-    // =========================================================================
-    function renderLoginView() {
-      const rings = Array.from({ length: 14 }).map(() => `<div class="spiral-ring"></div>`).join('');
-      const isLogin = state.authTab === 'login';
-      return `
-        <div class="notebook-bg min-h-screen w-full flex items-center justify-center p-4 pl-10 sm:pl-20">
-          <div class="spiral-column">${rings}</div>
-
-          <div class="relative z-20 w-full max-w-md sketch-card p-6 sm:p-8 shadow-xl bg-[#fdfcf8]">
-            <div class="flex justify-center mb-2">
-              ${SVG_ICONS.colibriLogo('w-48 sm:w-56 h-auto')}
-            </div>
-
-            <!-- Tabs Iniciar Sesión / Crear Cuenta -->
-            <div class="grid grid-cols-2 gap-2 mt-2 mb-3">
-              <button onclick="setAuthTab('login')" class="py-2 rounded-full text-sm font-bold border-2 transition ${isLogin ? 'border-[#0212b5] text-[#0212b5] bg-indigo-50' : 'border-slate-700 text-slate-700 bg-white'}">
-                Iniciar Sesión
-              </button>
-              <button onclick="setAuthTab('register')" class="py-2 rounded-full text-sm font-bold border-2 transition ${!isLogin ? 'border-[#0212b5] text-[#0212b5] bg-indigo-50' : 'border-slate-700 text-slate-700 bg-white'}">
-                Crear Cuenta
-              </button>
-            </div>
-
-            <p class="text-center text-xs sm:text-sm text-slate-600 mb-4">
-              ${isLogin ? 'Ingresá para administrar tus rifas y ventas' : 'Creá tu cuenta gratuita y lanzá tu primera rifa'}
-            </p>
-
-            <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
-              ${!isLogin ? `
-                <div>
-                  <label class="block text-xs font-bold text-[#0212b5] mb-1">Nombre completo</label>
-                  <input type="text" id="auth-name" class="sketch-input" placeholder="damian Veronese" value="damian Veronese" required />
-                </div>
-              ` : ''}
-              <div>
-                <label class="block text-xs font-bold text-[#0212b5] mb-1">Correo electrónico</label>
-                <input type="email" id="auth-email" class="sketch-input" placeholder="tu@correo.com" value="damian@colibridelasuerte.com" required />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-[#0212b5] mb-1">Contraseña</label>
-                <input type="password" id="auth-pass" class="sketch-input" placeholder="••••••" value="123456" required />
-              </div>
-              <button type="submit" class="sketch-btn sketch-btn-blue w-full py-2.5 text-sm sm:text-base mt-1">
-                ${isLogin ? 'Ingresar al Panel' : 'Crear Cuenta e Ingresar'}
-              </button>
-            </form>
-
-            <div class="flex items-center gap-3 my-4 text-xs text-slate-500">
-              <div class="flex-1 border-t border-dashed border-slate-300"></div>
-              <span>o ingresá con</span>
-              <div class="flex-1 border-t border-dashed border-slate-300"></div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <button onclick="quickLogin('Google')" class="sketch-btn bg-white border-slate-800 text-slate-800 py-2 text-sm flex items-center justify-center gap-2 hover:bg-slate-50">
-                <span class="font-bold text-base" style="background: conic-gradient(from -45deg, #ea4335 110deg, #4285f4 90deg 180deg, #34a853 180deg 270deg, #fbbc05 270deg); -webkit-background-clip: text; color: transparent;">G</span>
-                Google
-              </button>
-              <button onclick="quickLogin('Facebook')" class="sketch-btn bg-[#1877f2] border-[#0f172a] text-white py-2 text-sm flex items-center justify-center gap-2 hover:bg-[#166fe5]">
-                <span class="font-black text-base">f</span>
-                Facebook
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function setAuthTab(tab) {
-      state.authTab = tab;
       render();
     }
 
     function handleAuthSubmit(e) {
       e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
       const nameInput = document.getElementById('auth-name');
-      const emailInput = document.getElementById('auth-email');
-      if (nameInput && nameInput.value.trim()) {
-        state.user.name = nameInput.value.trim();
-      }
-      if (emailInput && emailInput.value.trim()) {
-        state.user.email = emailInput.value.trim();
-      }
-      state.isLoggedIn = true;
-      state.currentView = 'dashboard';
+      state.isAuthenticated = true;
+      state.user.email = email || state.user.email;
+      if (nameInput && nameInput.value.trim()) state.user.name = nameInput.value.trim();
+      addActivity(`Sesión iniciada (${state.user.email})`);
       saveState();
-      showToast(`¡Bienvenido, ${state.user.name}!`, 'success');
-      render();
-    }
-
-    function quickLogin(provider) {
-      state.user.name = 'damian Veronese';
-      state.isLoggedIn = true;
-      state.currentView = 'dashboard';
-      saveState();
-      showToast(`Sesión iniciada con ${provider}`, 'success');
       render();
     }
 
     function logout() {
-      state.isLoggedIn = false;
-      state.currentView = 'dashboard';
+      state.isAuthenticated = false;
       saveState();
-      showToast('Sesión cerrada correctamente', 'info');
       render();
     }
 
+    function renderAuthView() {
+      const isLogin = state.authTab === 'login';
+      return `
+        <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white">
+          <div class="hidden lg:flex flex-col items-center justify-center p-12 bg-[#f0f2f5] border-r border-slate-200 text-center">
+            ${SVG_ICONS.logo('w-64 h-64 mb-6')}
+            <h1 class="text-3xl font-black text-[#0212b5] mb-3">Colibrí de la Suerte</h1>
+            <p class="text-slate-600 max-w-md text-sm leading-relaxed">
+              Administrá tus rifas, controlá pagos en tiempo real y realizá sorteos automáticos premio por premio con total transparencia.
+            </p>
+          </div>
+          <div class="flex items-center justify-center p-6 sm:p-10 bg-white">
+            <div class="w-full max-w-md card-modern p-7">
+              <div class="lg:hidden flex justify-center mb-4">${SVG_ICONS.logo('w-28 h-28')}</div>
+              <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+                <button onclick="state.authTab='login'; render();" class="py-2 rounded-lg text-sm font-bold transition ${isLogin ? 'bg-white text-[#0212b5] shadow-sm' : 'text-slate-500'}">Iniciar Sesión</button>
+                <button onclick="state.authTab='register'; render();" class="py-2 rounded-lg text-sm font-bold transition ${!isLogin ? 'bg-white text-[#0212b5] shadow-sm' : 'text-slate-500'}">Crear Cuenta</button>
+              </div>
+              <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+                ${!isLogin ? `<input id="auth-name" class="input-modern" placeholder="Nombre y apellido" required />` : ''}
+                <input id="auth-email" type="email" class="input-modern" placeholder="tu@correo.com" required />
+                <input id="auth-pass" type="password" class="input-modern" placeholder="Contraseña" required />
+                <button type="submit" class="btn btn-primary w-full py-2.5 text-sm">${isLogin ? 'Ingresar al Panel' : 'Registrarme'}</button>
+              </form>
+              <div class="my-4 text-center text-xs font-semibold text-slate-400">o ingresá con</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="socialLogin('Google')" class="btn btn-outline py-2 text-sm">Google</button>
+                <button onclick="socialLogin('Facebook')" class="btn bg-[#1877f2] hover:bg-[#166fe5] text-white py-2 text-sm">Facebook</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     // =========================================================================
-    // 2. VISTA PANEL DE ADMINISTRACIÓN (DASHBOARD)
+    // 4. VISTAS PRINCIPALES (PANEL, MIS RIFAS, COMPRADORES, TIENDA)
     // =========================================================================
     function renderDashboardView() {
-      const stats = getGlobalStats();
-      const recent = state.activities.slice(0, 5);
+      const activeCount = state.raffles.filter(r => r.status === 'activa').length;
+      const buyersCount = state.buyers.length;
+      const paidEntries = state.buyers.filter(b => b.status === 'pagado');
+      const totalSold = paidEntries.reduce((s, b) => s + b.numbers.length, 0);
+      const totalMoney = paidEntries.reduce((s, b) => {
+        const rf = state.raffles.find(r => r.id === b.raffleId);
+        return s + (rf ? rf.price * b.numbers.length : 0);
+      }, 0);
+
+      const stats = [
+        { label: 'Rifas Activas', value: activeCount, sub: 'Tocar para gestionar', icon: SVG_ICONS.ticket('w-8 h-8'), view: 'raffles' },
+        { label: 'Compradores', value: buyersCount, sub: 'Tocar para ver pagos', icon: SVG_ICONS.redes('w-8 h-8'), view: 'buyers' },
+        { label: 'Ventas Totales', value: `$${totalMoney.toLocaleString('es-AR')}`, sub: 'Números pagados', icon: SVG_ICONS.pesos('w-8 h-8'), view: 'buyers' },
+        { label: 'Vendidos', value: totalSold, sub: 'Listos para sortear', icon: SVG_ICONS.trophy('w-8 h-8'), view: 'draw' }
+      ];
 
       return `
-        <!-- Perfil de usuario -->
-        <div class="flex items-center justify-center gap-4 mb-7">
-          <div class="relative w-14 h-14 flex items-center justify-center">
-            <img
-              src="${state.user.avatar}"
-              alt="${state.user.name}"
-              onerror="this.src='https://placehold.co/96x96/0212b5/ffffff?text=DV'"
-              class="w-12 h-12 rounded-full object-cover border-2 border-[#0f172a]"
-            />
-            ${SVG_ICONS.circulo('ring absolute inset-0 w-full h-full', '#0212b5')}
-          </div>
-          <h1 class="text-2xl sm:text-3xl font-bold text-[#0212b5]">${state.user.name}</h1>
-        </div>
-
-        <!-- 4 Tarjetas de estadísticas dibujadas a mano -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
-          <button onclick="navigate('raffles')" class="sketch-stat-card p-5 flex flex-col items-center text-center focus:outline-none">
-            <div class="mb-2">${SVG_ICONS.ticket('w-12 h-10')}</div>
-            <div class="text-3xl font-black text-[#0212b5]">${stats.activeRaffles}</div>
-            <div class="text-sm sm:text-base font-bold text-[#0212b5] mt-1">Rifas Activas</div>
-            <div class="text-xs text-[#0054a0] mt-0.5">Tocar para gestionar</div>
-          </button>
-
-          <button onclick="navigate('buyers')" class="sketch-stat-card p-5 flex flex-col items-center text-center focus:outline-none">
-            <div class="mb-2">${SVG_ICONS.people('w-12 h-10')}</div>
-            <div class="text-3xl font-black text-[#0212b5]">${stats.totalBuyers}</div>
-            <div class="text-sm sm:text-base font-bold text-[#0212b5] mt-1">Compradores</div>
-            <div class="text-xs text-[#0054a0] mt-0.5">Tocar para ver pagos</div>
-          </button>
-
-          <button onclick="navigate('buyers')" class="sketch-stat-card p-5 flex flex-col items-center text-center focus:outline-none">
-            <div class="mb-2">${SVG_ICONS.moneyBag('w-11 h-11')}</div>
-            <div class="text-2xl sm:text-3xl font-black text-[#0212b5]">${formatARS(stats.totalRevenue)}</div>
-            <div class="text-sm sm:text-base font-bold text-[#0212b5] mt-1">Ventas Totales</div>
-            <div class="text-xs text-[#0054a0] mt-0.5">Números pagados</div>
-          </button>
-
-          <button onclick="navigate('draw')" class="sketch-stat-card p-5 flex flex-col items-center text-center focus:outline-none">
-            <div class="mb-2">${SVG_ICONS.trophy('w-11 h-11')}</div>
-            <div class="text-3xl font-black text-[#0212b5]">${stats.totalPaidNumbers}</div>
-            <div class="text-sm sm:text-base font-bold text-[#0212b5] mt-1">Vendidos</div>
-            <div class="text-xs text-[#0054a0] mt-0.5">Listos para sortear</div>
-          </button>
-        </div>
-
-        <!-- Accesos rápidos -->
-        <div class="flex flex-wrap gap-3 justify-center mb-7">
-          <button onclick="openRaffleModal()" class="sketch-btn sketch-btn-blue px-4 py-2 text-sm flex items-center gap-2">
-            <span>+ Crear Rifa</span>
-          </button>
-          <button onclick="navigate('store', state.selectedRaffleId || (state.raffles[0] && state.raffles[0].id))" class="sketch-btn sketch-btn-green px-4 py-2 text-sm flex items-center gap-2">
-            ${SVG_ICONS.cart('w-4 h-4')}
-            <span>Abrir Tienda Pública</span>
-          </button>
-          <button onclick="navigate('draw')" class="sketch-btn bg-amber-50 border-amber-700 text-amber-900 px-4 py-2 text-sm flex items-center gap-2 hover:bg-amber-100">
-            ${SVG_ICONS.dado('w-5 h-5')}
-            <span>Ir al Sorteo Automático</span>
-          </button>
-        </div>
-
-        <!-- Tarjeta de Actividad Reciente -->
-        <div class="sketch-card p-5 sm:p-6">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg sm:text-xl font-bold text-[#0212b5] underline decoration-2 underline-offset-4">
-              Actividad Reciente
-            </h2>
-            <button onclick="navigate('buyers')" class="text-sm font-bold text-[#0054a0] hover:underline">
-              Ver todos →
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          ${stats.map(st => `
+            <button onclick="navigate('${st.view}')" class="card-sketch-accent p-4 text-center hover:-translate-y-0.5 transition">
+              <div class="flex justify-center mb-2">${st.icon}</div>
+              <div class="text-2xl font-black text-[#0212b5]">${st.value}</div>
+              <div class="text-sm font-bold text-slate-900">${st.label}</div>
+              <div class="text-[11px] text-slate-500">${st.sub}</div>
             </button>
-          </div>
-          ${recent.length === 0 ? `
-            <p class="text-slate-500 text-sm py-2">Todavía no hay movimientos en esta rifa.</p>
-          ` : `
-            <ul class="divide-y divide-dashed divide-slate-200">
-              ${recent.map(act => `
-                <li class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-sm">
-                  <span class="text-slate-800">${act.text}</span>
-                  <span class="text-xs text-slate-400 whitespace-nowrap">${formatTimeAgo(act.time)}</span>
-                </li>
-              `).join('')}
-            </ul>
-          `}
+          `).join('')}
         </div>
-      `;
-    }
-
-    // =========================================================================
-    // 3. VISTA MIS RIFAS
-    // =========================================================================
-    function renderRafflesView() {
-      return `
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div class="flex items-center gap-3">
-            <button onclick="navigate('dashboard')" class="sketch-btn bg-white border-red-700 p-1.5 hover:bg-red-50" title="Volver al Panel">
-              ${SVG_ICONS.atras('w-6 h-5')}
-            </button>
-            <h1 class="text-2xl sm:text-3xl font-bold text-[#0212b5] underline decoration-2 underline-offset-4">Mis Rifas</h1>
+        <div class="card-modern p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-extrabold text-slate-900">Actividad Reciente</h2>
+            <button onclick="navigate('buyers')" class="text-xs font-bold text-[#0212b5] hover:underline">Ver todos →</button>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="createDemoRaffle()" class="sketch-btn bg-white border-dashed border-slate-700 text-slate-800 px-3.5 py-2 text-sm hover:bg-slate-50">
-              🧪 Demo
-            </button>
-            <button onclick="openRaffleModal()" class="sketch-btn sketch-btn-blue px-4 py-2 text-sm">
-              + Crear Rifa
-            </button>
-          </div>
-        </div>
-
-        <div class="space-y-4">
-          ${state.raffles.length === 0 ? `
-            <div class="sketch-card p-8 text-center text-slate-500">
-              No tenés rifas creadas todavía. Tocá <strong>+ Crear Rifa</strong> o <strong>Demo</strong> para empezar.
-            </div>
-          ` : state.raffles.map(r => {
-            const st = getRaffleStats(r.id);
-            const isSelected = r.id === state.selectedRaffleId;
-            const isDrawn = r.status === 'sorteada';
-            const cardClasses = isDrawn
-              ? 'bg-red-50 border-red-600'
-              : isSelected
-                ? 'bg-white border-[#0212b5] ring-2 ring-blue-100'
-                : 'bg-white border-slate-800';
-            const barColor = isDrawn ? 'bg-red-500' : 'bg-emerald-500';
-            const ticketColor = isDrawn ? '#c81e1e' : '#e11d48';
-
-            return `
-              <div onclick="selectRaffle('${r.id}')" class="border-2 rounded-2xl p-4 sm:p-5 transition cursor-pointer ${cardClasses}">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div class="space-y-2 flex-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                      ${SVG_ICONS.ticket('w-7 h-5', ticketColor)}
-                      <span class="text-lg font-bold ${isDrawn ? 'text-red-900' : 'text-[#0212b5]'}">${r.title}</span>
-                      ${isDrawn ? `
-                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-600 text-white">Sorteada</span>
-                      ` : `
-                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-500">Activa</span>
-                      `}
-                      ${isSelected ? `
-                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-[#0212b5] border border-[#0212b5]">Seleccionada</span>
-                      ` : ''}
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-bold ${isDrawn ? 'text-red-900' : 'text-[#0212b5]'}">
-                      <span>${st.paidCount} / ${r.totalNumbers}</span>
-                      <div class="w-40 sm:w-52 h-2.5 bg-white border border-slate-400 rounded-full overflow-hidden">
-                        <div class="${barColor} h-full transition-all" style="width: ${st.percent}%"></div>
-                      </div>
-                      <span>${st.percent}%</span>
-                      <span>${formatARS(st.revenue)}</span>
-                    </div>
-
-                    ${isDrawn && r.deleteAt ? `
-                      <div class="text-xs font-bold text-red-700 flex items-center gap-1.5">
-                        <span>🗑️ Se borra en</span>
-                        <span class="countdown-delete font-mono" data-delete-at="${r.deleteAt}">${formatCountdown(r.deleteAt)}</span>
-                      </div>
-                    ` : ''}
-                  </div>
-
-                  <div class="flex items-center gap-2" onclick="event.stopPropagation()">
-                    <button onclick="navigate('store', '${r.id}')" class="sketch-btn sketch-btn-green px-3.5 py-2 text-sm flex items-center gap-1.5">
-                      ${SVG_ICONS.cart('w-4 h-4')}
-                      <span>Tienda</span>
-                    </button>
-                    <button onclick="openRaffleModal('${r.id}')" class="sketch-btn bg-white border-slate-700 p-2 hover:bg-slate-50" aria-label="Ajustes" title="Ajustes">
-                      ${SVG_ICONS.ajustes('w-5 h-5')}
-                    </button>
-                    <button onclick="deleteRaffle('${r.id}')" class="sketch-btn bg-white border-red-700 p-2 hover:bg-red-50" aria-label="Cerrar" title="Cerrar / Eliminar">
-                      ${SVG_ICONS.cerrar('w-5 h-5')}
-                    </button>
-                  </div>
-                </div>
+          <div class="space-y-2">
+            ${state.activities.length ? state.activities.slice(0, 6).map(a => `
+              <div class="text-sm text-slate-700 py-2 border-b border-slate-100 last:border-0 flex justify-between gap-2">
+                <span>${a.text}</span>
+                <span class="text-xs text-slate-400 shrink-0">${new Date(a.time).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}</span>
               </div>
-            `;
-          }).join('')}
+            `).join('') : `<p class="text-sm text-slate-500">Todavía no hay movimientos.</p>`}
+          </div>
         </div>
       `;
-    }
-
-    function selectRaffle(id) {
-      state.selectedRaffleId = id;
-      saveState();
-      render();
     }
 
     function createDemoRaffle() {
-      const id = 'demo-' + Date.now();
-      const newRaffle = {
+      const id = 'rifa-demo-' + Date.now();
+      state.raffles.unshift({
         id,
         title: 'Rifa Demo - Smart TV 55" 4K',
         price: 1000,
         totalNumbers: 50,
-        drawDate: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 16),
+        drawDate: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 16),
         alias: 'colibri.suerte.mp',
-        prizes: ['Smart TV 55" 4K', 'Air Fryer Digital', 'Voucher $20.000'],
+        prizes: ['Smart TV 55" 4K', 'Parlante Portátil'],
         status: 'activa',
         drawnAt: null,
         deleteAt: null,
         winners: []
-      };
-      state.raffles.unshift(newRaffle);
+      });
       state.selectedRaffleId = id;
-      addActivity(`Rifa demo creada: "${newRaffle.title}" (50 números)`);
+      addActivity('Rifa demo creada');
       saveState();
-      showToast('Rifa Demo creada con éxito', 'success');
       render();
     }
 
     function deleteRaffle(id) {
-      const r = state.raffles.find(x => x.id === id);
-      if (!r) return;
-      state.raffles = state.raffles.filter(x => x.id !== id);
+      state.raffles = state.raffles.filter(r => r.id !== id);
       state.buyers = state.buyers.filter(b => b.raffleId !== id);
-      if (state.selectedRaffleId === id) {
-        state.selectedRaffleId = state.raffles[0] ? state.raffles[0].id : null;
-      }
-      addActivity(`Se eliminó la rifa "${r.title}"`);
+      if (state.selectedRaffleId === id) state.selectedRaffleId = state.raffles[0]?.id || null;
       saveState();
       showToast('Rifa eliminada', 'info');
       render();
     }
 
+    function renderRafflesView() {
+      const q = state.raffleSearch.toLowerCase();
+      const filtered = state.raffles.filter(r => {
+        const matchText = r.title.toLowerCase().includes(q);
+        const matchStatus = state.raffleFilter === 'todas' || r.status === state.raffleFilter;
+        return matchText && matchStatus;
+      });
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex gap-1.5">
+            ${['todas', 'activa', 'sorteada'].map(f => `
+              <button onclick="state.raffleFilter='${f}'; render();" class="px-3 py-1 rounded-full text-xs font-bold ${state.raffleFilter === f ? 'bg-[#0212b5] text-white' : 'bg-white border border-slate-200 text-slate-600'}">${f[0].toUpperCase() + f.slice(1)}</button>
+            `).join('')}
+          </div>
+          <div class="flex gap-2">
+            <button onclick="createDemoRaffle()" class="btn btn-outline px-3 py-1.5 text-xs">Demo</button>
+            <button onclick="openRaffleModal()" class="btn btn-primary px-3 py-1.5 text-xs">+ Crear Rifa</button>
+          </div>
+        </div>
+        <div class="space-y-3">
+          ${filtered.map(r => {
+            const paid = getPaidEntries(r.id).length;
+            const pct = Math.min(100, Math.round((paid / r.totalNumbers) * 100));
+            const money = paid * r.price;
+            const isSelected = r.id === state.selectedRaffleId;
+            return `
+              <div class="card-modern p-4 ${r.status === 'sorteada' ? 'bg-red-50 border-red-200' : (isSelected ? 'border-[#0212b5] ring-2 ring-[#0212b5]/10' : '')}">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1 cursor-pointer" onclick="selectRaffle('${r.id}')">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      ${SVG_ICONS.ticket('w-5 h-5')}
+                      <span class="font-extrabold text-slate-900">${r.title}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.status === 'sorteada' ? 'bg-red-600 text-white' : 'bg-emerald-100 text-emerald-700'}">${r.status === 'sorteada' ? 'Sorteada' : 'Activa'}</span>
+                      ${isSelected ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#e8ecff] text-[#0212b5]">Seleccionada</span>` : ''}
+                    </div>
+                    <div class="mt-2 flex items-center gap-3 text-xs font-semibold text-slate-600">
+                      <span>${paid} / ${r.totalNumbers}</span>
+                      <div class="flex-1 max-w-[160px] h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full ${r.status === 'sorteada' ? 'bg-red-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+                      </div>
+                      <span>${pct}%</span>
+                      <span class="text-[#0212b5] font-bold">$${money.toLocaleString('es-AR')}</span>
+                    </div>
+                    ${r.status === 'sorteada' && r.deleteAt ? `<div class="mt-1.5 text-xs font-bold text-red-600">Se borra en <span class="countdown-delete" data-delete-at="${r.deleteAt}">${formatCountdown(r.deleteAt)}</span></div>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="selectRaffle('${r.id}'); navigate('store');" class="btn btn-soft px-3 py-1.5 text-xs">Tienda</button>
+                    <button onclick="openRaffleModal('${r.id}')" class="btn-icon w-9 h-9" title="Editar">${SVG_ICONS.ajustes('w-4 h-4')}</button>
+                    <button onclick="deleteRaffle('${r.id}')" class="btn-icon w-9 h-9" title="Eliminar">${SVG_ICONS.cerrar('w-4 h-4')}</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('') || `<div class="card-modern p-8 text-center text-sm text-slate-500">No hay rifas que coincidan.</div>`}
+        </div>
+      `;
+    }
+
+    function approveBuyer(id) {
+      const b = state.buyers.find(x => x.id === id);
+      if (!b) return;
+      b.status = 'pagado';
+      addActivity(`Pago aprobado: ${b.name} (${b.numbers.map(n => '#' + n).join(', ')})`);
+      saveState();
+      showToast('Pago confirmado', 'success');
+      render();
+    }
+
+    function deleteBuyer(id) {
+      state.buyers = state.buyers.filter(x => x.id !== id);
+      saveState();
+      showToast('Registro eliminado', 'info');
+      render();
+    }
+
+    function renderBuyersView() {
+      const filtered = state.buyers.filter(b => {
+        const matchText = b.name.toLowerCase().includes(state.buyerSearch.toLowerCase());
+        const matchStatus = state.buyerFilter === 'todos' || b.status === state.buyerFilter;
+        return matchText && matchStatus;
+      });
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex gap-1.5">
+            ${['todos', 'pagado', 'reservado'].map(f => `
+              <button onclick="state.buyerFilter='${f}'; render();" class="px-3 py-1 rounded-full text-xs font-bold ${state.buyerFilter === f ? 'bg-[#0212b5] text-white' : 'bg-white border border-slate-200 text-slate-600'}">${f[0].toUpperCase() + f.slice(1)}</button>
+            `).join('')}
+          </div>
+          <button onclick="openManualCashModal()" class="btn btn-primary px-3 py-1.5 text-xs">+ Efectivo</button>
+        </div>
+        <div class="space-y-2.5">
+          ${filtered.map(b => {
+            const rf = state.raffles.find(r => r.id === b.raffleId);
+            return `
+              <div class="card-modern p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="font-extrabold text-sm text-slate-900">${b.name} <span class="ml-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${b.status === 'pagado' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${b.status}</span></div>
+                  <div class="text-xs text-slate-500 mt-0.5">${rf ? rf.title : 'Rifa'} · Tel: ${b.phone}</div>
+                  <div class="flex flex-wrap gap-1 mt-1.5">
+                    ${b.numbers.map(n => `<span class="px-2 py-0.5 rounded-full bg-[#e8ecff] text-[#0212b5] text-xs font-bold">#${String(n).padStart(2, '0')}</span>`).join('')}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${b.status !== 'pagado' ? `<button onclick="approveBuyer('${b.id}')" class="btn-icon bg-emerald-50 border-emerald-200" title="Aprobar">${SVG_ICONS.aceptar('w-5 h-5')}</button>` : ''}
+                  <button onclick="deleteBuyer('${b.id}')" class="btn-icon" title="Eliminar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
+                </div>
+              </div>
+            `;
+          }).join('') || `<div class="card-modern p-8 text-center text-sm text-slate-500">Sin compradores registrados.</div>`}
+        </div>
+      `;
+    }
+
+    function toggleStoreNumber(num) {
+      const idx = state.storeSelectedNumbers.indexOf(num);
+      if (idx === -1) state.storeSelectedNumbers.push(num);
+      else state.storeSelectedNumbers.splice(idx, 1);
+      render();
+    }
+
+    function reserveFromStore(e, raffleId) {
+      e.preventDefault();
+      if (!state.storeSelectedNumbers.length) return showToast('Elegí al menos un número', 'error');
+      const name = document.getElementById('st-name').value.trim();
+      const phone = document.getElementById('st-phone').value.trim();
+      const nums = [...state.storeSelectedNumbers].sort((a, b) => a - b);
+      state.buyers.unshift({ id: 'b-' + Date.now(), raffleId, name, phone, numbers: nums, status: 'reservado', createdAt: Date.now() });
+      state.storeSelectedNumbers = [];
+      addActivity(`Reserva web: ${name} (${nums.map(n => '#' + n).join(', ')})`);
+      saveState();
+      showToast('Reserva registrada', 'success');
+      render();
+    }
+
+    function renderStoreView() {
+      const rf = state.raffles.find(r => r.id === state.selectedRaffleId) || state.raffles[0];
+      if (!rf) return `<div class="card-modern p-8 text-center text-sm text-slate-500">Creá una rifa para abrir la tienda.</div>`;
+
+      const takenPaid = new Set();
+      const takenRes = new Set();
+      state.buyers.filter(b => b.raffleId === rf.id).forEach(b => {
+        b.numbers.forEach(n => (b.status === 'pagado' ? takenPaid : takenRes).add(n));
+      });
+
+      const total = state.storeSelectedNumbers.length * rf.price;
+      let balls = '';
+      for (let i = 1; i <= rf.totalNumbers; i++) {
+        const cls = takenPaid.has(i) ? 'paid disabled' : takenRes.has(i) ? 'reserved disabled' : state.storeSelectedNumbers.includes(i) ? 'selected' : 'available';
+        balls += `<div class="number-ball ${cls}" ${cls.includes('disabled') ? '' : `onclick="toggleStoreNumber(${i})"`}>${SVG_ICONS.circulo('ring')}<span>${String(i).padStart(2, '0')}</span></div>`;
+      }
+
+      return `
+        <div class="card-modern p-5 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-extrabold text-slate-900">${rf.title}</h2>
+              <p class="text-xs text-slate-500">$${rf.price.toLocaleString('es-AR')} por número · Alias: ${rf.alias}</p>
+            </div>
+            <select onchange="selectRaffle(this.value)" class="input-modern w-auto text-xs font-bold">
+              ${state.raffles.map(r => `<option value="${r.id}" ${r.id === rf.id ? 'selected' : ''}>${r.title}</option>`).join('')}
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2 justify-center py-2">${balls}</div>
+        </div>
+        ${state.storeSelectedNumbers.length ? `
+          <form onsubmit="reserveFromStore(event, '${rf.id}')" class="card-modern p-5 space-y-3">
+            <div class="text-sm font-bold text-[#0212b5]">Seleccionados: ${state.storeSelectedNumbers.join(', ')} · Total: $${total.toLocaleString('es-AR')}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="st-name" class="input-modern" placeholder="Tu nombre" required />
+              <input id="st-phone" class="input-modern" placeholder="Tu WhatsApp" required />
+            </div>
+            <button type="submit" class="btn btn-primary w-full py-2.5 text-sm">Reservar Números</button>
+          </form>
+        ` : ''}
+      `;
+    }
+
     // =========================================================================
-    // MODAL CREAR / EDITAR RIFA
+    // 5. LAYOUT PRINCIPAL (ESTRUCTURA TIPO FACEBOOK) Y FUNCIÓN RENDER()
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      if (!state.isAuthenticated) {
+        app.innerHTML = renderAuthView();
+        return;
+      }
+
+      const navItems = [
+        { id: 'dashboard', label: 'Panel', icon: SVG_ICONS.ticket('w-6 h-6') },
+        { id: 'raffles', label: 'Mis Rifas', icon: SVG_ICONS.ticket('w-6 h-6') },
+        { id: 'buyers', label: 'Compradores', icon: SVG_ICONS.redes('w-6 h-6') },
+        { id: 'store', label: 'Tienda', icon: SVG_ICONS.pesos('w-6 h-6') },
+        { id: 'draw', label: 'Sorteo', icon: SVG_ICONS.dado('w-6 h-6') }
+      ];
+
+      const titles = {
+        dashboard: 'Panel Principal',
+        raffles: 'Mis Rifas',
+        buyers: 'Compradores y Pagos',
+        store: 'Tienda Pública',
+        draw: 'Sorteo Automático'
+      };
+
+      const selectedRaffle = state.raffles.find(r => r.id === state.selectedRaffleId) || state.raffles[0];
+      const selectedPaidCount = selectedRaffle ? getPaidEntries(selectedRaffle.id).length : 0;
+      const selectedPct = selectedRaffle ? Math.min(100, Math.round((selectedPaidCount / selectedRaffle.totalNumbers) * 100)) : 0;
+
+      let content = '';
+      if (state.currentView === 'dashboard') content = renderDashboardView();
+      else if (state.currentView === 'raffles') content = renderRafflesView();
+      else if (state.currentView === 'buyers') content = renderBuyersView();
+      else if (state.currentView === 'store') content = renderStoreView();
+      else content = renderDrawView();
+
+      app.innerHTML = `
+        <div class="min-h-screen bg-[#f0f2f5] flex flex-col">
+          <!-- BARRA SUPERIOR FIJA (ESTILO FACEBOOK) -->
+          <header class="sticky top-0 z-40 h-14 bg-white border-b border-slate-200 shadow-sm px-3 sm:px-4 flex items-center justify-between gap-2">
+            <!-- Izquierda: Logo + Buscador -->
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+              <button onclick="navigate('dashboard')" class="flex items-center gap-2 shrink-0" title="Ir al Panel">
+                ${SVG_ICONS.logo('w-10 h-10')}
+              </button>
+              <div class="hidden sm:flex items-center bg-[#f0f2f5] rounded-full px-3 py-1.5 w-48 lg:w-64">
+                <input
+                  value="${state.raffleSearch}"
+                  oninput="state.raffleSearch=this.value; if(state.currentView!=='raffles') state.currentView='raffles'; render();"
+                  class="bg-transparent text-sm outline-none w-full placeholder:text-slate-500"
+                  placeholder="Buscar en Colibrí..."
+                />
+              </div>
+            </div>
+
+            <!-- Centro: Pestañas principales (orientadas igual que Facebook) -->
+            <nav class="hidden md:flex items-center h-full gap-1 max-w-xl flex-1 justify-center">
+              ${navItems.map(item => `
+                <button
+                  onclick="navigate('${item.id}')"
+                  title="${item.label}"
+                  class="relative h-full px-5 lg:px-7 flex items-center justify-center rounded-xl my-1 transition ${state.currentView === item.id ? 'text-[#0212b5]' : 'text-slate-600 hover:bg-[#f0f2f5]'}"
+                >
+                  <div class="flex items-center gap-2">
+                    ${item.icon}
+                    <span class="hidden xl:inline text-sm font-bold">${item.label}</span>
+                  </div>
+                  ${state.currentView === item.id ? `<span class="absolute bottom-0 inset-x-1 h-[3px] bg-[#0212b5] rounded-t-full"></span>` : ''}
+                </button>
+              `).join('')}
+            </nav>
+
+            <!-- Derecha: Acciones circulares + Perfil -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button onclick="openRaffleModal()" class="w-10 h-10 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] flex items-center justify-center font-black text-lg text-slate-800 transition" title="Crear nueva rifa">+</button>
+              <button onclick="openSettingsModal()" class="w-10 h-10 rounded-full bg-[#e4e6eb] hover:bg-[#d8dadf] flex items-center justify-center transition" title="Ajustes">
+                ${SVG_ICONS.ajustes('w-5 h-5')}
+              </button>
+              <button onclick="logout()" class="px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition" title="Cerrar sesión">
+                Salir
+              </button>
+            </div>
+          </header>
+
+          <!-- CUERPO DE 3 COLUMNAS (ESTILO FACEBOOK) -->
+          <div class="flex-1 w-full max-w-[1440px] mx-auto px-2 sm:px-4 pt-4 pb-24 md:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Columna izquierda: Menú rápido -->
+            <aside class="hidden lg:block lg:col-span-3 sticky top-[72px] space-y-1">
+              <button onclick="navigate('dashboard')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#e4e6eb] transition text-left">
+                <div class="relative w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0">
+                  ${SVG_ICONS.circulo('absolute inset-0 w-full h-full')}
+                  <span class="text-xs font-black text-[#0212b5]">${(state.user.name || 'U').slice(0, 1).toUpperCase()}</span>
+                </div>
+                <span class="font-bold text-sm text-slate-900 truncate">${state.user.name}</span>
+              </button>
+              ${navItems.map(item => `
+                <button
+                  onclick="navigate('${item.id}')"
+                  class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition ${state.currentView === item.id ? 'bg-[#e8ecff] text-[#0212b5]' : 'text-slate-700 hover:bg-[#e4e6eb]'}"
+                >
+                  ${item.icon}
+                  <span>${item.label}</span>
+                </button>
+              `).join('')}
+              <div class="pt-2 mt-2 border-t border-slate-300">
+                <button onclick="openManualCashModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-[#e4e6eb] transition">
+                  ${SVG_ICONS.pesos('w-5 h-5')}
+                  <span>Venta en Efectivo</span>
+                </button>
+              </div>
+            </aside>
+
+            <!-- Columna central: Contenido principal -->
+            <main class="lg:col-span-6 w-full max-w-2xl mx-auto">
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2">
+                  ${state.currentView !== 'dashboard' ? `<button onclick="navigate('dashboard')" class="w-9 h-9 rounded-full bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center transition" title="Volver">${SVG_ICONS.atras('w-5 h-5')}</button>` : ''}
+                  <h1 class="text-xl font-black text-slate-900">${titles[state.currentView] || 'Panel'}</h1>
+                </div>
+              </div>
+              ${content}
+            </main>
+
+            <!-- Columna derecha: Rifa activa y actividad -->
+            <aside class="hidden lg:block lg:col-span-3 sticky top-[72px] space-y-4">
+              ${selectedRaffle ? `
+                <div class="card-modern p-4">
+                  <div class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Rifa seleccionada</div>
+                  <div class="flex items-center gap-2 mb-1">
+                    ${SVG_ICONS.ticket('w-5 h-5')}
+                    <h3 class="font-extrabold text-sm text-slate-900 truncate">${selectedRaffle.title}</h3>
+                  </div>
+                  <p class="text-xs text-slate-600 mb-2">${selectedPaidCount} / ${selectedRaffle.totalNumbers} vendidos (${selectedPct}%)</p>
+                  <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden mb-3">
+                    <div class="h-full ${selectedRaffle.status === 'sorteada' ? 'bg-red-500' : 'bg-[#0212b5]'}" style="width:${selectedPct}%"></div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button onclick="navigate('store')" class="btn btn-soft py-1.5 text-xs">Tienda</button>
+                    <button onclick="navigate('draw')" class="btn btn-primary py-1.5 text-xs">Sortear</button>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="card-modern p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-extrabold text-sm text-slate-900">Actividad reciente</h3>
+                  <button onclick="navigate('buyers')" class="text-xs font-bold text-[#0212b5] hover:underline">Ver</button>
+                </div>
+                <div class="space-y-2.5 max-h-64 overflow-y-auto">
+                  ${state.activities.slice(0, 5).map(a => `
+                    <div class="text-xs text-slate-700 leading-snug pb-2 border-b border-slate-100 last:border-0">
+                      <div class="font-medium">${a.text}</div>
+                      <div class="text-[11px] text-slate-400 mt-0.5">${new Date(a.time).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Barra inferior móvil -->
+          <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 px-2 py-1.5 flex justify-around z-40">
+            ${navItems.map(item => `
+              <button onclick="navigate('${item.id}')" class="flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-bold ${state.currentView === item.id ? 'text-[#0212b5] bg-[#e8ecff]' : 'text-slate-500'}">
+                ${item.icon}
+                <span>${item.label}</span>
+              </button>
+            `).join('')}
+          </nav>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. SORTEO AUTOMÁTICO (CONTROLADO POR EL ADMINISTRADOR, 1 PREMIO A LA VEZ)
+    // =========================================================================
+    function getNextPrizeToDraw(raffle) {
+      if (!raffle || !raffle.prizes || !raffle.prizes.length) return null;
+      const drawnIndices = new Set((raffle.winners || []).map(w => w.prizeIndex));
+      // Sortea desde el último premio hasta el 1° premio
+      for (let idx = raffle.prizes.length - 1; idx >= 0; idx--) {
+        const prizeIndex = idx + 1;
+        if (!drawnIndices.has(prizeIndex)) {
+          return { prizeIndex, prizeName: raffle.prizes[idx] };
+        }
+      }
+      return null;
+    }
+
+    function renderDrawView() {
+      const eligible = state.raffles.filter(r => r.status === 'activa');
+      const selected = eligible.find(r => r.id === state.selectedRaffleId) || eligible[0] || state.raffles[0];
+      const allPaid = selected ? getPaidEntries(selected.id) : [];
+      const winningNums = new Set(selected && selected.winners ? selected.winners.map(w => w.number) : []);
+      const remainingEntries = allPaid.filter(e => !winningNums.has(e.number));
+      const nextPrize = selected && selected.status === 'activa' ? getNextPrizeToDraw(selected) : null;
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <p class="text-sm text-slate-600">Control manual: se sortea <strong>1 premio por vez</strong>, desde el último hasta el 1°.</p>
+          ${eligible.length ? `
+            <select onchange="selectRaffle(this.value)" class="input-modern w-auto text-sm font-semibold">
+              ${eligible.map(r => `<option value="${r.id}" ${selected && r.id === selected.id ? 'selected' : ''}>${r.title}</option>`).join('')}
+            </select>
+          ` : ''}
+        </div>
+
+        <div id="draw-stage" class="card-modern p-8 text-center relative overflow-hidden">
+          ${!selected ? `<p class="text-slate-500">No hay rifas para sortear.</p>` : `
+            <span class="inline-flex px-3.5 py-1 rounded-full bg-[#e8ecff] text-[#0212b5] text-xs font-bold mb-4">
+              ${remainingEntries.length} número(s) disponible(s) para sortear
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">${selected.title}</h2>
+
+            ${nextPrize ? `
+              <div class="mb-5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+                  Próximo: ${nextPrize.prizeIndex}° Premio — ${nextPrize.prizeName}
+                </span>
+              </div>
+            ` : `<div class="mb-5"></div>`}
+
+            <div class="flex justify-center mb-6">
+              <div id="draw-ball" class="relative w-36 h-36 rounded-full bg-white flex items-center justify-center shadow-xl ${drawState.isRunning ? 'draw-spinning' : ''}">
+                ${SVG_ICONS.circulo('ring absolute inset-0 w-full h-full')}
+                <span id="draw-ball-num" class="text-5xl font-black text-[#0212b5]">
+                  ${drawState.spinningNumber !== null ? String(drawState.spinningNumber).padStart(2, '0') : '??'}
+                </span>
+              </div>
+            </div>
+
+            <div id="draw-status-text" class="text-sm sm:text-base font-semibold text-slate-600 mb-6">
+              ${drawState.isRunning
+                ? 'Sorteando...'
+                : (selected.status === 'sorteada'
+                  ? '¡Todos los premios fueron sorteados!'
+                  : (nextPrize ? `Listo para sortear el ${nextPrize.prizeIndex}° Premio (${nextPrize.prizeName})` : 'Sin premios pendientes'))}
+            </div>
+
+            ${selected.status === 'activa' && nextPrize ? `
+              <button onclick="drawSinglePrize('${selected.id}')" ${drawState.isRunning || remainingEntries.length === 0 ? 'disabled' : ''} class="btn btn-primary px-8 py-3 text-base">
+                ${SVG_ICONS.dado('w-6 h-6')}
+                <span>Sortear ${nextPrize.prizeIndex}° Premio</span>
+              </button>
+            ` : ''}
+
+            ${selected.winners && selected.winners.length ? `
+              <div class="mt-8 max-w-lg mx-auto text-left space-y-2.5">
+                <h3 class="text-center font-extrabold text-slate-900 flex items-center justify-center gap-2">
+                  ${SVG_ICONS.trophy('w-6 h-6')}
+                  <span>Ganadores</span>
+                </h3>
+                ${selected.winners.map(w => `
+                  <div class="border border-emerald-200 bg-emerald-50 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-sm font-bold text-emerald-900">${w.prizeIndex}° Premio: ${w.prizeName}</div>
+                      <div class="text-xs text-emerald-700">${w.buyerName}</div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-[#0212b5] text-white font-black text-sm">#${String(w.number).padStart(2, '0')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          `}
+        </div>
+      `;
+    }
+
+    function getPaidEntries(raffleId) {
+      const entries = [];
+      state.buyers.filter(b => b.raffleId === raffleId && b.status === 'pagado').forEach(b => {
+        b.numbers.forEach(n => entries.push({ number: n, buyerName: b.name }));
+      });
+      return entries;
+    }
+
+    function spawnConfetti() {
+      const stage = document.getElementById('draw-stage');
+      if (!stage) return;
+      const colors = ['#0212b5', '#16a34a', '#dc2626', '#f59e0b', '#3b82f6'];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = (Math.random() * 0.4) + 's';
+        piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+        stage.appendChild(piece);
+        setTimeout(() => piece.remove(), 2600);
+      }
+    }
+
+    async function drawSinglePrize(raffleId) {
+      const raffle = state.raffles.find(r => r.id === raffleId);
+      if (!raffle || drawState.isRunning || raffle.status !== 'activa') return;
+
+      const nextPrize = getNextPrizeToDraw(raffle);
+      if (!nextPrize) return;
+
+      const winningNums = new Set((raffle.winners || []).map(w => w.number));
+      const remaining = getPaidEntries(raffleId).filter(e => !winningNums.has(e.number));
+      if (!remaining.length) return showToast('No quedan números pagados disponibles', 'error');
+
+      drawState.isRunning = true;
+      render();
+
+      const statusEl = document.getElementById('draw-status-text');
+      const ballEl = document.getElementById('draw-ball-num');
+      if (statusEl) statusEl.textContent = `Sorteando ${nextPrize.prizeIndex}° Premio: ${nextPrize.prizeName}...`;
+
+      for (let s = 0; s < 16; s++) {
+        const rand = remaining[Math.floor(Math.random() * remaining.length)];
+        if (ballEl) ballEl.textContent = String(rand.number).padStart(2, '0');
+        await new Promise(res => setTimeout(res, 85));
+      }
+
+      const winner = remaining[Math.floor(Math.random() * remaining.length)];
+      drawState.spinningNumber = winner.number;
+      if (ballEl) ballEl.textContent = String(winner.number).padStart(2, '0');
+
+      raffle.winners = raffle.winners || [];
+      raffle.winners.push({
+        prizeIndex: nextPrize.prizeIndex,
+        prizeName: nextPrize.prizeName,
+        number: winner.number,
+        buyerName: winner.buyerName
+      });
+
+      addActivity(`Ganador ${nextPrize.prizeIndex}° Premio (${nextPrize.prizeName}) en "${raffle.title}": ${winner.buyerName} (#${String(winner.number).padStart(2, '0')})`);
+      showToast(`¡${nextPrize.prizeIndex}° Premio: ${winner.buyerName} (#${String(winner.number).padStart(2, '0')})!`, 'success');
+
+      // Si ya no quedan premios por sortear, marca la rifa como sorteada
+      if (!getNextPrizeToDraw(raffle)) {
+        raffle.status = 'sorteada';
+        raffle.drawnAt = Date.now();
+        raffle.deleteAt = Date.now() + 24 * 3600000;
+        addActivity(`Sorteo finalizado en "${raffle.title}"`);
+      }
+
+      drawState.isRunning = false;
+      saveState();
+      render();
+      spawnConfetti();
+    }
+
+    // =========================================================================
+    // MODALES (CREAR RIFA, AJUSTES, VENTA EN EFECTIVO)
     // =========================================================================
     let modalPrizes = [''];
 
     function openRaffleModal(editId = null) {
-      const existing = editId ? state.raffles.find(r => r.id === editId) : null;
-      modalPrizes = existing && existing.prizes.length ? [...existing.prizes] : [''];
+      const ex = editId ? state.raffles.find(r => r.id === editId) : null;
+      modalPrizes = ex && ex.prizes.length ? [...ex.prizes] : [''];
       const defaultDate = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 16);
-
-      const modalRoot = document.getElementById('modal-root');
-      modalRoot.innerHTML = `
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div class="sketch-card w-full max-w-xl p-6 bg-[#fdfcf8] my-auto">
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="card-modern w-full max-w-lg p-6 bg-white">
             <div class="flex items-center justify-between mb-4">
-              <h2 class="text-xl font-bold text-[#0212b5]">${existing ? 'Editar Rifa' : 'Crear Nueva Rifa'}</h2>
-              <button onclick="closeModal()" class="p-1 hover:scale-110 transition">${SVG_ICONS.cerrar('w-6 h-6')}</button>
+              <h2 class="text-lg font-extrabold text-slate-900">${ex ? 'Editar Rifa' : 'Nueva Rifa'}</h2>
+              <button onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
             </div>
             <form onsubmit="saveRaffleModal(event, '${editId || ''}')" class="space-y-3">
-              <div>
-                <label class="block text-xs font-bold text-[#0212b5] mb-1">Título de la rifa</label>
-                <input id="rf-title" class="sketch-input" value="${existing ? existing.title : ''}" placeholder="Ej: Gran Rifa Solidaria" required />
+              <input id="rf-title" class="input-modern" value="${ex ? ex.title : ''}" placeholder="Título de la rifa" required />
+              <div class="grid grid-cols-2 gap-3">
+                <input id="rf-price" type="number" min="1" class="input-modern" value="${ex ? ex.price : 1000}" placeholder="Precio ARS" required />
+                <input id="rf-total" type="number" min="10" max="1000" class="input-modern" value="${ex ? ex.totalNumbers : 50}" placeholder="Total números" required />
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-[#0212b5] mb-1">Precio por número (ARS)</label>
-                  <input id="rf-price" type="number" min="1" class="sketch-input" value="${existing ? existing.price : 1000}" required />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-[#0212b5] mb-1">Cantidad total de números</label>
-                  <input id="rf-total" type="number" min="10" max="1000" class="sketch-input" value="${existing ? existing.totalNumbers : 50}" required />
-                </div>
+              <div class="grid grid-cols-2 gap-3">
+                <input id="rf-date" type="datetime-local" class="input-modern" value="${ex ? ex.drawDate : defaultDate}" required />
+                <input id="rf-alias" class="input-modern" value="${ex ? ex.alias : 'colibri.suerte.mp'}" placeholder="Alias de pago" />
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-[#0212b5] mb-1">Fecha y hora del sorteo</label>
-                  <input id="rf-date" type="datetime-local" class="sketch-input" value="${existing ? existing.drawDate : defaultDate}" required />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-[#0212b5] mb-1">Alias de pago (Mercado Pago)</label>
-                  <input id="rf-alias" class="sketch-input" value="${existing ? existing.alias : 'colibri.suerte.mp'}" placeholder="tu.alias.mp" />
-                </div>
-              </div>
-
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <label class="text-xs font-bold text-[#0212b5]">Premios (hasta 10)</label>
-                  <button type="button" onclick="addModalPrize()" class="text-xs font-bold text-[#0054a0] hover:underline">+ Agregar premio</button>
+                  <span class="text-xs font-bold text-slate-600">Premios</span>
+                  <button type="button" onclick="modalPrizes.push(''); renderModalPrizes();" class="text-xs font-bold text-[#0212b5] hover:underline">+ Agregar</button>
                 </div>
-                <div id="modal-prizes-list" class="space-y-2 max-h-40 overflow-y-auto custom-scrollbar pr-1"></div>
+                <div id="modal-prizes-list" class="space-y-2 max-h-36 overflow-y-auto"></div>
               </div>
-              <div class="flex items-center justify-end gap-3 pt-3 border-t border-dashed border-slate-300">
-                <button type="button" onclick="closeModal()" class="sketch-btn bg-white border-red-700 p-2 hover:bg-red-50" aria-label="Cerrar" title="Cancelar">
-                  ${SVG_ICONS.cerrar('w-6 h-6')}
-                </button>
-                <button type="submit" class="sketch-btn sketch-btn-green p-2 hover:bg-green-100" aria-label="Aceptar" title="Aceptar">
-                  ${SVG_ICONS.aceptar('w-6 h-6')}
-                </button>
+              <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeModal()" class="btn-icon hover:bg-red-50" title="Cancelar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
+                <button type="submit" class="btn-icon bg-emerald-50 border-emerald-200 hover:bg-emerald-100" title="Aceptar">${SVG_ICONS.aceptar('w-5 h-5')}</button>
               </div>
             </form>
           </div>
@@ -1114,101 +1089,93 @@
       if (!box) return;
       box.innerHTML = modalPrizes.map((p, i) => `
         <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-slate-600 w-7">${i + 1}°</span>
-          <input type="text" class="sketch-input py-1.5 text-sm" value="${p}" oninput="modalPrizes[${i}] = this.value" placeholder="Ej: Smart TV 55 pulgadas" required />
-          ${modalPrizes.length > 1 ? `
-            <button type="button" onclick="removeModalPrize(${i})" class="p-1">${SVG_ICONS.cerrar('w-4 h-4')}</button>
-          ` : ''}
+          <span class="text-xs font-bold text-slate-500 w-6">${i + 1}°</span>
+          <input class="input-modern py-1.5 text-sm" value="${p}" oninput="modalPrizes[${i}]=this.value" placeholder="Premio" required />
+          ${modalPrizes.length > 1 ? `<button type="button" onclick="modalPrizes.splice(${i},1); renderModalPrizes();" class="p-1">${SVG_ICONS.cerrar('w-4 h-4')}</button>` : ''}
         </div>
       `).join('');
-    }
-
-    function addModalPrize() {
-      if (modalPrizes.length >= 10) {
-        showToast('Máximo 10 premios por rifa', 'info');
-        return;
-      }
-      modalPrizes.push('');
-      renderModalPrizes();
-    }
-
-    function removeModalPrize(i) {
-      modalPrizes.splice(i, 1);
-      renderModalPrizes();
     }
 
     function saveRaffleModal(e, editId) {
       e.preventDefault();
       const title = document.getElementById('rf-title').value.trim();
-      const price = Math.max(1, parseInt(document.getElementById('rf-price').value, 10) || 1000);
-      const totalNumbers = Math.max(10, Math.min(1000, parseInt(document.getElementById('rf-total').value, 10) || 50));
+      const price = parseInt(document.getElementById('rf-price').value, 10) || 1000;
+      const totalNumbers = parseInt(document.getElementById('rf-total').value, 10) || 50;
       const drawDate = document.getElementById('rf-date').value;
       const alias = document.getElementById('rf-alias').value.trim();
       const prizes = modalPrizes.map(p => p.trim()).filter(Boolean);
       if (!prizes.length) prizes.push('Premio Principal');
 
       if (editId) {
-        const idx = state.raffles.findIndex(r => r.id === editId);
-        if (idx !== -1) {
-          state.raffles[idx] = { ...state.raffles[idx], title, price, totalNumbers, drawDate, alias, prizes };
-          addActivity(`Se editó la rifa "${title}"`);
-          showToast('Rifa actualizada', 'success');
-        }
+        const i = state.raffles.findIndex(r => r.id === editId);
+        if (i !== -1) state.raffles[i] = { ...state.raffles[i], title, price, totalNumbers, drawDate, alias, prizes };
+        showToast('Rifa actualizada', 'success');
       } else {
-        const newRaffle = {
-          id: 'rifa-' + Date.now(),
-          title,
-          price,
-          totalNumbers,
-          drawDate,
-          alias,
-          prizes,
-          status: 'activa',
-          drawnAt: null,
-          deleteAt: null,
-          winners: []
-        };
-        state.raffles.unshift(newRaffle);
-        state.selectedRaffleId = newRaffle.id;
+        const id = 'rifa-' + Date.now();
+        state.raffles.unshift({ id, title, price, totalNumbers, drawDate, alias, prizes, status: 'activa', drawnAt: null, deleteAt: null, winners: [] });
+        state.selectedRaffleId = id;
         addActivity(`Nueva rifa creada: "${title}"`);
-        showToast('¡Rifa creada con éxito!', 'success');
+        showToast('Rifa creada', 'success');
       }
-
       saveState();
       closeModal();
       state.currentView = 'raffles';
       render();
     }
 
-    function closeModal() {
-      document.getElementById('modal-root').innerHTML = '';
+    function openManualCashModal() {
+      const opts = state.raffles.filter(r => r.status === 'activa').map(r => `<option value="${r.id}">${r.title}</option>`).join('');
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="card-modern w-full max-w-md p-6 bg-white">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg font-extrabold text-slate-900">Venta en Efectivo</h2>
+              <button onclick="closeModal()" class="btn-icon">${SVG_ICONS.cerrar('w-5 h-5')}</button>
+            </div>
+            <form onsubmit="saveManualBuyer(event)" class="space-y-3">
+              <select id="mb-raffle" class="input-modern" required>${opts}</select>
+              <input id="mb-name" class="input-modern" placeholder="Nombre del comprador" required />
+              <input id="mb-phone" class="input-modern" placeholder="WhatsApp" required />
+              <input id="mb-nums" class="input-modern" placeholder="Números (ej: 4, 11, 27)" required />
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal()" class="btn-icon">${SVG_ICONS.cerrar('w-5 h-5')}</button>
+                <button type="submit" class="btn-icon bg-emerald-50 border-emerald-200">${SVG_ICONS.aceptar('w-5 h-5')}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveManualBuyer(e) {
+      e.preventDefault();
+      const raffleId = document.getElementById('mb-raffle').value;
+      const name = document.getElementById('mb-name').value.trim();
+      const phone = document.getElementById('mb-phone').value.trim();
+      const nums = [...new Set(document.getElementById('mb-nums').value.split(',').map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n) && n > 0))];
+      if (!nums.length) return showToast('Ingresá números válidos', 'error');
+      state.buyers.unshift({ id: 'b-' + Date.now(), raffleId, name, phone, numbers: nums, status: 'pagado', createdAt: Date.now() });
+      addActivity(`Venta en efectivo: ${name} (${nums.map(n => '#' + n).join(', ')})`);
+      saveState();
+      closeModal();
+      showToast('Venta registrada', 'success');
+      render();
     }
 
     function openSettingsModal() {
-      const modalRoot = document.getElementById('modal-root');
-      modalRoot.innerHTML = `
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div class="sketch-card w-full max-w-md p-6 bg-[#fdfcf8]">
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="card-modern w-full max-w-md p-6 bg-white">
             <div class="flex items-center justify-between mb-4">
-              <h2 class="text-xl font-bold text-[#0212b5]">Ajustes</h2>
-              <button type="button" onclick="closeModal()" class="p-1 hover:scale-110 transition" aria-label="Cerrar" title="Cerrar">${SVG_ICONS.cerrar('w-6 h-6')}</button>
+              <h2 class="text-lg font-extrabold text-slate-900">Ajustes de Cuenta</h2>
+              <button onclick="closeModal()" class="btn-icon">${SVG_ICONS.cerrar('w-5 h-5')}</button>
             </div>
             <form onsubmit="saveSettingsModal(event)" class="space-y-3">
-              <div>
-                <label class="block text-xs font-bold text-[#0212b5] mb-1">Nombre del organizador</label>
-                <input id="set-name" class="sketch-input" value="${state.user.name}" required />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-[#0212b5] mb-1">Correo electrónico</label>
-                <input id="set-email" type="email" class="sketch-input" value="${state.user.email}" required />
-              </div>
-              <div class="flex items-center justify-end gap-3 pt-3 border-t border-dashed border-slate-300">
-                <button type="button" onclick="closeModal()" class="sketch-btn bg-white border-red-700 p-2 hover:bg-red-50" aria-label="Cerrar" title="Cancelar">
-                  ${SVG_ICONS.cerrar('w-6 h-6')}
-                </button>
-                <button type="submit" class="sketch-btn sketch-btn-green p-2 hover:bg-green-100" aria-label="Aceptar" title="Aceptar">
-                  ${SVG_ICONS.aceptar('w-6 h-6')}
-                </button>
+              <input id="set-name" class="input-modern" value="${state.user.name}" required />
+              <input id="set-email" type="email" class="input-modern" value="${state.user.email}" required />
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal()" class="btn-icon">${SVG_ICONS.cerrar('w-5 h-5')}</button>
+                <button type="submit" class="btn-icon bg-emerald-50 border-emerald-200">${SVG_ICONS.aceptar('w-5 h-5')}</button>
               </div>
             </form>
           </div>
@@ -1226,642 +1193,19 @@
       render();
     }
 
-    // =========================================================================
-    // 4. VISTA TIENDA PÚBLICA (Grilla de bolillas y reserva)
-    // =========================================================================
-    function renderStoreView() {
-      const raffle = state.raffles.find(r => r.id === state.selectedRaffleId) || state.raffles[0];
-      if (!raffle) {
-        return `
-          <div class="flex items-center gap-3 mb-5">
-            <button onclick="navigate('dashboard')" class="sketch-btn bg-white border-red-700 p-1.5 hover:bg-red-50" title="Volver">
-              ${SVG_ICONS.atras('w-6 h-5')}
-            </button>
-            <h1 class="text-2xl font-bold text-[#0212b5]">Tienda Pública</h1>
-          </div>
-          <div class="sketch-card p-8 text-center text-slate-500">
-            No hay rifas disponibles todavía.
-          </div>
-        `;
-      }
+    function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
 
-      const taken = getTakenNumbersMap(raffle.id);
-      const st = getRaffleStats(raffle.id);
-      const selectedNums = [...state.storeSelectedNumbers].sort((a, b) => a - b);
-      const totalSelectedPrice = selectedNums.length * raffle.price;
-      const drawMs = raffle.drawDate ? new Date(raffle.drawDate).getTime() : 0;
-
-      const ballsHtml = [];
-      for (let i = 1; i <= raffle.totalNumbers; i++) {
-        const info = taken[i];
-        const isSelected = selectedNums.includes(i);
-        let cls = 'available';
-        let disabledAttr = '';
-        let titleAttr = `Número #${String(i).padStart(2, '0')} disponible`;
-
-        if (info) {
-          if (info.status === 'pagado') {
-            cls = 'paid disabled';
-            titleAttr = `Pagado por ${info.buyerName}`;
-          } else {
-            cls = 'reserved disabled';
-            titleAttr = `Reservado por ${info.buyerName}`;
-          }
-          disabledAttr = 'disabled';
-        } else if (isSelected) {
-          cls = 'selected';
-          titleAttr = `Seleccionado — tocar para quitar`;
-        }
-
-        ballsHtml.push(`
-          <button
-            type="button"
-            onclick="toggleStoreNumber(${i})"
-            ${disabledAttr}
-            title="${titleAttr}"
-            class="number-ball ${cls}"
-          >
-            ${SVG_ICONS.circulo('ring')}
-            <span>${String(i).padStart(2, '0')}</span>
-          </button>
-        `);
-      }
-
-      return `
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div class="flex items-center gap-3">
-            <button onclick="navigate('${state.isLoggedIn ? 'raffles' : 'dashboard'}')" class="sketch-btn bg-white border-red-700 p-1.5 hover:bg-red-50" title="Volver">
-              ${SVG_ICONS.atras('w-6 h-5')}
-            </button>
-            <div>
-              <h1 class="text-xl sm:text-2xl font-bold text-[#0212b5] leading-tight">${raffle.title}</h1>
-              <p class="text-xs sm:text-sm text-[#0054a0] font-bold">
-                Valor por número: ${formatARS(raffle.price)}
-                ${drawMs > Date.now() ? ` • Sortea en <span class="countdown-draw font-mono" data-draw-ms="${drawMs}">${formatCountdown(drawMs)}</span>` : ''}
-              </p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="pickRandomStoreNumber('${raffle.id}')" class="sketch-btn bg-amber-50 border-amber-700 text-amber-900 px-3.5 py-2 text-sm flex items-center gap-1.5 hover:bg-amber-100">
-              ${SVG_ICONS.dado('w-5 h-5')}
-              <span>Al azar</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- Grilla de números -->
-          <div class="lg:col-span-2 sketch-card p-4 sm:p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-dashed border-slate-200">
-              <div class="text-xs sm:text-sm font-bold text-slate-700">
-                Vendidos: <span class="text-[#0212b5]">${st.paidCount}/${raffle.totalNumbers}</span>
-                • Reservados: <span class="text-amber-700">${st.reservedCount}</span>
-              </div>
-              <div class="flex items-center gap-3 text-xs font-bold text-slate-600">
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-white border-2 border-[#0212b5]"></span> Libre</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#0212b5]"></span> Elegido</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-400"></span> Reservado</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-green-100 border border-green-600"></span> Pagado</span>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap justify-center gap-2.5 sm:gap-3">
-              ${ballsHtml.join('')}
-            </div>
-
-            ${raffle.prizes && raffle.prizes.length ? `
-              <div class="mt-5 pt-4 border-t border-dashed border-slate-200">
-                <h3 class="text-sm font-bold text-[#0212b5] mb-2">🏆 Premios de esta rifa</h3>
-                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs sm:text-sm text-slate-700">
-                  ${raffle.prizes.map((p, i) => `
-                    <li class="flex items-center gap-2">
-                      <span class="font-bold text-[#0212b5]">${i + 1}°</span>
-                      <span>${p}</span>
-                    </li>
-                  `).join('')}
-                </ul>
-              </div>
-            ` : ''}
-          </div>
-
-          <!-- Formulario de reserva -->
-          <div class="sketch-card p-4 sm:p-5 h-fit">
-            <h2 class="text-lg font-bold text-[#0212b5] mb-3 underline decoration-2 underline-offset-4">
-              Reservar Números
-            </h2>
-
-            ${selectedNums.length === 0 ? `
-              <p class="text-sm text-slate-500 py-4 text-center">
-                Tocá los números que quieras elegir o usá el botón <strong>Al azar</strong>.
-              </p>
-            ` : `
-              <div class="mb-4">
-                <div class="text-xs font-bold text-slate-600 mb-1.5">Seleccionados (${selectedNums.length}):</div>
-                <div class="flex flex-wrap gap-1.5 mb-2">
-                  ${selectedNums.map(n => `
-                    <button type="button" onclick="toggleStoreNumber(${n})" class="px-2.5 py-0.5 rounded-full bg-[#0212b5] text-white text-xs font-bold hover:bg-red-600 transition" title="Quitar">
-                      #${String(n).padStart(2, '0')} ×
-                    </button>
-                  `).join('')}
-                </div>
-                <div class="text-base font-black text-[#0212b5]">
-                  Total a pagar: ${formatARS(totalSelectedPrice)}
-                </div>
-                ${raffle.alias ? `
-                  <div class="text-xs text-slate-600 mt-1">
-                    Alias: <strong class="text-[#0212b5]">${raffle.alias}</strong>
-                  </div>
-                ` : ''}
-              </div>
-
-              <form onsubmit="submitStoreReservation(event, '${raffle.id}')" class="space-y-3">
-                <div>
-                  <label class="block text-xs font-bold text-[#0212b5] mb-1">Tu nombre y apellido</label>
-                  <input id="buy-name" class="sketch-input" placeholder="Ej: Ana García" required />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-[#0212b5] mb-1">WhatsApp</label>
-                  <input id="buy-phone" class="sketch-input" placeholder="+54 9 ..." required />
-                </div>
-                <button type="submit" class="sketch-btn sketch-btn-green w-full py-2.5 text-sm flex items-center justify-center gap-2">
-                  ${SVG_ICONS.aceptar('w-5 h-5')}
-                  <span>Confirmar Reserva</span>
-                </button>
-              </form>
-            `}
-          </div>
-        </div>
-      `;
-    }
-
-    function toggleStoreNumber(num) {
-      const idx = state.storeSelectedNumbers.indexOf(num);
-      if (idx === -1) {
-        state.storeSelectedNumbers.push(num);
-      } else {
-        state.storeSelectedNumbers.splice(idx, 1);
-      }
-      render();
-    }
-
-    function pickRandomStoreNumber(raffleId) {
-      const raffle = state.raffles.find(r => r.id === raffleId);
-      if (!raffle) return;
-      const taken = getTakenNumbersMap(raffleId);
-      const avail = [];
-      for (let i = 1; i <= raffle.totalNumbers; i++) {
-        if (!taken[i] && !state.storeSelectedNumbers.includes(i)) avail.push(i);
-      }
-      if (!avail.length) {
-        showToast('No quedan números disponibles', 'info');
-        return;
-      }
-      const chosen = avail[Math.floor(Math.random() * avail.length)];
-      state.storeSelectedNumbers.push(chosen);
-      showToast(`Número #${String(chosen).padStart(2, '0')} agregado al azar`, 'success');
-      render();
-    }
-
-    function submitStoreReservation(e, raffleId) {
-      e.preventDefault();
-      if (!state.storeSelectedNumbers.length) return;
-      const raffle = state.raffles.find(r => r.id === raffleId);
-      const name = document.getElementById('buy-name').value.trim();
-      const phone = document.getElementById('buy-phone').value.trim();
-      const nums = [...state.storeSelectedNumbers].sort((a, b) => a - b);
-
-      const buyer = {
-        id: 'b-' + Date.now(),
-        raffleId,
-        name,
-        phone,
-        numbers: nums,
-        status: 'reservado',
-        createdAt: Date.now()
-      };
-      state.buyers.unshift(buyer);
-      addActivity(`${name} reservó ${nums.length} número(s) (${nums.map(n => '#' + String(n).padStart(2, '0')).join(', ')}) en "${raffle.title}"`);
-      state.storeSelectedNumbers = [];
-      saveState();
-
-      downloadReceiptPNG(raffle, buyer);
-      showToast('¡Reserva registrada! Descargando comprobante PNG...', 'success');
-      render();
-    }
-
-    function downloadReceiptPNG(raffle, buyer) {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 640;
-        canvas.height = 420;
-        const ctx = canvas.getContext('2d');
-
-        // Fondo de hoja de cuaderno
-        ctx.fillStyle = '#fdfcf8';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // Líneas azules
-        ctx.strokeStyle = '#bfdbfe';
-        ctx.lineWidth = 1;
-        for (let y = 32; y < canvas.height; y += 28) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(canvas.width, y);
-          ctx.stroke();
-        }
-        // Línea roja de margen
-        ctx.strokeStyle = '#e11d48';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(56, 0);
-        ctx.lineTo(56, canvas.height);
-        ctx.stroke();
-
-        // Marco azul
-        ctx.strokeStyle = '#0212b5';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
-
-        // Textos
-        ctx.fillStyle = '#0212b5';
-        ctx.font = 'bold 30px Georgia, serif';
-        ctx.fillText('Colibrí de la Suerte', 78, 72);
-
-        ctx.fillStyle = '#334155';
-        ctx.font = 'bold 16px Georgia, serif';
-        ctx.fillText(`Rifa: ${raffle.title}`, 78, 118);
-        ctx.fillText(`Comprador: ${buyer.name}`, 78, 152);
-        ctx.fillText(`WhatsApp: ${buyer.phone}`, 78, 184);
-        ctx.fillText(`Números reservados: ${buyer.numbers.map(n => '#' + String(n).padStart(2, '0')).join(', ')}`, 78, 218);
-        ctx.fillText(`Total: ${formatARS(buyer.numbers.length * raffle.price)}`, 78, 252);
-        ctx.fillText(`Alias de pago: ${raffle.alias || 'Consultar'}`, 78, 286);
-
-        // Sello de advertencia NO válido como pago
-        ctx.fillStyle = '#fef2f2';
-        ctx.fillRect(78, 314, 490, 54);
-        ctx.strokeStyle = '#c81e1e';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(78, 314, 490, 54);
-
-        ctx.fillStyle = '#c81e1e';
-        ctx.font = 'bold 16px Georgia, serif';
-        ctx.fillText('Comprobante de reserva — NO válido como pago', 110, 347);
-
-        const link = document.createElement('a');
-        link.download = `reserva-${buyer.name.toLowerCase().replace(/\s+/g, '-')}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-      } catch (err) {
-        console.warn('No se pudo generar el PNG:', err);
-      }
-    }
-
-    // =========================================================================
-    // 5. VISTA COMPRADORES / PAGOS
-    // =========================================================================
-    function renderBuyersView() {
-      return `
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div class="flex items-center gap-3">
-            <button onclick="navigate('dashboard')" class="sketch-btn bg-white border-red-700 p-1.5 hover:bg-red-50" title="Volver al Panel">
-              ${SVG_ICONS.atras('w-6 h-5')}
-            </button>
-            <h1 class="text-2xl sm:text-3xl font-bold text-[#0212b5] underline decoration-2 underline-offset-4">Compradores y Pagos</h1>
-          </div>
-          <button onclick="openManualCashModal()" class="sketch-btn sketch-btn-green px-4 py-2 text-sm flex items-center gap-1.5">
-            <span>+ Carga Manual / Efectivo</span>
-          </button>
-        </div>
-
-        <div class="sketch-card overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-indigo-50 text-[#0212b5] border-b-2 border-[#0212b5]">
-              <tr>
-                <th class="p-3">Comprador</th>
-                <th class="p-3">Rifa</th>
-                <th class="p-3">Números</th>
-                <th class="p-3">Estado</th>
-                <th class="p-3 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-dashed divide-slate-200">
-              ${state.buyers.length === 0 ? `
-                <tr><td colspan="5" class="p-6 text-center text-slate-500">Todavía no hay compradores registrados.</td></tr>
-              ` : state.buyers.map(b => {
-                const r = state.raffles.find(x => x.id === b.raffleId);
-                const amount = r ? b.numbers.length * r.price : 0;
-                const isPaid = b.status === 'pagado';
-                return `
-                  <tr class="hover:bg-slate-50/70">
-                    <td class="p-3">
-                      <div class="font-bold text-slate-900">${b.name}</div>
-                      <div class="text-xs text-slate-500">${b.phone}</div>
-                    </td>
-                    <td class="p-3 text-xs text-slate-700">
-                      ${r ? r.title : 'Rifa eliminada'}
-                      <div class="font-bold text-[#0212b5]">${formatARS(amount)}</div>
-                    </td>
-                    <td class="p-3">
-                      <div class="flex flex-wrap gap-1">
-                        ${b.numbers.map(n => `<span class="px-2 py-0.5 rounded-full bg-indigo-50 border border-[#0212b5] text-[#0212b5] text-xs font-bold">#${String(n).padStart(2, '0')}</span>`).join('')}
-                      </div>
-                    </td>
-                    <td class="p-3">
-                      ${isPaid ? `
-                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-600 text-xs font-bold">Pagado</span>
-                      ` : `
-                        <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-500 text-xs font-bold">Reservado</span>
-                      `}
-                    </td>
-                    <td class="p-3 text-right">
-                      <div class="inline-flex items-center gap-2">
-                        ${!isPaid ? `
-                          <button onclick="approveBuyer('${b.id}')" class="sketch-btn sketch-btn-green p-1.5" aria-label="Aceptar" title="Aprobar pago">
-                            ${SVG_ICONS.aceptar('w-5 h-5')}
-                          </button>
-                        ` : ''}
-                        <button onclick="deleteBuyer('${b.id}')" class="sketch-btn bg-white border-red-700 p-1.5 hover:bg-red-50" aria-label="Cerrar" title="Eliminar">
-                          ${SVG_ICONS.cerrar('w-5 h-5')}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    function approveBuyer(id) {
-      const b = state.buyers.find(x => x.id === id);
-      if (!b) return;
-      b.status = 'pagado';
-      const r = state.raffles.find(x => x.id === b.raffleId);
-      const total = r ? formatARS(b.numbers.length * r.price) : '';
-      addActivity(`Pago aprobado: ${b.name} (${b.numbers.length} número/s) ${total}`);
-      saveState();
-      showToast('Pago aprobado correctamente', 'success');
-      render();
-    }
-
-    function deleteBuyer(id) {
-      const b = state.buyers.find(x => x.id === id);
-      if (!b) return;
-      state.buyers = state.buyers.filter(x => x.id !== id);
-      addActivity(`Se eliminó la reserva/compra de ${b.name}`);
-      saveState();
-      showToast('Registro eliminado', 'info');
-      render();
-    }
-
-    function openManualCashModal() {
-      const options = state.raffles.filter(r => r.status === 'activa').map(r => `<option value="${r.id}">${r.title}</option>`).join('');
-      const modalRoot = document.getElementById('modal-root');
-      modalRoot.innerHTML = `
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div class="sketch-card w-full max-w-md p-6 bg-[#fdfcf8]">
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-lg font-bold text-[#0212b5]">Carga Manual / Efectivo</h2>
-              <button type="button" onclick="closeModal()" aria-label="Cerrar" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
-            </div>
-            <form onsubmit="saveManualBuyer(event)" class="space-y-3">
-              <div>
-                <label class="block text-xs font-bold text-[#0212b5] mb-1">Rifa</label>
-                <select id="mb-raffle" class="sketch-input" required>${options}</select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-[#0212b5] mb-1">Nombre del comprador</label>
-                <input id="mb-name" class="sketch-input" placeholder="Ej: Carlos Ruiz" required />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-[#0212b5] mb-1">WhatsApp</label>
-                <input id="mb-phone" class="sketch-input" placeholder="+54 9 ..." required />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-[#0212b5] mb-1">Números (separados por coma)</label>
-                <input id="mb-nums" class="sketch-input" placeholder="Ej: 4, 11, 27" required />
-              </div>
-              <div class="flex justify-end gap-3 pt-2">
-                <button type="button" onclick="closeModal()" class="sketch-btn bg-white border-red-700 p-2 hover:bg-red-50" aria-label="Cerrar" title="Cancelar">
-                  ${SVG_ICONS.cerrar('w-5 h-5')}
-                </button>
-                <button type="submit" class="sketch-btn sketch-btn-green p-2 hover:bg-green-100" aria-label="Aceptar" title="Guardar como Pagado">
-                  ${SVG_ICONS.aceptar('w-5 h-5')}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      `;
-    }
-
-    function saveManualBuyer(e) {
-      e.preventDefault();
-      const raffleId = document.getElementById('mb-raffle').value;
-      const name = document.getElementById('mb-name').value.trim();
-      const phone = document.getElementById('mb-phone').value.trim();
-      const rawNums = document.getElementById('mb-nums').value.split(',').map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n) && n > 0);
-      if (!rawNums.length) {
-        showToast('Ingresá al menos un número válido', 'error');
-        return;
-      }
-      const uniqueNums = [...new Set(rawNums)];
-      state.buyers.unshift({
-        id: 'b-' + Date.now(),
-        raffleId,
-        name,
-        phone,
-        numbers: uniqueNums,
-        status: 'pagado',
-        createdAt: Date.now()
-      });
-      addActivity(`Venta manual en efectivo: ${name} (${uniqueNums.map(n => '#' + n).join(', ')})`);
-      saveState();
-      closeModal();
-      showToast('Venta en efectivo registrada', 'success');
-      render();
-    }
-
-    // =========================================================================
-    // 6. VISTA SORTEO AUTOMÁTICO (De último premio al primero)
-    // =========================================================================
-    function renderDrawView() {
-      const eligibleRaffles = state.raffles.filter(r => r.status === 'activa');
-      const selected = eligibleRaffles.find(r => r.id === state.selectedRaffleId) || eligibleRaffles[0] || state.raffles[0];
-      const paidEntries = selected ? getPaidEntries(selected.id) : [];
-
-      return `
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div class="flex items-center gap-3">
-            <button onclick="navigate('dashboard')" class="sketch-btn bg-white border-red-700 p-1.5 hover:bg-red-50">
-              ${SVG_ICONS.atras('w-6 h-5')}
-            </button>
-            <h1 class="text-2xl sm:text-3xl font-bold text-[#0212b5] underline decoration-2 underline-offset-4">Sorteo Automático</h1>
-          </div>
-          ${eligibleRaffles.length ? `
-            <select onchange="selectRaffle(this.value)" class="sketch-input w-auto text-sm font-bold">
-              ${eligibleRaffles.map(r => `<option value="${r.id}" ${selected && r.id === selected.id ? 'selected' : ''}>${r.title}</option>`).join('')}
-            </select>
-          ` : ''}
-        </div>
-
-        <div id="draw-stage" class="sketch-card p-6 sm:p-8 text-center relative overflow-hidden">
-          ${!selected ? `
-            <p class="text-slate-600">No hay rifas disponibles para sortear.</p>
-          ` : `
-            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-indigo-50 border border-[#0212b5] text-[#0212b5] text-xs font-bold mb-4">
-              <span>${paidEntries.length} número(s) pagado(s) participando</span>
-            </div>
-            <h2 class="text-xl sm:text-2xl font-bold text-[#0212b5] mb-1">${selected.title}</h2>
-            <p class="text-sm text-slate-600 mb-6">
-              Se sortea automáticamente desde el <strong>último premio</strong> hasta el <strong>1° premio</strong>.
-            </p>
-
-            <!-- Bolilla gigante animada -->
-            <div class="flex justify-center mb-6">
-              <div id="draw-ball" class="relative w-36 h-36 rounded-full bg-white flex items-center justify-center shadow-lg ${drawState.isRunning ? 'draw-spinning' : ''}">
-                ${SVG_ICONS.circulo('ring absolute inset-0 w-full h-full', '#0212b5')}
-                <span id="draw-ball-num" class="text-5xl font-black text-[#0212b5]">
-                  ${drawState.spinningNumber !== null ? String(drawState.spinningNumber).padStart(2, '0') : '??'}
-                </span>
-              </div>
-            </div>
-
-            <div id="draw-status-text" class="text-base font-bold text-[#0054a0] mb-5">
-              ${drawState.isRunning ? 'Sorteando...' : (selected.status === 'sorteada' ? '¡Esta rifa ya fue sorteada!' : 'Presioná el botón para iniciar el sorteo automático')}
-            </div>
-
-            ${selected.status === 'activa' ? `
-              <button onclick="startAutomaticDraw('${selected.id}')" ${drawState.isRunning || paidEntries.length === 0 ? 'disabled' : ''} class="sketch-btn sketch-btn-green px-8 py-3 text-base disabled:opacity-50 inline-flex items-center gap-2">
-                ${SVG_ICONS.dado('w-6 h-6')}
-                <span>Iniciar Sorteo Automático</span>
-              </button>
-            ` : ''}
-
-            ${selected.winners && selected.winners.length ? `
-              <div class="mt-7 text-left max-w-lg mx-auto">
-                <h3 class="text-lg font-bold text-[#0212b5] mb-2 text-center">🏆 Ganadores</h3>
-                <div class="space-y-2">
-                  ${selected.winners.map(w => `
-                    <div class="border-2 border-emerald-600 bg-emerald-50 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2">
-                      <div>
-                        <span class="font-bold text-emerald-900">${w.prizeIndex}° Premio: ${w.prizeName}</span>
-                        <div class="text-xs text-emerald-800">Ganador: <strong>${w.buyerName}</strong></div>
-                      </div>
-                      <span class="px-3 py-1 rounded-full bg-[#0212b5] text-white font-black text-sm">#${String(w.number).padStart(2, '0')}</span>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
-          `}
-        </div>
-      `;
-    }
-
-    function getPaidEntries(raffleId) {
-      const entries = [];
-      state.buyers
-        .filter(b => b.raffleId === raffleId && b.status === 'pagado')
-        .forEach(b => {
-          b.numbers.forEach(n => entries.push({ number: n, buyerName: b.name, buyerId: b.id }));
-        });
-      return entries;
-    }
-
-    function spawnConfetti() {
-      const stage = document.getElementById('draw-stage');
-      if (!stage) return;
-      const colors = ['#0212b5', '#1e7e34', '#e11d48', '#f59e0b', '#3b82f6'];
-      for (let i = 0; i < 36; i++) {
-        const piece = document.createElement('div');
-        piece.className = 'confetti-piece';
-        piece.style.left = Math.random() * 100 + '%';
-        piece.style.backgroundColor = colors[i % colors.length];
-        piece.style.animationDelay = (Math.random() * 0.4) + 's';
-        stage.appendChild(piece);
-        setTimeout(() => piece.remove(), 2800);
-      }
-    }
-
-    async function startAutomaticDraw(raffleId) {
-      const raffle = state.raffles.find(r => r.id === raffleId);
-      if (!raffle || drawState.isRunning) return;
-      const pool = getPaidEntries(raffleId);
-      if (!pool.length) {
-        showToast('No hay números pagados para sortear', 'error');
-        return;
-      }
-
-      drawState.isRunning = true;
-      raffle.winners = [];
-      render();
-
-      const remaining = [...pool];
-      const totalPrizes = raffle.prizes.length;
-
-      for (let idx = totalPrizes - 1; idx >= 0; idx--) {
-        if (!remaining.length) break;
-        const prizeNumber = idx + 1;
-        const prizeName = raffle.prizes[idx];
-        const statusEl = document.getElementById('draw-status-text');
-        const ballNumEl = document.getElementById('draw-ball-num');
-        if (statusEl) statusEl.textContent = `Sorteando ${prizeNumber}° Premio: ${prizeName}...`;
-
-        // Animación de ruleta
-        for (let spin = 0; spin < 18; spin++) {
-          const rand = remaining[Math.floor(Math.random() * remaining.length)];
-          if (ballNumEl) ballNumEl.textContent = String(rand.number).padStart(2, '0');
-          await new Promise(res => setTimeout(res, 90));
-        }
-
-        const winIdx = Math.floor(Math.random() * remaining.length);
-        const winner = remaining.splice(winIdx, 1)[0];
-        drawState.spinningNumber = winner.number;
-        if (ballNumEl) ballNumEl.textContent = String(winner.number).padStart(2, '0');
-
-        raffle.winners.push({
-          prizeIndex: prizeNumber,
-          prizeName,
-          number: winner.number,
-          buyerName: winner.buyerName
-        });
-
-        spawnConfetti();
-        showToast(`¡${prizeNumber}° Premio para ${winner.buyerName} (#${String(winner.number).padStart(2, '0')})!`, 'success');
-        await new Promise(res => setTimeout(res, 900));
-      }
-
-      raffle.status = 'sorteada';
-      raffle.drawnAt = Date.now();
-      raffle.deleteAt = Date.now() + 24 * 3600000; // Cuenta regresiva 24h
-      drawState.isRunning = false;
-
-      const firstWinner = raffle.winners.find(w => w.prizeIndex === 1) || raffle.winners[raffle.winners.length - 1];
-      if (firstWinner) {
-        addActivity(`Sorteo automático finalizado en "${raffle.title}" — 1° Ganador #${String(firstWinner.number).padStart(2, '0')} (${firstWinner.buyerName})`);
-      }
-
-      saveState();
-      render();
-      spawnConfetti();
-    }
-
-    // Actualizador en vivo de cuentas regresivas cada 1 segundo
     setInterval(() => {
       document.querySelectorAll('.countdown-delete').forEach(el => {
-        const target = parseInt(el.getAttribute('data-delete-at'), 10);
-        if (target) el.textContent = formatCountdown(target);
+        const t = parseInt(el.getAttribute('data-delete-at'), 10);
+        if (t) el.textContent = formatCountdown(t);
       });
       document.querySelectorAll('.countdown-draw').forEach(el => {
-        const target = parseInt(el.getAttribute('data-draw-ms'), 10);
-        if (target) el.textContent = formatCountdown(target);
+        const t = parseInt(el.getAttribute('data-draw-ms'), 10);
+        if (t) el.textContent = formatCountdown(t);
       });
     }, 1000);
 
-    // Inicio de la aplicación
     render();
   </script>
 </body>
