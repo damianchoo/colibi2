@@ -47,11 +47,23 @@
     .card-sketch-accent {
       position: relative;
       background-color: #fff;
-      background-image: url('./cuadro.svg');
-      background-size: 100% 100%;
-      background-repeat: no-repeat;
-      border: 1px solid #cbd5e1;
       border-radius: 1.25rem;
+      overflow: hidden;
+    }
+
+    .card-sketch-accent .cuadro-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card-sketch-accent > :not(.cuadro-bg) {
+      position: relative;
+      z-index: 1;
     }
 
     /* Botones modernos con estados interactivos */
@@ -242,6 +254,7 @@
     // =========================================================================
     const SVG_ASSETS = {
       logo: './logocolibri(1).svg',
+      logoAlt: './logocolibri.svg',
       ticket: './ticket.svg',
       pesos: './pesos.svg',
       trophy: './copa.svg',
@@ -255,8 +268,12 @@
       cuadro: './cuadro.svg'
     };
 
-    const imgIcon = (key, cls = 'w-6 h-6', alt = '') =>
-      `<img src="${SVG_ASSETS[key]}" alt="${alt || key}" class="${cls} object-contain shrink-0" onerror="this.style.opacity='0.25'" />`;
+    const imgIcon = (key, cls = 'w-6 h-6', alt = '') => {
+      const fallbackAttr = key === 'logo'
+        ? `onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='${SVG_ASSETS.logoAlt}';}else{this.style.opacity='0.25';}"`
+        : `onerror="this.style.opacity='0.25'"`;
+      return `<img src="${SVG_ASSETS[key]}" alt="${alt || key}" class="${cls} object-contain shrink-0" ${fallbackAttr} />`;
+    };
 
     const SVG_ICONS = {
       logo: (cls = 'w-10 h-10') => imgIcon('logo', cls, 'Colibrí de la Suerte'),
@@ -295,9 +312,9 @@
           title: 'Rifa Demo - Smart TV 55" 4K',
           price: 1000,
           totalNumbers: 50,
-          drawDate: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 16),
+          drawDate: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 16),
           alias: 'colibri.suerte.mp',
-          prizes: ['Smart TV 55" 4K', 'Auriculares Bluetooth', 'Orden de compra $15.000'],
+          prizes: ['Smart TV 55" 4K', 'Parlante Portátil'],
           status: 'activa',
           drawnAt: null,
           deleteAt: null,
@@ -328,9 +345,13 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
+    let toastTimer = null;
     function showToast(msg, type = 'info') {
       const box = document.getElementById('toast-container');
       if (!box) return;
+      // Limpiar notificaciones anteriores para que no se acumulen
+      box.innerHTML = '';
+      if (toastTimer) clearTimeout(toastTimer);
       const colors = {
         success: 'bg-emerald-600 text-white',
         error: 'bg-red-600 text-white',
@@ -340,7 +361,7 @@
       el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold ${colors[type] || colors.info}`;
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => el.remove(), 3000);
+      toastTimer = setTimeout(() => { el.remove(); }, 3000);
     }
 
     function addActivity(text) {
@@ -460,6 +481,7 @@
         <div class="grid grid-cols-2 gap-3 mb-4">
           ${stats.map(st => `
             <button onclick="navigate('${st.view}')" class="card-sketch-accent p-4 text-center hover:-translate-y-0.5 transition">
+              <img src="${SVG_ASSETS.cuadro}" alt="" class="cuadro-bg" onerror="this.style.display='none'" />
               <div class="flex justify-center mb-2">${st.icon}</div>
               <div class="text-2xl font-black text-[#0212b5]">${st.value}</div>
               <div class="text-sm font-bold text-slate-900">${st.label}</div>
