@@ -88,6 +88,19 @@
       border-color: #111827;
       color: #111827;
     }
+    /* Marco dibujado a mano que se adapta sin deformar las esquinas (9-slice) */
+    .kpi-frame {
+      background: #FFFFFF;
+      color: #0212B5;
+      border-style: solid;
+      border-width: 14px;
+      border-image-source: url('cuadro.svg');
+      border-image-slice: 14%;
+      border-image-width: 18px;
+      border-image-repeat: stretch;
+      box-shadow: none;
+      border-radius: 0;
+    }
     .sketch-underline {
       text-decoration: underline;
       text-decoration-color: #0212B5;
@@ -113,7 +126,7 @@
     <div id="login-view" class="hidden flex-1 flex items-center justify-center p-2 sm:p-6 min-w-0 h-full overflow-y-auto">
       <div class="sketch-box bg-[#FCFBF7] w-full max-w-none sm:max-w-sm h-full sm:h-auto flex flex-col justify-center p-3.5 sm:p-5 space-y-2.5 sm:space-y-3.5 text-center mx-auto">
         <div class="flex flex-col items-center gap-1.5 text-center">
-          <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-32 sm:h-40 w-auto object-contain rounded-xl drop-shadow-sm mx-auto" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
+          <img src="logocolibri.svg" alt="Colibrí de la Suerte" class="h-56 sm:h-[272px] w-auto max-w-full object-contain rounded-xl drop-shadow-sm mx-auto" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
           <div class="grid grid-cols-2 gap-1.5 w-full mt-1">
             <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="sketch-btn sketch-hl-blue py-1.5 text-sm sm:text-base font-bold">
               Iniciar Sesión
@@ -226,29 +239,29 @@
 
           <!-- Tarjetas KPI centradas -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-            <button onclick="setAdminSection('rifas')" class="sketch-box sketch-hl-blue p-3 sm:p-4 text-center flex flex-col items-center justify-center hover:-translate-y-0.5 transition">
-              <span class="text-2xl sm:text-3xl mb-0.5 sm:mb-1">🎟️</span>
+            <button onclick="setAdminSection('rifas')" class="kpi-frame p-3 sm:p-4 text-center flex flex-col items-center justify-center hover:-translate-y-0.5 transition">
+              <img src="ticket.jpg" alt="Rifas Activas" class="w-10 h-10 sm:w-12 sm:h-12 object-contain mb-0.5 sm:mb-1 rounded-md" />
               <span id="kpi-raffles" class="text-2xl sm:text-3xl font-bold leading-none">0</span>
               <div class="text-sm sm:text-lg font-bold mt-1">Rifas Activas</div>
               <div class="text-[11px] sm:text-sm opacity-80 leading-tight">Tocar para gestionar</div>
             </button>
-            <button onclick="setAdminSection('compradores')" class="relative sketch-box sketch-hl-green p-3 sm:p-4 text-center flex flex-col items-center justify-center hover:-translate-y-0.5 transition">
+            <button onclick="setAdminSection('compradores')" class="relative kpi-frame p-3 sm:p-4 text-center flex flex-col items-center justify-center hover:-translate-y-0.5 transition">
               <span id="kpi-buyers-badge" class="hidden absolute -top-2 -right-2 min-w-[24px] h-6 sm:min-w-[28px] sm:h-7 px-1.5 sm:px-2 rounded-full bg-[#C81E1E] text-white text-xs sm:text-base font-bold flex items-center justify-center border-2 border-[#111827] shadow">0</span>
-              <span class="text-2xl sm:text-3xl mb-0.5 sm:mb-1">👥</span>
+              <img src="redes.svg" alt="Compradores" class="w-10 h-10 sm:w-12 sm:h-12 object-contain mb-0.5 sm:mb-1" />
               <span id="kpi-buyers" class="text-2xl sm:text-3xl font-bold leading-none">0</span>
               <div class="text-sm sm:text-lg font-bold mt-1">Compradores</div>
               <div id="kpi-buyers-sub" class="text-[11px] sm:text-sm opacity-80 leading-tight">Tocar para ver pagos</div>
             </button>
 
-            <div class="sketch-box sketch-hl-yellow p-3 sm:p-4 text-center flex flex-col items-center justify-center">
-              <span class="text-2xl sm:text-3xl mb-0.5 sm:mb-1">💰</span>
+            <div class="kpi-frame p-3 sm:p-4 text-center flex flex-col items-center justify-center">
+              <img src="pesos.svg" alt="Ventas Totales" class="w-10 h-10 sm:w-12 sm:h-12 object-contain mb-0.5 sm:mb-1" />
               <span id="kpi-sales" class="text-xl sm:text-2xl font-bold leading-none truncate">$0</span>
               <div class="text-sm sm:text-lg font-bold mt-1">Ventas Totales</div>
               <div class="text-[11px] sm:text-sm opacity-80 leading-tight">Números pagados</div>
             </div>
 
-            <button onclick="openDrawModal()" class="sketch-box sketch-hl-purple p-3 sm:p-4 text-center flex flex-col items-center justify-center hover:-translate-y-0.5 transition">
-              <span class="text-2xl sm:text-3xl mb-0.5 sm:mb-1">🏆</span>
+            <button onclick="openDrawModal()" class="kpi-frame p-3 sm:p-4 text-center flex flex-col items-center justify-center hover:-translate-y-0.5 transition">
+              <img src="copa.svg" alt="Vendidos" class="w-10 h-10 sm:w-12 sm:h-12 object-contain mb-0.5 sm:mb-1" />
               <span id="kpi-sold" class="text-2xl sm:text-3xl font-bold leading-none">0</span>
               <div class="text-sm sm:text-lg font-bold mt-1">Vendidos</div>
               <div class="text-[11px] sm:text-sm opacity-80 leading-tight">Listos para sortear</div>
@@ -652,6 +665,28 @@
     </div>
   </div>
 
+  <!-- MODAL: TRANSMITIR EN VIVO -->
+  <div id="live-modal" class="fixed inset-0 z-40 hidden bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="sketch-box bg-[#FCFBF7] w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-2xl font-bold sketch-underline">📡 Transmitir en Vivo</h3>
+        <button onclick="closeModal('live-modal')" class="text-2xl leading-none px-2">×</button>
+      </div>
+      <p class="text-base text-[#0E1F5E]/80">Pegá el enlace de tu vivo de <strong>YouTube</strong>, <strong>Twitch</strong> o <strong>Instagram/Facebook</strong> para que los compradores lo vean desde la tienda.</p>
+      <label class="block text-lg">
+        Enlace de la transmisión
+        <input id="live-url" type="url" placeholder="https://youtube.com/live/..." class="w-full mt-1 px-3 py-2 border-2 border-[#0E1F5E] rounded-xl bg-white" />
+      </label>
+      <div class="flex flex-wrap justify-between gap-2 pt-2">
+        <button type="button" onclick="openLiveLink()" class="sketch-btn bg-white px-4 py-1.5 text-lg">↗ Probar link</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('live-modal')" class="sketch-btn bg-white px-4 py-1.5 text-lg">Cancelar</button>
+          <button type="button" onclick="saveLiveLink()" class="sketch-btn sketch-hl-yellow px-5 py-1.5 text-lg font-bold">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST DE AVISOS -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden sketch-box sketch-hl-yellow px-5 py-2 text-xl font-bold shadow-xl"></div>
 
@@ -799,6 +834,26 @@
       draftCoverImage = '';
       document.getElementById('raffle-cover-url-input').value = '';
       updateCoverPreview();
+    };
+
+    window.updateCoverStyle = function(key, val) {
+      draftCoverStyle[key] = key === 'scale' ? Number(val) : val;
+      if (key === 'scale') {
+        const lbl = document.getElementById('cover-scale-label');
+        if (lbl) lbl.textContent = `${val}%`;
+      }
+      updateCoverPreview();
+    };
+
+    window.updatePrizeStyle = function(idx, key, val) {
+      if (!draftPrizes[idx]) return;
+      draftPrizes[idx][key] = key === 'scale' ? Number(val) : val;
+      if (key === 'scale') {
+        const lbl = document.getElementById(`prize-scale-label-${idx}`);
+        if (lbl) lbl.textContent = `${val}%`;
+        const img = document.querySelector(`.prize-drag-wrap[data-prize-idx="${idx}"] img`);
+        if (img) img.style.transform = `scale(${Number(val) / 100})`;
+      }
     };
 
     function renderModalPrizes() {
@@ -1201,23 +1256,6 @@
       switchMode('admin');
       setAdminSection('inicio');
       showToast('✅ Sesión iniciada');
-    };
-
-    window.handleSocialLogin = function(provider) {
-      if (!state.profile.name || state.profile.name === 'Admin') {
-        state.profile.name = `Usuario ${provider}`;
-      }
-      if (!state.profile.email) {
-        state.profile.email = provider === 'Google' ? 'usuario@gmail.com' : 'usuario@facebook.com';
-      }
-      try {
-        localStorage.setItem('colibri_logged_in', '1');
-      } catch (e) {}
-      isAdminMode = true;
-      saveState();
-      switchMode('admin');
-      setAdminSection('inicio');
-      showToast(`✅ Sesión iniciada con ${provider}`);
     };
 
     window.toggleBuyerPreview = function(enable) {
@@ -2281,6 +2319,37 @@
       document.getElementById('live-url').value = (r && r.liveUrl) ? r.liveUrl : '';
       document.getElementById('live-modal').classList.remove('hidden');
     };
+
+    window.copyRaffleLink = function() {
+      const r = getActiveRaffle();
+      if (!r) return showToast('No hay una rifa seleccionada');
+      const base = window.location.origin + window.location.pathname;
+      const shareUrl = `${base}?rifa=${encodeURIComponent(r.id)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl)
+          .then(() => showToast('🔗 ¡Link copiado para compartir!'))
+          .catch(() => fallbackCopyText(shareUrl));
+      } else {
+        fallbackCopyText(shareUrl);
+      }
+    };
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('🔗 ¡Link copiado para compartir!');
+      } catch (e) {
+        showToast('Copiá el enlace: ' + text);
+      }
+      document.body.removeChild(ta);
+    }
 
     window.saveLiveLink = function() {
       const r = getActiveRaffle();
