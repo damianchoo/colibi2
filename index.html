@@ -110,45 +110,34 @@
     .num-cell {
       transition: transform 0.12s ease, background-color 0.12s ease;
     }
-    /* ====== ANIMACIÓN DEL COLIBRÍ EN EL SORTEO ====== */
-    @keyframes hummingbird-fly {
-      0%   { left: 6%;  top: 28%; transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
-      25%  { left: 34%; top: 18%; transform: translate(-50%, -50%) rotate(6deg) scale(1.04); }
-      50%  { left: 68%; top: 30%; transform: translate(-50%, -50%) rotate(-6deg) scale(1); }
-      75%  { left: 90%; top: 20%; transform: translate(-50%, -50%) rotate(5deg) scale(1.04); }
-      100% { left: 50%; top: 26%; transform: translate(-50%, -50%) rotate(0deg) scale(1.05); }
+    /* ====== ANIMACIÓN DE CONFETI Y DESTELLOS EN EL SORTEO ====== */
+    @keyframes confetti-fall {
+      0%   { transform: translateY(-12px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(200px) rotate(540deg); opacity: 0; }
     }
-    @keyframes hummingbird-hover {
-      0%, 100% { transform: translate(-50%, -50%) translateY(0px) rotate(-2deg); }
-      50%      { transform: translate(-50%, -50%) translateY(-6px) rotate(2deg); }
-    }
-    @keyframes hummingbird-pick {
-      0%   { left: 50%; top: 26%; transform: translate(-50%, -50%) rotate(0deg) scale(1.05); }
-      45%  { left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-18deg) scale(1.12); }
-      100% { left: 50%; top: 28%; transform: translate(-50%, -50%) rotate(-4deg) scale(1.05); }
+    @keyframes winner-glow {
+      0%   { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.55); transform: scale(1); }
+      50%  { box-shadow: 0 0 22px 6px rgba(250, 204, 21, 0.85); transform: scale(1.03); }
+      100% { box-shadow: 0 0 12px 2px rgba(21, 128, 61, 0.35); transform: scale(1); }
     }
     @keyframes ticket-pop {
       0%   { transform: scale(1); }
       45%  { transform: scale(1.12); }
       100% { transform: scale(1); }
     }
-    .hummingbird-actor {
+    .confetti-piece {
       position: absolute;
-      left: 50%;
-      top: 26%;
-      width: 68px;
-      height: 68px;
-      object-fit: contain;
+      top: 0;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
       pointer-events: none;
-      filter: drop-shadow(0 4px 6px rgba(2, 18, 181, 0.25));
-      transform: translate(-50%, -50%);
-      animation: hummingbird-hover 1.6s ease-in-out infinite;
+      animation: confetti-fall 1.4s ease-in forwards;
     }
-    .hummingbird-actor.is-flying {
-      animation: hummingbird-fly 1.5s ease-in-out forwards;
-    }
-    .hummingbird-actor.is-picking {
-      animation: hummingbird-pick 0.55s ease-out forwards;
+    .winner-glow {
+      animation: winner-glow 0.9s ease-out forwards;
+      border-color: #15803D !important;
+      background: #FEF9C3 !important;
     }
     .ticket-pop {
       animation: ticket-pop 0.45s ease-out;
@@ -653,10 +642,13 @@
         <button onclick="closeModal('draw-modal')" class="text-2xl leading-none px-2">×</button>
       </div>
       <div id="draw-prize-badge" class="hidden sketch-box sketch-hl-blue px-3 py-1.5 text-lg font-bold"></div>
-      <div class="sketch-box sketch-hl-yellow pt-16 pb-6 px-4 relative overflow-hidden">
-        <img id="draw-hummingbird" src="logocolibri.svg" alt="Colibrí sorteador" class="hummingbird-actor" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logocolibri_2.jpg';}" />
-        <div id="draw-result" class="text-6xl font-bold tracking-wider">??</div>
-        <div id="draw-winner-name" class="text-xl mt-2 font-bold min-h-[28px]"></div>
+      <div id="draw-stage" class="sketch-box sketch-hl-yellow py-6 px-4 relative overflow-hidden">
+        <div id="draw-confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+        <!-- Video oculto del colibrí + canvas con fondo transparente (chroma key) -->
+        <video id="draw-colibri-video" src="sorteo-colibri.mp4" playsinline preload="auto" muted class="hidden"></video>
+        <canvas id="draw-video-canvas" class="hidden relative z-10 w-full max-w-[320px] h-auto mx-auto rounded-xl"></canvas>
+        <div id="draw-result" class="relative z-10 text-6xl font-bold tracking-wider">??</div>
+        <div id="draw-winner-name" class="relative z-10 text-xl mt-2 font-bold min-h-[28px]"></div>
       </div>
       <div class="flex flex-col sm:flex-row gap-2">
         <button id="draw-spin-btn" onclick="runDraw()" class="sketch-btn sketch-hl-purple px-6 py-2 text-xl font-bold flex-1">
@@ -2474,48 +2466,157 @@
 
       const resEl = document.getElementById('draw-result');
       const nameEl = document.getElementById('draw-winner-name');
-      const birdEl = document.getElementById('draw-hummingbird');
-      nameEl.textContent = `El colibrí está eligiendo el ${currentPrize.order}° Premio...`;
+      const stageEl = document.getElementById('draw-stage');
+      const confettiEl = document.getElementById('draw-confetti-layer');
+      const videoEl = document.getElementById('draw-colibri-video');
+      const canvasEl = document.getElementById('draw-video-canvas');
 
-      // Iniciar vuelo del colibrí
-      if (birdEl) {
-        birdEl.classList.remove('is-picking');
-        void birdEl.offsetWidth;
-        birdEl.classList.add('is-flying');
-      }
+      nameEl.textContent = `Sorteando ${currentPrize.order}° Premio...`;
+      if (stageEl) stageEl.classList.remove('winner-glow');
+      if (confettiEl) confettiEl.innerHTML = '';
 
-      let ticks = 0;
-      const interval = setInterval(() => {
+      const finishDraw = () => {
         const pick = paidNumbers[Math.floor(Math.random() * paidNumbers.length)];
         resEl.textContent = pick;
-        ticks++;
-        if (ticks >= 18) {
-          clearInterval(interval);
-          // Picoteo del colibrí sobre el ticket ganador
-          if (birdEl) {
-            birdEl.classList.remove('is-flying');
-            void birdEl.offsetWidth;
-            birdEl.classList.add('is-picking');
-          }
-          resEl.classList.remove('ticket-pop');
-          void resEl.offsetWidth;
-          resEl.classList.add('ticket-pop');
+        resEl.classList.remove('ticket-pop');
+        void resEl.offsetWidth;
+        resEl.classList.add('ticket-pop');
 
-          const buyer = (r.buyers || []).find(b => b.numbers && b.numbers.includes(pick));
-          const buyerName = buyer ? buyer.name : 'Ganador confirmado';
-          nameEl.textContent = `${currentPrize.order}° Premio: ${buyerName}`;
-          drawSession.winners.push({
-            order: currentPrize.order,
-            prizeName: currentPrize.name,
-            number: pick,
-            buyerName
-          });
-          drawSession.currentIdx++;
-          drawSession.isSpinning = false;
-          updateDrawModalUI();
-          showToast(`🎉 ¡${currentPrize.order}° Premio (${currentPrize.name}): N° ${pick}!`);
+        if (stageEl) {
+          stageEl.classList.remove('winner-glow');
+          void stageEl.offsetWidth;
+          stageEl.classList.add('winner-glow');
         }
-      }, 90);
+        if (confettiEl) {
+          const colors = ['#0212B5', '#15803D', '#C81E1E', '#EAB308', '#9333EA', '#F97316'];
+          let pieces = '';
+          for (let i = 0; i < 28; i++) {
+            const left = Math.random() * 100;
+            const delay = (Math.random() * 0.35).toFixed(2);
+            const color = colors[i % colors.length];
+            pieces += `<span class="confetti-piece" style="left:${left}%;background:${color};animation-delay:${delay}s;"></span>`;
+          }
+          confettiEl.innerHTML = pieces;
+        }
+
+        const buyer = (r.buyers || []).find(b => b.numbers && b.numbers.includes(pick));
+        const buyerName = buyer ? buyer.name : 'Ganador confirmado';
+        nameEl.textContent = `🏆 ${currentPrize.order}° Premio: ${buyerName}`;
+        drawSession.winners.push({
+          order: currentPrize.order,
+          prizeName: currentPrize.name,
+          number: pick,
+          buyerName
+        });
+        drawSession.currentIdx++;
+        drawSession.isSpinning = false;
+        updateDrawModalUI();
+        showToast(`🎉 ¡Ganador del ${currentPrize.order}° Premio: N° ${pick} (${buyerName})!`);
+      };
+
+      const runFallbackAnimation = () => {
+        if (canvasEl) canvasEl.classList.add('hidden');
+        let ticks = 0;
+        const interval = setInterval(() => {
+          resEl.textContent = paidNumbers[Math.floor(Math.random() * paidNumbers.length)];
+          ticks++;
+          if (ticks >= 18) {
+            clearInterval(interval);
+            finishDraw();
+          }
+        }, 95);
+      };
+
+      // Intentar reproducir el video con chroma key (fondo verde transparente)
+      if (videoEl && canvasEl) {
+        let rafId = null;
+        let finished = false;
+        const ctx = canvasEl.getContext('2d', { willReadFrequently: true });
+
+        const cleanupVideo = () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          videoEl.onended = null;
+          videoEl.onerror = null;
+        };
+
+        const renderChromaFrame = () => {
+          if (finished || videoEl.paused || videoEl.ended) return;
+          if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+            if (canvasEl.width !== videoEl.videoWidth || canvasEl.height !== videoEl.videoHeight) {
+              canvasEl.width = videoEl.videoWidth;
+              canvasEl.height = videoEl.videoHeight;
+            }
+            ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+            try {
+              const frame = ctx.getImageData(0, 0, canvasEl.width, canvasEl.height);
+              const d = frame.data;
+              for (let i = 0; i < d.length; i += 4) {
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                // Quitar tonos verdes intensos (chroma key)
+                if (g > 110 && g > r * 1.35 && g > b * 1.35) {
+                  d[i + 3] = 0;
+                }
+              }
+              ctx.putImageData(frame, 0, 0);
+            } catch (e) {
+              // Si CORS bloquea getImageData en local, igual sigue reproduciendo el video
+            }
+          }
+          rafId = requestAnimationFrame(renderChromaFrame);
+        };
+
+        videoEl.currentTime = 0;
+        videoEl.onended = () => {
+          finished = true;
+          cleanupVideo();
+          finishDraw();
+        };
+        videoEl.onerror = () => {
+          if (finished) return;
+          finished = true;
+          cleanupVideo();
+          runFallbackAnimation();
+        };
+
+        const playPromise = videoEl.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            canvasEl.classList.remove('hidden');
+            resEl.textContent = '✨';
+            renderChromaFrame();
+          }).catch(() => {
+            cleanupVideo();
+            runFallbackAnimation();
+          });
+        } else {
+          canvasEl.classList.remove('hidden');
+          resEl.textContent = '✨';
+          renderChromaFrame();
+        }
+      } else {
+        runFallbackAnimation();
+      }
+    };
+
+    window.resetDrawSession = function() {
+      const r = getActiveRaffle();
+      if (!r || drawSession.isSpinning) return;
+      initDrawSession(r);
+      document.getElementById('draw-result').textContent = '??';
+      document.getElementById('draw-winner-name').textContent = '';
+      const stageEl = document.getElementById('draw-stage');
+      const confettiEl = document.getElementById('draw-confetti-layer');
+      if (stageEl) stageEl.classList.remove('winner-glow');
+      if (confettiEl) confettiEl.innerHTML = '';
+      const canvasEl = document.getElementById('draw-video-canvas');
+      const videoEl = document.getElementById('draw-colibri-video');
+      if (videoEl) {
+        videoEl.pause();
+        videoEl.currentTime = 0;
+      }
+      if (canvasEl) canvasEl.classList.add('hidden');
+      updateDrawModalUI();
+      showToast('🔄 Sorteo reiniciado');
     };
 
     // ===================================================
