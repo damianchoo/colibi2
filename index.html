@@ -181,23 +181,27 @@
     .number-ball.available {
       background: #fff;
       color: var(--brand);
+      border: 2px solid rgba(2, 18, 181, 0.35);
     }
 
     .number-ball.selected {
       background: var(--brand);
       color: #fff;
+      border: 2px solid var(--brand);
       box-shadow: 0 4px 12px rgba(2, 18, 181, 0.35);
     }
 
     .number-ball.reserved {
       background: #fef3c7;
       color: #92400e;
+      border: 2px solid #f59e0b;
       cursor: not-allowed;
     }
 
     .number-ball.paid {
       background: #dcfce7;
       color: #166534;
+      border: 2px solid #16a34a;
       cursor: not-allowed;
     }
 
@@ -270,9 +274,9 @@
 
     const imgIcon = (key, cls = 'w-6 h-6', alt = '') => {
       const fallbackAttr = key === 'logo'
-        ? `onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='${SVG_ASSETS.logoAlt}';}else{this.style.opacity='0.25';}"`
-        : `onerror="this.style.opacity='0.25'"`;
-      return `<img src="${SVG_ASSETS[key]}" alt="${alt || key}" class="${cls} object-contain shrink-0" ${fallbackAttr} />`;
+        ? `onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='${SVG_ASSETS.logoAlt}';}else{this.style.display='none';}"`
+        : `onerror="this.style.display='none'"`;
+      return `<img src="${SVG_ASSETS[key]}" alt="${alt}" class="${cls} object-contain shrink-0" ${fallbackAttr} />`;
     };
 
     const SVG_ICONS = {
@@ -286,8 +290,8 @@
       ajustes: (cls = 'w-5 h-5') => imgIcon('ajustes', cls, 'Ajustes'),
       atras: (cls = 'w-5 h-5') => imgIcon('atras', cls, 'Atrás'),
       cerrar: (cls = 'w-5 h-5') => imgIcon('cerrar', cls, 'Cerrar'),
-      circulo: (cls = 'w-full h-full') => imgIcon('circulo', cls, 'Círculo'),
-      cuadro: (cls = 'w-6 h-6') => imgIcon('cuadro', cls, 'Cuadro')
+      circulo: (cls = 'w-full h-full') => imgIcon('circulo', cls, ''),
+      cuadro: (cls = 'w-6 h-6') => imgIcon('cuadro', cls, '')
     };
 
     // =========================================================================
@@ -599,7 +603,7 @@
       const b = state.buyers.find(x => x.id === id);
       if (!b) return;
       b.status = 'pagado';
-      addActivity(`Pago aprobado: ${b.name} (${b.numbers.map(n => '#' + n).join(', ')})`);
+      addActivity(`Pago aprobado: ${b.name} (${b.numbers.map(n => String(n).padStart(2, '0')).join(', ')})`);
       saveState();
       showToast('Pago confirmado', 'success');
       render();
@@ -636,7 +640,7 @@
                   <div class="font-extrabold text-sm text-slate-900">${b.name} <span class="ml-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${b.status === 'pagado' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${b.status}</span></div>
                   <div class="text-xs text-slate-500 mt-0.5">${rf ? rf.title : 'Rifa'} · Tel: ${b.phone}</div>
                   <div class="flex flex-wrap gap-1 mt-1.5">
-                    ${b.numbers.map(n => `<span class="px-2 py-0.5 rounded-full bg-[#e8ecff] text-[#0212b5] text-xs font-bold">#${String(n).padStart(2, '0')}</span>`).join('')}
+                    ${b.numbers.map(n => `<span class="px-2 py-0.5 rounded-full bg-[#e8ecff] text-[#0212b5] text-xs font-bold">${String(n).padStart(2, '0')}</span>`).join('')}
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5">
@@ -665,7 +669,7 @@
       const nums = [...state.storeSelectedNumbers].sort((a, b) => a - b);
       state.buyers.unshift({ id: 'b-' + Date.now(), raffleId, name, phone, numbers: nums, status: 'reservado', createdAt: Date.now() });
       state.storeSelectedNumbers = [];
-      addActivity(`Reserva web: ${name} (${nums.map(n => '#' + n).join(', ')})`);
+      addActivity(`Reserva web: ${name} (${nums.map(n => String(n).padStart(2, '0')).join(', ')})`);
       saveState();
       showToast('Reserva registrada', 'success');
       render();
@@ -975,7 +979,7 @@
                       <div class="text-sm font-bold text-emerald-900">${w.prizeIndex}° Premio: ${w.prizeName}</div>
                       <div class="text-xs text-emerald-700">${w.buyerName}</div>
                     </div>
-                    <span class="px-3 py-1 rounded-full bg-[#0212b5] text-white font-black text-sm">#${String(w.number).padStart(2, '0')}</span>
+                    <span class="px-3 py-1 rounded-full bg-[#0212b5] text-white font-black text-sm">${String(w.number).padStart(2, '0')}</span>
                   </div>
                 `).join('')}
               </div>
@@ -1045,8 +1049,8 @@
         buyerName: winner.buyerName
       });
 
-      addActivity(`Ganador ${nextPrize.prizeIndex}° Premio (${nextPrize.prizeName}) en "${raffle.title}": ${winner.buyerName} (#${String(winner.number).padStart(2, '0')})`);
-      showToast(`¡${nextPrize.prizeIndex}° Premio: ${winner.buyerName} (#${String(winner.number).padStart(2, '0')})!`, 'success');
+      addActivity(`Ganador ${nextPrize.prizeIndex}° Premio (${nextPrize.prizeName}) en "${raffle.title}": ${winner.buyerName} (${String(winner.number).padStart(2, '0')})`);
+      showToast(`¡${nextPrize.prizeIndex}° Premio: ${winner.buyerName} (${String(winner.number).padStart(2, '0')})!`, 'success');
 
       // Si ya no quedan premios por sortear, marca la rifa como sorteada
       if (!getNextPrizeToDraw(raffle)) {
@@ -1177,7 +1181,7 @@
       const nums = [...new Set(document.getElementById('mb-nums').value.split(',').map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n) && n > 0))];
       if (!nums.length) return showToast('Ingresá números válidos', 'error');
       state.buyers.unshift({ id: 'b-' + Date.now(), raffleId, name, phone, numbers: nums, status: 'pagado', createdAt: Date.now() });
-      addActivity(`Venta en efectivo: ${name} (${nums.map(n => '#' + n).join(', ')})`);
+      addActivity(`Venta en efectivo: ${name} (${nums.map(n => String(n).padStart(2, '0')).join(', ')})`);
       saveState();
       closeModal();
       showToast('Venta registrada', 'success');
