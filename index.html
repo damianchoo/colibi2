@@ -395,7 +395,7 @@
           if (!sharedId) return;
           state.isPublicShare = true;
           state.currentView = 'store';
-          state.showStoreNumbers = true;
+          state.showStoreNumbers = false;
           state.selectedRaffleId = sharedId;
           const rf = await window._fbDb.getRaffleById(sharedId);
           if (rf) {
@@ -589,7 +589,7 @@
       lastReservationNotice: null,
       storeSelectedNumbers: [],
       storeMode: 'buyer',
-      showStoreNumbers: true,
+      showStoreNumbers: false,
       showLivePip: false,
       livePipFullscreen: false,
       raffles: [],
@@ -1097,7 +1097,7 @@
             const isSelected = r.id === state.selectedRaffleId;
             return `
               <div class="card-modern p-4 ${r.status === 'sorteada' ? 'bg-red-50 border-red-200' : (isSelected ? 'border-[#0212b5] ring-2 ring-[#0212b5]/10' : '')}">
-                ${r.coverImage ? `<img src="${r.coverImage}" alt="${r.title}" class="w-full h-36 object-cover rounded-xl mb-3 border border-slate-200 cursor-pointer" style="object-position: ${r.coverPosition || '50% 50%'};" onclick="selectRaffle('${r.id}')" onerror="this.style.display='none'" />` : ''}
+                ${r.coverImage ? `<img src="${r.coverImage}" alt="${r.title}" class="w-full aspect-video object-cover rounded-xl mb-3 border border-slate-200 cursor-pointer" style="object-position: ${r.coverPosition || '50% 50%'};" onclick="selectRaffle('${r.id}')" onerror="this.style.display='none'" />` : ''}
                 <div class="flex flex-wrap items-start justify-between gap-3">
                   <div class="min-w-0 flex-1 cursor-pointer" onclick="selectRaffle('${r.id}')">
                     <div class="flex items-center gap-2 flex-wrap">
@@ -1726,7 +1726,14 @@
             </div>
           </div>
 
-          ${rf.coverImage ? `<img src="${rf.coverImage}" alt="${rf.title}" class="w-full h-44 object-cover rounded-xl mb-4 border border-slate-200" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />` : ''}
+          ${rf.coverImage ? `<img src="${rf.coverImage}" alt="${rf.title}" class="w-full aspect-video object-cover rounded-xl mb-4 border border-slate-200" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />` : ''}
+
+          ${rf.description ? `
+            <div class="mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-black uppercase tracking-wider text-[#0212b5] mb-1">Sobre este sorteo / Recaudación</div>
+              <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${rf.description}</p>
+            </div>
+          ` : ''}
 
           ${prizesHtml}
 
@@ -1840,7 +1847,7 @@
 
         <div class="card-modern p-6 mb-4 text-center relative overflow-hidden">
           <div id="draw-confetti" class="absolute inset-0 pointer-events-none"></div>
-          ${rf.coverImage ? `<img src="${rf.coverImage}" alt="${rf.title}" class="w-full h-40 sm:h-48 object-cover rounded-xl mb-4 border border-slate-200" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />` : ''}
+          ${rf.coverImage ? `<img src="${rf.coverImage}" alt="${rf.title}" class="w-full aspect-video object-cover rounded-xl mb-4 border border-slate-200" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />` : ''}
           <div id="draw-status-text" class="text-xs font-extrabold uppercase tracking-wider text-[#0212b5] mb-3">
             ${nextPrize ? `Siguiente: ${nextPrize.prizeIndex}° Premio — ${nextPrize.prizeName}` : 'Todos los premios sorteados'}
           </div>
@@ -2240,13 +2247,19 @@
                     <input type="file" accept="image/*" class="hidden" onchange="handleImageFileInput(this, (dataUrl)=>{ modalCoverImage=dataUrl; modalCoverPos={x:50,y:50}; const bx=document.getElementById('rf-cover-drag-box'); const pv=document.getElementById('rf-cover-preview'); pv.src=dataUrl; bx.classList.remove('hidden'); document.getElementById('rf-cover-url').value=''; document.getElementById('rf-cover-clear').classList.remove('hidden'); document.getElementById('rf-cover-center').classList.remove('hidden'); updateCoverPreviewPos(); })" />
                   </label>
                 </div>
-                <div id="rf-cover-drag-box" onmousedown="startCoverDrag(event)" ontouchstart="startCoverDrag(event)" class="${modalCoverImage ? '' : 'hidden'} relative w-full h-36 rounded-lg overflow-hidden border border-slate-300 cursor-move select-none touch-none bg-slate-200">
+                <div id="rf-cover-drag-box" onmousedown="startCoverDrag(event)" ontouchstart="startCoverDrag(event)" class="${modalCoverImage ? '' : 'hidden'} relative w-full aspect-video rounded-lg overflow-hidden border border-slate-300 cursor-move select-none touch-none bg-slate-200">
                   <img id="rf-cover-preview" src="${modalCoverImage}" alt="Vista previa portada" draggable="false" class="w-full h-full object-cover pointer-events-none select-none" style="object-position: ${modalCoverPos.x.toFixed(1)}% ${modalCoverPos.y.toFixed(1)}%;" onerror="document.getElementById('rf-cover-drag-box').classList.add('hidden')" />
                   <div class="absolute bottom-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-900/65 text-white text-[10px] font-semibold pointer-events-none whitespace-nowrap">
                     Arrastrá para acomodar la foto
                   </div>
                 </div>
               </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Motivo / Destino de la recaudación <span class="font-normal text-slate-400">(opcional)</span></label>
+                <textarea id="rf-desc" rows="3" class="input-modern resize-y" placeholder="Ej: Todo lo recaudado será destinado a los gastos de viaje del equipo...">${ex && ex.description ? ex.description : ''}</textarea>
+              </div>
+
               <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button type="button" onclick="closeModal()" class="btn-icon hover:bg-red-50" title="Cancelar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
                 <button type="submit" class="btn-icon bg-emerald-50 border-emerald-200 hover:bg-emerald-100" title="Aceptar">${SVG_ICONS.aceptar('w-5 h-5')}</button>
@@ -2284,18 +2297,20 @@
       if (!prizes.length) prizes.push('Premio Principal');
       const coverImage = (modalCoverImage || '').trim();
       const coverPosition = `${modalCoverPos.x.toFixed(1)}% ${modalCoverPos.y.toFixed(1)}%`;
+      const descInput = document.getElementById('rf-desc');
+      const description = descInput ? descInput.value.trim() : '';
       const ownerId = getCurrentOwnerId();
 
       if (editId) {
         const i = state.raffles.findIndex(r => r.id === editId);
         if (i !== -1) {
-          state.raffles[i] = { ...state.raffles[i], title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages: [], coverImage, coverPosition };
+          state.raffles[i] = { ...state.raffles[i], title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages: [], coverImage, coverPosition, description };
           if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(state.raffles[i]);
         }
         showToast('Rifa actualizada', 'success');
       } else {
         const id = 'rifa-' + Date.now();
-        const newRaffle = { id, ownerId, title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages: [], coverImage, coverPosition, status: 'activa', drawnAt: null, deleteAt: null, winners: [], isLive: false, liveUrl: state.user?.liveUrl || '' };
+        const newRaffle = { id, ownerId, title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages: [], coverImage, coverPosition, description, status: 'activa', drawnAt: null, deleteAt: null, winners: [], isLive: false, liveUrl: state.user?.liveUrl || '' };
         state.raffles.unshift(newRaffle);
         if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(newRaffle);
         state.selectedRaffleId = id;
@@ -2660,7 +2675,7 @@
       if (sharedRaffleId) {
         state.isPublicShare = true;
         state.currentView = 'store';
-        state.showStoreNumbers = true;
+        state.showStoreNumbers = false;
         state.selectedRaffleId = sharedRaffleId;
       }
       const initialView = state.currentView || 'dashboard';
