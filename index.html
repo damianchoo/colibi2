@@ -481,14 +481,14 @@
     // =========================================================================
     // 2. ESTADO GLOBAL Y PERSISTENCIA
     // =========================================================================
-    const STORAGE_KEY = 'colibri_suerte_state_v3';
+    const STORAGE_KEY = 'colibri_suerte_state_v4';
 
     const DEFAULT_STATE = {
       isAuthenticated: false,
       authTab: 'login',
       currentView: 'dashboard',
       user: { name: 'damian Veronese', email: 'damian@colibri.com' },
-      selectedRaffleId: 'rifa-demo-1',
+      selectedRaffleId: null,
       raffleSearch: '',
       raffleFilter: 'todas',
       buyerSearch: '',
@@ -500,44 +500,9 @@
       storeMode: 'buyer',
       showStoreNumbers: false,
       showLivePip: false,
-      raffles: [
-        {
-          id: 'rifa-demo-1',
-          title: 'Rifa Demo - Smart TV 55" 4K',
-          price: 1000,
-          totalNumbers: 50,
-          drawDate: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 16),
-          alias: 'colibri.suerte.mp',
-          prizes: ['Smart TV 55" 4K', 'Parlante Portátil'],
-          status: 'activa',
-          drawnAt: null,
-          deleteAt: null,
-          winners: []
-        }
-      ],
-      buyers: [
-        {
-          id: 'b-demo-1',
-          raffleId: 'rifa-demo-1',
-          name: 'Lucía Fernández',
-          phone: '3624001122',
-          numbers: [3, 12, 25],
-          status: 'pagado',
-          createdAt: Date.now() - 3600000
-        },
-        {
-          id: 'b-demo-2',
-          raffleId: 'rifa-demo-1',
-          name: 'Carlos Gómez',
-          phone: '3624556677',
-          numbers: [7, 19],
-          status: 'reservado',
-          createdAt: Date.now() - 1800000
-        }
-      ],
-      activities: [
-        { text: 'Plataforma Colibrí de la Suerte iniciada', time: Date.now() }
-      ]
+      raffles: [],
+      buyers: [],
+      activities: []
     };
 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
