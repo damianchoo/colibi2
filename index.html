@@ -628,6 +628,16 @@
       return state.user?.uid || (state.user?.email ? state.user.email.toLowerCase().trim() : null);
     }
 
+    function selectRaffle(id) {
+      state.selectedRaffleId = id;
+      state.storeSelectedNumbers = [];
+      drawState.spinningNumber = null;
+      drawState.lastWinner = null;
+      drawState.testWinner = null;
+      saveState();
+      render();
+    }
+
     function getVisibleRaffles() {
       if (state.isPublicShare) return state.raffles;
       const ownerId = getCurrentOwnerId();
