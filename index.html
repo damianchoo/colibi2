@@ -244,7 +244,8 @@
 <body>
 
   <div id="app" class="min-h-screen w-full"></div>
-  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <!-- Notificaciones compactas abajo en el centro -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-1.5 max-w-xs w-full px-3 pointer-events-none"></div>
   <div id="modal-root"></div>
 
   <!-- Firebase SDK para autenticación real con Google y Facebook -->
@@ -424,6 +425,8 @@
 
     const drawState = { isRunning: false, spinningNumber: null, lastWinner: null, testWinner: null };
     let toastTimer = null;
+    let exitBackPressCount = 0;
+    let exitBackTimer = null;
 
     function saveState() {
       try {
@@ -438,10 +441,10 @@
       clearTimeout(toastTimer);
       const colors = type === 'success' ? 'bg-emerald-600 text-white' : type === 'error' ? 'bg-red-600 text-white' : 'bg-slate-900 text-white';
       const el = document.createElement('div');
-      el.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-bold ${colors} pointer-events-auto`;
+      el.className = `px-3.5 py-2 rounded-full shadow-lg text-xs font-semibold text-center ${colors} pointer-events-auto`;
       el.textContent = msg;
       box.appendChild(el);
-      toastTimer = setTimeout(() => el.remove(), 3500);
+      toastTimer = setTimeout(() => el.remove(), 3200);
     }
 
     function addActivity(text) {
@@ -449,11 +452,55 @@
       if (state.activities.length > 30) state.activities.pop();
     }
 
-    function navigate(view) {
+    function navigate(view, fromPopState = false) {
+      if (!fromPopState && view !== state.currentView) {
+        try {
+          window.history.pushState({ view }, '', `#${view}`);
+        } catch (e) {}
+      }
       state.currentView = view;
       saveState();
       render();
     }
+
+    window.addEventListener('popstate', (e) => {
+      // Si hay un modal abierto, cerrarlo primero y volver a retener el historial
+      const modalRoot = document.getElementById('modal-root');
+      if (modalRoot && modalRoot.innerHTML.trim() !== '') {
+        closeModal();
+        try { window.history.pushState({ view: state.currentView || 'dashboard', guard: true }, '', `#${state.currentView || 'dashboard'}`); } catch (err) {}
+        return;
+      }
+
+      if (!state.isAuthenticated) return;
+
+      if (e.state && e.state.view && e.state.view !== state.currentView) {
+        exitBackPressCount = 0;
+        clearTimeout(exitBackTimer);
+        navigate(e.state.view, true);
+        return;
+      }
+
+      if (state.currentView !== 'dashboard') {
+        exitBackPressCount = 0;
+        clearTimeout(exitBackTimer);
+        navigate('dashboard', true);
+        try { window.history.pushState({ view: 'dashboard', guard: true }, '', '#dashboard'); } catch (err) {}
+        return;
+      }
+
+      exitBackPressCount++;
+      clearTimeout(exitBackTimer);
+      if (exitBackPressCount >= 2) {
+        exitBackPressCount = 0;
+        // Permite salir de la página al segundo toque
+        window.history.back();
+        return;
+      }
+      showToast('¿Deseás salir de la página? Tocá atrás otra vez', 'info');
+      try { window.history.pushState({ view: 'dashboard', guard: true }, '', '#dashboard'); } catch (err) {}
+      exitBackTimer = setTimeout(() => { exitBackPressCount = 0; }, 2500);
+    });
 
     function selectRaffle(id) {
       state.selectedRaffleId = id;
@@ -2103,6 +2150,13 @@
         if (t) el.textContent = formatCountdown(t);
       });
     }, 1000);
+
+    try {
+      const initialView = state.currentView || 'dashboard';
+      window.history.replaceState({ view: initialView }, '', `#${initialView}`);
+      // Entrada centinela para atrapar el primer toque de "Atrás" en celulares
+      window.history.pushState({ view: initialView, guard: true }, '', `#${initialView}`);
+    } catch (e) {}
 
     render();
   </script>
