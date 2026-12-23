@@ -259,9 +259,18 @@
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       updateProfile,
+      signInAnonymously,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      deleteDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     try {
       const firebaseConfig = {
@@ -277,6 +286,8 @@
       if (firebaseConfig) {
         const fbApp = initializeApp(firebaseConfig);
         const fbAuth = getAuth(fbApp);
+        const fbDb = getFirestore(fbApp);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'colibri-3ff31';
 
         window._fbAuth = {
           auth: fbAuth,
@@ -286,11 +297,123 @@
           signInWithEmailAndPassword,
           createUserWithEmailAndPassword,
           updateProfile,
+          signInAnonymously,
           signOut
         };
 
-        onAuthStateChanged(fbAuth, (user) => {
-          if (user && !user.isAnonymous && typeof window.applyAuthenticatedUser === 'function') {
+        // Helpers globales para sincronizar rifas y compradores en tiempo real
+        let knownBuyerIds = new Set();
+        let initialBuyersLoaded = false;
+
+        window._fbDb = {
+          saveRaffle: async (raffle) => {
+            if (!fbAuth.currentUser || !raffle?.id) return;
+            try {
+              await setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'raffles', raffle.id), raffle);
+            } catch (err) {
+              console.warn('Error guardando rifa en Firestore:', err);
+            }
+          },
+          deleteRaffle: async (raffleId) => {
+            if (!fbAuth.currentUser || !raffleId) return;
+            try {
+              await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'raffles', raffleId));
+            } catch (err) {
+              console.warn('Error eliminando rifa en Firestore:', err);
+            }
+          },
+          saveBuyer: async (buyer) => {
+            if (!fbAuth.currentUser || !buyer?.id) return;
+            try {
+              await setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'buyers', buyer.id), buyer);
+            } catch (err) {
+              console.warn('Error guardando reserva/compra en Firestore:', err);
+            }
+          },
+          deleteBuyer: async (buyerId) => {
+            if (!fbAuth.currentUser || !buyerId) return;
+            try {
+              await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'buyers', buyerId));
+            } catch (err) {
+              console.warn('Error eliminando comprador en Firestore:', err);
+            }
+          }
+        };
+
+        function startCloudSync() {
+          if (window._cloudSyncStarted || !fbAuth.currentUser) return;
+          window._cloudSyncStarted = true;
+
+          // Escuchar rifas en tiempo real
+          onSnapshot(
+            collection(fbDb, 'artifacts', appId, 'public', 'data', 'raffles'),
+            (snap) => {
+              const cloudRaffles = [];
+              snap.forEach(d => cloudRaffles.push(d.data()));
+              if (cloudRaffles.length) {
+                state.raffles = cloudRaffles;
+                const urlRaffleId = new URLSearchParams(window.location.search).get('rifa');
+                if (urlRaffleId && cloudRaffles.some(r => r.id === urlRaffleId)) {
+                  state.selectedRaffleId = urlRaffleId;
+                } else if (!cloudRaffles.some(r => r.id === state.selectedRaffleId)) {
+                  state.selectedRaffleId = cloudRaffles[0].id;
+                }
+                saveState();
+                render();
+              } else if (state.isAuthenticated && state.raffles.length) {
+                // Subir rifas locales iniciales la primera vez
+                state.raffles.forEach(r => window._fbDb.saveRaffle(r));
+              }
+            },
+            (err) => console.warn('onSnapshot raffles:', err)
+          );
+
+          // Escuchar compradores / reservas en tiempo real
+          onSnapshot(
+            collection(fbDb, 'artifacts', appId, 'public', 'data', 'buyers'),
+            (snap) => {
+              const cloudBuyers = [];
+              snap.forEach(d => cloudBuyers.push(d.data()));
+              cloudBuyers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+              // Detectar nuevas reservas entrantes para notificar al administrador al instante
+              if (initialBuyersLoaded) {
+                cloudBuyers.forEach(b => {
+                  if (!knownBuyerIds.has(b.id) && b.status === 'reservado') {
+                    const rf = state.raffles.find(r => r.id === b.raffleId);
+                    const numsText = (b.numbers || []).map(n => String(n).padStart(2, '0')).join(', ');
+                    const notice = `¡Nueva reserva de ${b.name} (${numsText}) en "${rf ? rf.title : 'tu sorteo'}"!`;
+                    state.newReservationsCount = (state.newReservationsCount || 0) + 1;
+                    state.lastReservationNotice = notice;
+                    addActivity(notice);
+                    if (state.isAuthenticated) {
+                      showToast(notice, 'success');
+                    }
+                  }
+                });
+              }
+
+              knownBuyerIds = new Set(cloudBuyers.map(b => b.id));
+              initialBuyersLoaded = true;
+              state.buyers = cloudBuyers;
+              saveState();
+              render();
+            },
+            (err) => console.warn('onSnapshot buyers:', err)
+          );
+        }
+
+        onAuthStateChanged(fbAuth, async (user) => {
+          if (!user) {
+            try {
+              await signInAnonymously(fbAuth);
+            } catch (e) {
+              console.warn('No se pudo iniciar sesión anónima:', e);
+            }
+            return;
+          }
+          startCloudSync();
+          if (!user.isAnonymous && typeof window.applyAuthenticatedUser === 'function') {
             window.applyAuthenticatedUser({
               name: user.displayName || user.email?.split('@')[0] || 'Usuario',
               email: user.email || '',
@@ -741,6 +864,7 @@
     function deleteRaffle(id) {
       state.raffles = state.raffles.filter(r => r.id !== id);
       state.buyers = state.buyers.filter(b => b.raffleId !== id);
+      if (window._fbDb?.deleteRaffle) window._fbDb.deleteRaffle(id);
       if (state.selectedRaffleId === id) state.selectedRaffleId = state.raffles[0]?.id || null;
       saveState();
       showToast('Rifa eliminada', 'info');
@@ -831,6 +955,7 @@
       const b = state.buyers.find(x => x.id === id);
       if (!b) return;
       b.status = 'pagado';
+      if (window._fbDb?.saveBuyer) window._fbDb.saveBuyer(b);
       addActivity(`Pago aprobado: ${b.name} (${b.numbers.map(n => String(n).padStart(2, '0')).join(', ')})`);
       saveState();
       closeModal();
@@ -862,6 +987,7 @@
 
     function confirmDeleteBuyer(id) {
       state.buyers = state.buyers.filter(x => x.id !== id);
+      if (window._fbDb?.deleteBuyer) window._fbDb.deleteBuyer(id);
       saveState();
       closeModal();
       showToast('Registro eliminado', 'info');
@@ -1080,9 +1206,7 @@
       const phone = document.getElementById('st-phone').value.trim();
       const nums = [...state.storeSelectedNumbers];
       const total = nums.length * rf.price;
-      const createdAt = Date.now();
-
-      state.buyers.unshift({
+      const newBuyer = {
         id: 'b-' + createdAt,
         raffleId,
         name,
@@ -1090,7 +1214,9 @@
         numbers: nums,
         status: 'reservado',
         createdAt
-      });
+      };
+      state.buyers.unshift(newBuyer);
+      if (window._fbDb?.saveBuyer) window._fbDb.saveBuyer(newBuyer);
       state.storeSelectedNumbers = [];
       state.newReservationsCount = (state.newReservationsCount || 0) + 1;
       state.lastReservationNotice = `Nueva reserva de ${name} (${nums.map(n => String(n).padStart(2, '0')).join(', ')}) en "${rf.title}"`;
@@ -1787,11 +1913,16 @@
 
       if (editId) {
         const i = state.raffles.findIndex(r => r.id === editId);
-        if (i !== -1) state.raffles[i] = { ...state.raffles[i], title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages, coverImage };
+        if (i !== -1) {
+          state.raffles[i] = { ...state.raffles[i], title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages, coverImage };
+          if (window._fbDb?.saveRaffle) window._fbDb.saveRaffle(state.raffles[i]);
+        }
         showToast('Rifa actualizada', 'success');
       } else {
         const id = 'rifa-' + Date.now();
-        state.raffles.unshift({ id, title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages, coverImage, status: 'activa', drawnAt: null, deleteAt: null, winners: [] });
+        const newRaffle = { id, title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages, coverImage, status: 'activa', drawnAt: null, deleteAt: null, winners: [] };
+        state.raffles.unshift(newRaffle);
+        if (window._fbDb?.saveRaffle) window._fbDb.saveRaffle(newRaffle);
         state.selectedRaffleId = id;
         addActivity(`Nueva rifa creada: "${title}"`);
         showToast('Rifa creada', 'success');
@@ -1878,7 +2009,9 @@
       }
 
       const createdAt = Date.now();
-      state.buyers.unshift({ id: 'b-' + createdAt, raffleId, name, phone, numbers: nums, status: 'pagado', createdAt });
+      const newCashBuyer = { id: 'b-' + createdAt, raffleId, name, phone, numbers: nums, status: 'pagado', createdAt };
+      state.buyers.unshift(newCashBuyer);
+      if (window._fbDb?.saveBuyer) window._fbDb.saveBuyer(newCashBuyer);
       addActivity(`Venta en efectivo: ${name} (${nums.map(n => String(n).padStart(2, '0')).join(', ')})`);
       saveState();
       closeModal();
