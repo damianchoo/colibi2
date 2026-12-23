@@ -320,11 +320,17 @@
             }
           },
           saveRaffle: async (raffle) => {
-            if (!raffle?.id) return;
+            if (!raffle?.id) return false;
             try {
+              if (fbAuth && !fbAuth.currentUser) {
+                try { await signInAnonymously(fbAuth); } catch (e) {}
+              }
               await setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'raffles', raffle.id), raffle);
+              return true;
             } catch (err) {
               console.warn('Error guardando rifa en Firestore:', err);
+              showToast('No se pudo publicar en la nube (revisá las reglas de Firestore)', 'error');
+              return false;
             }
           },
           deleteRaffle: async (raffleId) => {
@@ -1600,31 +1606,11 @@
     }
 
     function renderStoreView() {
-      const rf = state.raffles.find(r => r.id === state.selectedRaffleId) || state.raffles[0];
-      if (!rf) return `<div class="card-modern p-8 text-center text-sm text-slate-500">Creá una rifa para abrir la tienda.</div>`;
-
-      const takenPaid = new Set();
-      const takenRes = new Set();
-      state.buyers.filter(b => b.raffleId === rf.id).forEach(b => {
-        b.numbers.forEach(n => (b.status === 'pagado' ? takenPaid : takenRes).add(n));
-      });
-
-      const drawMs = rf.drawDate ? new Date(rf.drawDate).getTime() : 0;
-      const drawDateLabel = formatShortDateTime(rf.drawDate);
-      const total = state.storeSelectedNumbers.length * rf.price;
-      const now = Date.now();
-      const buyerVisibleWinners = (rf.winners || []).filter(w => !w.drawnAt || (now - w.drawnAt) >= 8000);
-      const pendingDelayedWinners = (rf.winners || []).filter(w => w.drawnAt && (now - w.drawnAt) < 8000);
-
-      let balls = '';
-      for (let i = 1; i <= rf.totalNumbers; i++) {
-        const cls = takenPaid.has(i)
-          ? 'paid disabled'
-          : takenRes.has(i)
-            ? 'reserved disabled'
-            : (state.storeSelectedNumbers.includes(i) ? 'selected' : 'available');
-        const clickHandler = cls.includes('disabled') ? '' : `onclick="toggleStoreNumber(${i})"`;
-        balls += `<div class="number-ball ${cls}" ${clickHandler}>${SVG_ICONS.circulo('ring')}<span>${String(i).padStart(2, '0')}</span></div>`;
+      const rf = state.raffles.find(r => r.id === state.selectedRaffleId) || (state.isPublicShare ? null : getVisibleRaffles()[0]);
+      if (!rf) {
+        return state.isPublicShare
+          ? `<div class="card-modern p-8 text-center text-sm text-slate-500">Cargando sorteo desde la nube... Si no aparece, verificá que las reglas de Firebase Firestore permitan lectura pública.</div>`
+          : `<div class="card-modern p-8 text-center text-sm text-slate-500">Creá una rifa para abrir la tienda.</div>`;
       }
 
       const prizes = rf.prizes || [];
@@ -1698,9 +1684,11 @@
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto sm:shrink-0">
               <button type="button" onclick="shareRaffle('${rf.id}')" class="btn btn-soft px-3 py-2 text-xs shrink-0">Compartir</button>
+              ${state.isPublicShare ? '' : `
               <select onchange="selectRaffle(this.value)" class="input-modern flex-1 sm:flex-none sm:w-auto min-w-0 text-xs font-bold py-2">
-                ${state.raffles.map(r => `<option value="${r.id}" ${r.id === rf.id ? 'selected' : ''}>${r.title}</option>`).join('')}
+                ${getVisibleRaffles().map(r => `<option value="${r.id}" ${r.id === rf.id ? 'selected' : ''}>${r.title}</option>`).join('')}
               </select>
+              `}
             </div>
           </div>
 
