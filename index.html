@@ -156,14 +156,14 @@
 
     .number-ball {
       position: relative;
-      width: 52px;
-      height: 52px;
+      width: 60px;
+      height: 60px;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 9999px;
-      font-weight: 700;
-      font-size: 0.92rem;
+      font-weight: 800;
+      font-size: 1.08rem;
       cursor: pointer;
       user-select: none;
       transition: transform 0.14s ease, background-color 0.15s ease, box-shadow 0.15s ease;
@@ -664,7 +664,7 @@
         exitBackPressCount = 0;
         clearTimeout(exitBackTimer);
         navigate('dashboard', true);
-        try { window.history.pushState({ view: 'dashboard', guard: true }, '', '#dashboard'); } catch (err) {}
+        try { window.history.pushState({ view: 'dashboard', guard: true }, '', `#${state.currentView || 'dashboard'}`); } catch (err) {}
         return;
       }
 
@@ -1097,6 +1097,7 @@
             const isSelected = r.id === state.selectedRaffleId;
             return `
               <div class="card-modern p-4 ${r.status === 'sorteada' ? 'bg-red-50 border-red-200' : (isSelected ? 'border-[#0212b5] ring-2 ring-[#0212b5]/10' : '')}">
+                ${r.coverImage ? `<img src="${r.coverImage}" alt="${r.title}" class="w-full h-36 object-cover rounded-xl mb-3 border border-slate-200 cursor-pointer" style="object-position: ${r.coverPosition || '50% 50%'};" onclick="selectRaffle('${r.id}')" onerror="this.style.display='none'" />` : ''}
                 <div class="flex flex-wrap items-start justify-between gap-3">
                   <div class="min-w-0 flex-1 cursor-pointer" onclick="selectRaffle('${r.id}')">
                     <div class="flex items-center gap-2 flex-wrap">
@@ -1645,11 +1646,10 @@
         const clickHandler = isAdminControl
           ? `onclick="openAdminNumberModal('${rf.id}', ${i})"`
           : (cls.includes('disabled') ? '' : `onclick="toggleStoreNumber(${i})"`);
-        balls += `<div class="number-ball ${cls}" ${clickHandler}>${SVG_ICONS.circulo('ring')}<span>${String(i).padStart(2, '0')}</span></div>`;
+        balls += `<div class="number-ball ${cls}" ${clickHandler}><span>${String(i).padStart(2, '0')}</span></div>`;
       }
 
       const prizes = rf.prizes || [];
-      const prizeImages = rf.prizeImages || [];
       const prizesHtml = prizes.length ? `
         <div class="mb-5">
           <h3 class="text-sm font-black uppercase tracking-wider text-[#0212b5] mb-3 flex items-center gap-2">
@@ -1659,9 +1659,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             ${prizes.map((p, idx) => `
               <div class="flex flex-col sm:flex-row items-center sm:items-center gap-3.5 p-4 rounded-2xl border-2 ${idx === 0 ? 'border-[#0212b5]/30 bg-gradient-to-br from-[#e8ecff]/70 to-white shadow-md' : 'border-slate-200 bg-slate-50/80 shadow-sm'} text-center sm:text-left">
-                ${prizeImages[idx]
-                  ? `<img src="${prizeImages[idx]}" alt="${p}" class="w-24 h-24 sm:w-20 sm:h-20 rounded-xl object-cover border border-slate-200 shadow-sm shrink-0" onerror="this.style.display='none'" />`
-                  : `<div class="w-24 h-24 sm:w-20 sm:h-20 rounded-xl bg-[#e8ecff] flex items-center justify-center shrink-0">${SVG_ICONS.trophy('w-10 h-10')}</div>`}
+                <div class="w-16 h-16 rounded-xl bg-[#e8ecff] flex items-center justify-center shrink-0">${SVG_ICONS.trophy('w-8 h-8')}</div>
                 <div class="min-w-0 flex-1">
                   <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wide ${idx === 0 ? 'bg-[#0212b5] text-white' : 'bg-[#e8ecff] text-[#0212b5]'} mb-1.5">${idx + 1}° Premio</span>
                   <div class="text-base sm:text-lg font-black text-slate-900 leading-snug">${p}</div>
@@ -1728,7 +1726,7 @@
             </div>
           </div>
 
-          ${rf.coverImage ? `<img src="${rf.coverImage}" alt="${rf.title}" class="w-full h-44 object-cover rounded-xl mb-4 border border-slate-200" onerror="this.style.display='none'" />` : ''}
+          ${rf.coverImage ? `<img src="${rf.coverImage}" alt="${rf.title}" class="w-full h-44 object-cover rounded-xl mb-4 border border-slate-200" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />` : ''}
 
           ${prizesHtml}
 
@@ -1842,6 +1840,7 @@
 
         <div class="card-modern p-6 mb-4 text-center relative overflow-hidden">
           <div id="draw-confetti" class="absolute inset-0 pointer-events-none"></div>
+          ${rf.coverImage ? `<img src="${rf.coverImage}" alt="${rf.title}" class="w-full h-40 sm:h-48 object-cover rounded-xl mb-4 border border-slate-200" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />` : ''}
           <div id="draw-status-text" class="text-xs font-extrabold uppercase tracking-wider text-[#0212b5] mb-3">
             ${nextPrize ? `Siguiente: ${nextPrize.prizeIndex}° Premio — ${nextPrize.prizeName}` : 'Todos los premios sorteados'}
           </div>
@@ -2094,7 +2093,56 @@
     // 7. MODALES (NUEVA/EDITAR RIFA, VENTA EN EFECTIVO, AJUSTES)
     // =========================================================================
     let modalCoverImage = '';
+    let modalCoverPos = { x: 50, y: 50 };
     let modalPrizes = [];
+
+    function parseCoverPosition(posStr) {
+      const m = String(posStr || '').match(/(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%/);
+      if (!m) return { x: 50, y: 50 };
+      return {
+        x: Math.min(100, Math.max(0, parseFloat(m[1]))),
+        y: Math.min(100, Math.max(0, parseFloat(m[2])))
+      };
+    }
+
+    function updateCoverPreviewPos() {
+      const pv = document.getElementById('rf-cover-preview');
+      if (pv) pv.style.objectPosition = `${modalCoverPos.x.toFixed(1)}% ${modalCoverPos.y.toFixed(1)}%`;
+    }
+
+    function startCoverDrag(e) {
+      const box = document.getElementById('rf-cover-drag-box');
+      if (!box || !modalCoverImage) return;
+      const point = e.touches ? e.touches[0] : e;
+      const startX = point.clientX;
+      const startY = point.clientY;
+      const originX = modalCoverPos.x;
+      const originY = modalCoverPos.y;
+      const rect = box.getBoundingClientRect();
+
+      const onMove = (ev) => {
+        if (ev.cancelable) ev.preventDefault();
+        const p = ev.touches ? ev.touches[0] : ev;
+        const dx = p.clientX - startX;
+        const dy = p.clientY - startY;
+        // Arrastrar hacia arriba mueve el encuadre hacia abajo y viceversa
+        modalCoverPos.x = Math.min(100, Math.max(0, originX - (dx / Math.max(1, rect.width)) * 100));
+        modalCoverPos.y = Math.min(100, Math.max(0, originY - (dy / Math.max(1, rect.height)) * 100));
+        updateCoverPreviewPos();
+      };
+
+      const onUp = () => {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onUp);
+      };
+
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+      document.addEventListener('touchmove', onMove, { passive: false });
+      document.addEventListener('touchend', onUp);
+    }
 
     function handleImageFileInput(input, callback) {
       const file = input.files && input.files[0];
@@ -2148,10 +2196,10 @@
       const defaultAlias = ex ? (ex.alias || '') : (state.user.alias || 'colibri.suerte.mp');
       const defaultPhone = ex ? (ex.phone || '') : (state.user.phone || '');
       modalCoverImage = ex && ex.coverImage ? ex.coverImage : '';
-      const exPrizeImages = ex && Array.isArray(ex.prizeImages) ? ex.prizeImages : [];
+      modalCoverPos = parseCoverPosition(ex && ex.coverPosition ? ex.coverPosition : '50% 50%');
       modalPrizes = ex && ex.prizes && ex.prizes.length
-        ? ex.prizes.map((p, idx) => ({ name: p, image: exPrizeImages[idx] || '' }))
-        : [{ name: '', image: '' }];
+        ? ex.prizes.map(p => ({ name: p }))
+        : [{ name: '' }];
 
       document.getElementById('modal-root').innerHTML = `
         <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2180,43 +2228,22 @@
               <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold text-slate-700">Imagen de portada <span class="font-normal text-slate-400">(opcional)</span></span>
-                  <button type="button" id="rf-cover-clear" onclick="modalCoverImage=''; document.getElementById('rf-cover-url').value=''; document.getElementById('rf-cover-preview').classList.add('hidden'); this.classList.add('hidden');" class="${modalCoverImage ? '' : 'hidden'} text-xs font-bold text-red-600 hover:underline">Quitar</button>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="rf-cover-center" onclick="modalCoverPos={x:50,y:50}; updateCoverPreviewPos();" class="${modalCoverImage ? '' : 'hidden'} text-xs font-bold text-[#0212b5] hover:underline">Centrar</button>
+                    <button type="button" id="rf-cover-clear" onclick="modalCoverImage=''; modalCoverPos={x:50,y:50}; document.getElementById('rf-cover-url').value=''; document.getElementById('rf-cover-drag-box').classList.add('hidden'); this.classList.add('hidden'); document.getElementById('rf-cover-center').classList.add('hidden');" class="${modalCoverImage ? '' : 'hidden'} text-xs font-bold text-red-600 hover:underline">Quitar</button>
+                  </div>
                 </div>
                 <div class="flex items-center gap-2">
-                  <input id="rf-cover-url" type="url" class="input-modern py-1.5 text-xs" value="${modalCoverImage.startsWith('data:') ? '' : modalCoverImage}" oninput="modalCoverImage=this.value.trim(); const pv=document.getElementById('rf-cover-preview'); const cl=document.getElementById('rf-cover-clear'); if(modalCoverImage){pv.src=modalCoverImage; pv.classList.remove('hidden'); cl.classList.remove('hidden');}else{pv.classList.add('hidden'); cl.classList.add('hidden');}" placeholder="Pegar URL de imagen..." />
+                  <input id="rf-cover-url" type="url" class="input-modern py-1.5 text-xs" value="${modalCoverImage.startsWith('data:') ? '' : modalCoverImage}" oninput="modalCoverImage=this.value.trim(); const bx=document.getElementById('rf-cover-drag-box'); const pv=document.getElementById('rf-cover-preview'); const cl=document.getElementById('rf-cover-clear'); const ct=document.getElementById('rf-cover-center'); if(modalCoverImage){pv.src=modalCoverImage; bx.classList.remove('hidden'); cl.classList.remove('hidden'); ct.classList.remove('hidden'); updateCoverPreviewPos();}else{bx.classList.add('hidden'); cl.classList.add('hidden'); ct.classList.add('hidden');}" placeholder="Pegar URL de imagen..." />
                   <label class="btn btn-outline px-3 py-1.5 text-xs shrink-0 cursor-pointer">
                     Subir
-                    <input type="file" accept="image/*" class="hidden" onchange="handleImageFileInput(this, (dataUrl)=>{ modalCoverImage=dataUrl; const pv=document.getElementById('rf-cover-preview'); pv.src=dataUrl; pv.classList.remove('hidden'); document.getElementById('rf-cover-url').value=''; document.getElementById('rf-cover-clear').classList.remove('hidden'); })" />
+                    <input type="file" accept="image/*" class="hidden" onchange="handleImageFileInput(this, (dataUrl)=>{ modalCoverImage=dataUrl; modalCoverPos={x:50,y:50}; const bx=document.getElementById('rf-cover-drag-box'); const pv=document.getElementById('rf-cover-preview'); pv.src=dataUrl; bx.classList.remove('hidden'); document.getElementById('rf-cover-url').value=''; document.getElementById('rf-cover-clear').classList.remove('hidden'); document.getElementById('rf-cover-center').classList.remove('hidden'); updateCoverPreviewPos(); })" />
                   </label>
                 </div>
-                <img id="rf-cover-preview" src="${modalCoverImage}" alt="Vista previa portada" class="${modalCoverImage ? '' : 'hidden'} w-full h-28 object-cover rounded-lg border border-slate-200" onerror="this.classList.add('hidden')" />
-              </div>
-
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-xs font-bold text-slate-600">Premios <span class="font-normal text-slate-400">(imagen opcional)</span></span>
-                  <button type="button" onclick="modalPrizes.push({ name: '', image: '' }); renderModalPrizes();" class="text-xs font-bold text-[#0212b5] hover:underline">+ Agregar</button>
-                </div>
-                <div id="modal-prizes-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
-              </div>
-
-              <div class="border border-slate-200 rounded-xl bg-slate-50/70 overflow-hidden">
-                <button
-                  type="button"
-                  onclick="const p=document.getElementById('rf-admin-override'); const a=document.getElementById('rf-admin-arrow'); p.classList.toggle('hidden'); a.classList.toggle('rotate-180');"
-                  class="w-full flex items-center justify-between px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
-                >
-                  <span>Datos de pago y contacto <span class="font-normal text-slate-400">(opcional / para terceros)</span></span>
-                  <span id="rf-admin-arrow" class="transition-transform text-slate-400">▼</span>
-                </button>
-                <div id="rf-admin-override" class="hidden px-3 pb-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-slate-200/70">
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Alias de pago</label>
-                    <input id="rf-alias" class="input-modern py-1.5 text-xs" value="${defaultAlias}" placeholder="Alias para este sorteo" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Teléfono / WhatsApp</label>
-                    <input id="rf-phone" type="tel" class="input-modern py-1.5 text-xs" value="${defaultPhone}" placeholder="Teléfono para este sorteo" />
+                <div id="rf-cover-drag-box" onmousedown="startCoverDrag(event)" ontouchstart="startCoverDrag(event)" class="${modalCoverImage ? '' : 'hidden'} relative w-full h-36 rounded-lg overflow-hidden border border-slate-300 cursor-move select-none touch-none bg-slate-200">
+                  <img id="rf-cover-preview" src="${modalCoverImage}" alt="Vista previa portada" draggable="false" class="w-full h-full object-cover pointer-events-none select-none" style="object-position: ${modalCoverPos.x.toFixed(1)}% ${modalCoverPos.y.toFixed(1)}%;" onerror="document.getElementById('rf-cover-drag-box').classList.add('hidden')" />
+                  <div class="absolute bottom-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-900/65 text-white text-[10px] font-semibold pointer-events-none whitespace-nowrap">
+                    Arrastrá para acomodar la foto
                   </div>
                 </div>
               </div>
@@ -2235,21 +2262,10 @@
       const box = document.getElementById('modal-prizes-list');
       if (!box) return;
       box.innerHTML = modalPrizes.map((p, i) => `
-        <div class="border border-slate-200 rounded-xl p-2 bg-slate-50/60 space-y-1.5">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-slate-500 w-6">${i + 1}°</span>
-            <input class="input-modern py-1.5 text-sm" value="${p.name}" oninput="modalPrizes[${i}].name=this.value" placeholder="Premio" required />
-            ${modalPrizes.length > 1 ? `<button type="button" onclick="modalPrizes.splice(${i},1); renderModalPrizes();" class="p-1" title="Quitar premio">${SVG_ICONS.cerrar('w-4 h-4')}</button>` : ''}
-          </div>
-          <div class="flex items-center gap-2 pl-6">
-            <input type="url" class="input-modern py-1 text-xs" value="${(p.image || '').startsWith('data:') ? '' : (p.image || '')}" oninput="modalPrizes[${i}].image=this.value.trim();" placeholder="URL de imagen del premio (opcional)" />
-            <label class="btn btn-outline px-2.5 py-1 text-[11px] shrink-0 cursor-pointer">
-              Foto
-              <input type="file" accept="image/*" class="hidden" onchange="handleImageFileInput(this, (dataUrl)=>{ modalPrizes[${i}].image=dataUrl; renderModalPrizes(); })" />
-            </label>
-            ${p.image ? `<img src="${p.image}" alt="" class="w-8 h-8 rounded object-cover border border-slate-200 shrink-0" onerror="this.style.display='none'" />` : ''}
-            ${p.image ? `<button type="button" onclick="modalPrizes[${i}].image=''; renderModalPrizes();" class="text-[11px] font-bold text-red-600 shrink-0">Quitar</button>` : ''}
-          </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-500 w-6">${i + 1}°</span>
+          <input class="input-modern py-1.5 text-sm" value="${p.name}" oninput="modalPrizes[${i}].name=this.value" placeholder="Premio" required />
+          ${modalPrizes.length > 1 ? `<button type="button" onclick="modalPrizes.splice(${i},1); renderModalPrizes();" class="p-1" title="Quitar premio">${SVG_ICONS.cerrar('w-4 h-4')}</button>` : ''}
         </div>
       `).join('');
     }
@@ -2264,25 +2280,22 @@
       const phoneInput = document.getElementById('rf-phone');
       const alias = aliasInput ? aliasInput.value.trim() : (state.user.alias || 'colibri.suerte.mp');
       const phone = phoneInput ? phoneInput.value.trim() : (state.user.phone || '');
-      const cleanPrizes = modalPrizes
-        .map(p => ({ name: p.name.trim(), image: (p.image || '').trim() }))
-        .filter(p => p.name);
-      if (!cleanPrizes.length) cleanPrizes.push({ name: 'Premio Principal', image: '' });
-      const prizes = cleanPrizes.map(p => p.name);
-      const prizeImages = cleanPrizes.map(p => p.image);
+      const prizes = modalPrizes.map(p => p.name.trim()).filter(Boolean);
+      if (!prizes.length) prizes.push('Premio Principal');
       const coverImage = (modalCoverImage || '').trim();
+      const coverPosition = `${modalCoverPos.x.toFixed(1)}% ${modalCoverPos.y.toFixed(1)}%`;
       const ownerId = getCurrentOwnerId();
 
       if (editId) {
         const i = state.raffles.findIndex(r => r.id === editId);
         if (i !== -1) {
-          state.raffles[i] = { ...state.raffles[i], title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages, coverImage };
+          state.raffles[i] = { ...state.raffles[i], title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages: [], coverImage, coverPosition };
           if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(state.raffles[i]);
         }
         showToast('Rifa actualizada', 'success');
       } else {
         const id = 'rifa-' + Date.now();
-        const newRaffle = { id, ownerId, title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages, coverImage, status: 'activa', drawnAt: null, deleteAt: null, winners: [], isLive: false, liveUrl: state.user?.liveUrl || '' };
+        const newRaffle = { id, ownerId, title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages: [], coverImage, coverPosition, status: 'activa', drawnAt: null, deleteAt: null, winners: [], isLive: false, liveUrl: state.user?.liveUrl || '' };
         state.raffles.unshift(newRaffle);
         if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(newRaffle);
         state.selectedRaffleId = id;
@@ -2385,7 +2398,6 @@
 
     function openSettingsModal() {
       const u = state.user || {};
-      window._tempProfilePhoto = u.photoURL || '';
       document.getElementById('modal-root').innerHTML = `
         <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div class="card-modern w-full max-w-lg p-6 bg-white max-h-[92vh] overflow-y-auto">
@@ -2394,44 +2406,14 @@
               <button onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
             </div>
             <form onsubmit="saveSettingsModal(event)" class="space-y-3">
-              <div class="relative flex items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div class="relative shrink-0">
-                  <button
-                    type="button"
-                    onclick="document.getElementById('profile-photo-menu').classList.toggle('hidden')"
-                    title="Opciones de foto de perfil"
-                    class="relative w-16 h-16 rounded-full bg-white flex items-center justify-center overflow-hidden cursor-pointer hover:ring-2 hover:ring-[#0212b5]/30 transition focus:outline-none"
-                  >
-                    <img id="set-photo-preview" src="${window._tempProfilePhoto}" alt="Perfil" class="${window._tempProfilePhoto ? '' : 'hidden'} w-full h-full object-cover rounded-full" onerror="this.classList.add('hidden')" />
-                    <span id="set-photo-fallback" class="${window._tempProfilePhoto ? 'hidden' : ''} text-xl font-black text-[#0212b5]">${(u.name || 'U').slice(0, 1).toUpperCase()}</span>
-                    ${SVG_ICONS.circulo('absolute inset-0 w-full h-full pointer-events-none')}
-                  </button>
-
-                  <div id="profile-photo-menu" class="hidden absolute left-0 top-[70px] z-20 w-44 bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 space-y-1">
-                    <button
-                      type="button"
-                      onclick="document.getElementById('profile-photo-menu').classList.add('hidden'); if(window._tempProfilePhoto){ viewProfilePhotoLightbox(window._tempProfilePhoto); } else { showToast('Todavía no hay una imagen cargada', 'info'); }"
-                      class="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
-                    >
-                      Ver imagen
-                    </button>
-                    <label
-                      class="block w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-[#0212b5] hover:bg-[#e8ecff] transition cursor-pointer"
-                    >
-                      Cargar imagen
-                      <input
-                        type="file"
-                        accept="image/*"
-                        class="hidden"
-                        onchange="document.getElementById('profile-photo-menu').classList.add('hidden'); handleImageFileInput(this, (dataUrl)=>{ window._tempProfilePhoto=dataUrl; const pv=document.getElementById('set-photo-preview'); const fb=document.getElementById('set-photo-fallback'); pv.src=dataUrl; pv.classList.remove('hidden'); fb.classList.add('hidden'); document.getElementById('set-photo-clear').classList.remove('hidden'); })"
-                      />
-                    </label>
-                  </div>
+              <div class="flex items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="relative w-14 h-14 rounded-full bg-white flex items-center justify-center shrink-0">
+                  <span class="text-xl font-black text-[#0212b5]">${(u.name || 'U').slice(0, 1).toUpperCase()}</span>
+                  ${SVG_ICONS.circulo('absolute inset-0 w-full h-full pointer-events-none')}
                 </div>
-                <div class="flex-1 min-w-0 space-y-1">
-                  <div class="text-xs font-bold text-slate-700">Foto de perfil</div>
-                  <p class="text-[11px] text-slate-500">Tocá el círculo para ver o cargar una imagen.</p>
-                  <button type="button" id="set-photo-clear" onclick="window._tempProfilePhoto=''; document.getElementById('set-photo-preview').classList.add('hidden'); document.getElementById('set-photo-fallback').classList.remove('hidden'); this.classList.add('hidden');" class="${window._tempProfilePhoto ? '' : 'hidden'} text-xs font-bold text-red-600 hover:underline">Quitar foto</button>
+                <div class="flex-1 min-w-0">
+                  <div class="text-sm font-extrabold text-slate-900 truncate">${u.name || 'Usuario'}</div>
+                  <div class="text-xs text-slate-500 truncate">${u.email || ''}</div>
                 </div>
               </div>
 
@@ -2495,7 +2477,6 @@
       state.user.province = document.getElementById('set-province').value.trim();
       state.user.city = document.getElementById('set-city').value.trim();
       state.user.address = document.getElementById('set-address').value.trim();
-      state.user.photoURL = window._tempProfilePhoto || null;
       saveState();
       closeModal();
       showToast('Ajustes guardados', 'success');
@@ -2503,20 +2484,6 @@
     }
 
     function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
-
-    function viewProfilePhotoLightbox(src) {
-      const overlay = document.createElement('div');
-      overlay.id = 'photo-lightbox';
-      overlay.className = 'fixed inset-0 z-[120] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4';
-      overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
-      overlay.innerHTML = `
-        <div class="relative max-w-md w-full bg-white rounded-2xl p-3 shadow-2xl">
-          <button type="button" onclick="document.getElementById('photo-lightbox').remove()" class="btn-icon absolute top-2 right-2 bg-white shadow" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
-          <img src="${src}" alt="Foto de perfil" class="w-full max-h-[75vh] object-contain rounded-xl" />
-        </div>
-      `;
-      document.body.appendChild(overlay);
-    }
 
     // =========================================================================
     // 8. RENDER PRINCIPAL Y NAVEGACIÓN
@@ -2638,11 +2605,9 @@
                 type="button"
                 onclick="openSettingsModal()"
                 title="Ajustes y perfil"
-                class="relative w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden hover:ring-2 hover:ring-[#0212b5]/30 transition"
+                class="relative w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center hover:ring-2 hover:ring-[#0212b5]/30 transition"
               >
-                ${u.photoURL
-                  ? `<img src="${u.photoURL}" alt="Perfil" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'" />`
-                  : `<span class="text-sm font-black text-[#0212b5]">${userInitial}</span>`}
+                <span class="text-sm font-black text-[#0212b5]">${userInitial}</span>
                 ${SVG_ICONS.circulo('absolute inset-0 w-full h-full pointer-events-none')}
               </button>
               ${view !== 'dashboard' ? `
