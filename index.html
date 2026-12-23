@@ -293,6 +293,7 @@
 
         let knownBuyerIds = new Set();
         let initialBuyersLoaded = false;
+        let lastCloudHash = '';
 
         window._fbDb = {
           saveRaffle: async (raffle) => {
@@ -379,10 +380,16 @@
               fetch('https://colibri-3ff31-default-rtdb.firebaseio.com/raffles.json'),
               fetch('https://colibri-3ff31-default-rtdb.firebaseio.com/buyers.json')
             ]);
+            let dataChanged = false;
+
             if (rRes.ok) {
               const rObj = await rRes.json();
               const cloudRaffles = rObj ? Object.values(rObj).filter(Boolean) : [];
               cloudRaffles.sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
+              const rHash = JSON.stringify(cloudRaffles);
+              if (!lastCloudHash.startsWith(rHash + '|')) {
+                dataChanged = true;
+              }
               state.raffles = cloudRaffles;
               const urlRaffleId = new URLSearchParams(window.location.search).get('rifa');
               if (urlRaffleId && cloudRaffles.some(r => r.id === urlRaffleId)) {
@@ -398,6 +405,13 @@
               const bObj = await bRes.json();
               const cloudBuyers = bObj ? Object.values(bObj).filter(Boolean) : [];
               cloudBuyers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+              const bHash = JSON.stringify(cloudBuyers);
+              const nextHash = JSON.stringify(state.raffles) + '|' + bHash;
+
+              if (nextHash !== lastCloudHash) {
+                dataChanged = true;
+                lastCloudHash = nextHash;
+              }
 
               if (initialBuyersLoaded) {
                 cloudBuyers.forEach(b => {
@@ -421,8 +435,16 @@
               state.buyers = cloudBuyers;
             }
             state.cloudConnected = true;
-            saveState();
-            render();
+
+            // Solo guardar y redibujar si realmente hubo cambios y el usuario no está escribiendo
+            if (dataChanged) {
+              saveState();
+              const activeTag = document.activeElement?.tagName;
+              const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+              if (!isTyping) {
+                render();
+              }
+            }
           } catch (err) {
             state.cloudConnected = false;
             console.warn('syncFromRealtimeDb:', err);
