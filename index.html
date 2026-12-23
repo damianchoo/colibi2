@@ -500,7 +500,7 @@
       lastReservationNotice: null,
       storeSelectedNumbers: [],
       storeMode: 'buyer',
-      showStoreNumbers: false,
+      showStoreNumbers: true,
       showLivePip: false,
       raffles: [],
       buyers: [],
@@ -2631,6 +2631,7 @@
       if (sharedRaffleId) {
         state.isPublicShare = true;
         state.currentView = 'store';
+        state.showStoreNumbers = true;
         if (state.raffles.some(r => r.id === sharedRaffleId)) {
           state.selectedRaffleId = sharedRaffleId;
         }
