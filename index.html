@@ -1764,21 +1764,21 @@
               <h2 class="text-lg font-extrabold text-slate-900">${ex ? 'Editar Rifa' : 'Nueva Rifa'}</h2>
               <button onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
             </div>
-            <form onsubmit="saveRaffleModal(event, '${editId || ''}')" class="space-y-3">
-              <input id="rf-title" class="input-modern" value="${ex ? ex.title : ''}" placeholder="Título de la rifa" required />
+            <form onsubmit="saveRaffleModal(event, '${editId || ''}')" autocomplete="off" data-form-type="other" class="space-y-3">
+              <input id="rf-title" name="raffle_title_field" autocomplete="off" data-lpignore="true" class="input-modern" value="${ex ? ex.title : ''}" placeholder="Título de la rifa" required />
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-[11px] font-bold text-slate-500 mb-1">Precio (ARS)</label>
-                  <input id="rf-price" type="number" min="1" class="input-modern" value="${ex ? ex.price : 1000}" placeholder="Precio ARS" required />
+                  <input id="rf-price" name="raffle_price_field" type="number" min="1" autocomplete="one-time-code" data-lpignore="true" class="input-modern" value="${ex ? ex.price : 1000}" placeholder="Precio ARS" required />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-500 mb-1">Números (máx. 500)</label>
-                  <input id="rf-total" type="number" min="10" max="500" class="input-modern" value="${ex ? Math.min(500, ex.totalNumbers) : 50}" placeholder="Hasta 500" required />
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1">Cantidad de bolillas (máx. 500)</label>
+                  <input id="rf-total" name="raffle_qty_field" type="number" min="10" max="500" autocomplete="one-time-code" data-lpignore="true" class="input-modern" value="${ex ? Math.min(500, ex.totalNumbers) : 50}" placeholder="Hasta 500" required />
                 </div>
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Fecha y hora del sorteo (DD/MM/AA HH:MM)</label>
-                <input id="rf-date" type="text" inputmode="numeric" maxlength="14" oninput="maskShortDateTime(this)" class="input-modern" value="${displayDate}" placeholder="DD/MM/AA HH:MM" required />
+                <input id="rf-date" name="raffle_date_field" type="text" inputmode="numeric" maxlength="14" autocomplete="one-time-code" data-lpignore="true" oninput="maskShortDateTime(this)" class="input-modern" value="${displayDate}" placeholder="DD/MM/AA HH:MM" required />
               </div>
 
               <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2">
