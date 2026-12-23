@@ -1192,6 +1192,20 @@
       }
     }
 
+    function copyRaffleLink(raffleId) {
+      const rf = state.raffles.find(r => r.id === raffleId);
+      if (!rf) return;
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?rifa=${encodeURIComponent(rf.id)}#store`;
+      const tmp = document.createElement('textarea');
+      tmp.value = shareUrl;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      tmp.remove();
+      showToast('Link del sorteo copiado', 'success');
+    }
+
     async function downloadReservationReceiptPNG(rf, buyerName, numbers, total, timestamp, isCashPaid = false) {
       const canvas = document.createElement('canvas');
       canvas.width = 720;
@@ -1396,6 +1410,7 @@
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto sm:shrink-0">
               <button type="button" onclick="shareRaffle('${rf.id}')" class="btn btn-soft px-3 py-2 text-xs shrink-0">Compartir</button>
+              <button type="button" onclick="copyRaffleLink('${rf.id}')" class="btn btn-outline px-3 py-2 text-xs shrink-0">Copiar link</button>
               ${!state.isPublicShare && visible.length > 1 ? `
                 <select onchange="selectRaffle(this.value)" class="input-modern flex-1 sm:flex-none sm:w-auto min-w-0 text-xs font-bold py-2">
                   ${visible.map(r => `<option value="${r.id}" ${r.id === rf.id ? 'selected' : ''}>${r.title}</option>`).join('')}
