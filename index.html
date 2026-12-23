@@ -1225,40 +1225,40 @@
               <h2 class="text-lg font-extrabold text-slate-900">Ajustes de Cuenta</h2>
               <button onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
             </div>
-            <form onsubmit="saveSettingsModal(event)" autocomplete="off" class="space-y-3">
+            <form onsubmit="saveSettingsModal(event)" autocomplete="off" data-form-type="other" class="space-y-3">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">Nombre</label>
-                  <input id="set-name" name="profile_display_name" autocomplete="off" class="input-modern" value="${u.name || ''}" required />
+                  <input id="set-name" name="colibri_user_nm" type="text" autocomplete="off" data-lpignore="true" class="input-modern" value="${u.name || ''}" required />
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">Correo electrónico</label>
-                  <input id="set-email" name="profile_contact_mail" type="email" autocomplete="off" class="input-modern" value="${u.email || ''}" required />
+                  <input id="set-email" name="colibri_user_em" type="email" autocomplete="off" data-lpignore="true" class="input-modern" value="${u.email || ''}" required />
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">Alias (para pagos)</label>
-                  <input id="set-alias" name="transfer_alias_text" autocomplete="off" data-lpignore="true" data-form-type="other" class="input-modern" value="${u.alias || ''}" placeholder="ej: mi.alias.mp" />
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Alias / CBU (para recibir)</label>
+                  <input id="set-alias" name="colibri_alias_txt" type="text" autocomplete="off" data-lpignore="true" data-form-type="other" class="input-modern" value="${u.alias || ''}" placeholder="ej: mi.alias.mp" />
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono / WhatsApp</label>
-                  <input id="set-phone" name="profile_whatsapp_num" type="tel" autocomplete="off" class="input-modern" value="${u.phone || ''}" placeholder="ej: 3624123456" />
+                  <input id="set-phone" name="colibri_phone_num" type="tel" autocomplete="off" data-lpignore="true" class="input-modern" value="${u.phone || ''}" placeholder="ej: 3624123456" />
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">Provincia</label>
-                  <input id="set-province" name="profile_state_text" autocomplete="off" class="input-modern" value="${u.province || ''}" placeholder="ej: Chaco" />
+                  <input id="set-province" name="colibri_prov_txt" type="text" autocomplete="off" data-lpignore="true" class="input-modern" value="${u.province || ''}" placeholder="ej: Chaco" />
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">Ciudad</label>
-                  <input id="set-city" name="profile_city_text" autocomplete="off" class="input-modern" value="${u.city || ''}" placeholder="ej: Resistencia" />
+                  <input id="set-city" name="colibri_city_txt" type="text" autocomplete="off" data-lpignore="true" class="input-modern" value="${u.city || ''}" placeholder="ej: Resistencia" />
                 </div>
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Dirección</label>
-                <input id="set-address" name="profile_street_text" autocomplete="off" class="input-modern" value="${u.address || ''}" placeholder="Calle y número" />
+                <input id="set-address" name="colibri_dir_txt" type="text" autocomplete="off" data-lpignore="true" class="input-modern" value="${u.address || ''}" placeholder="Calle y número" />
               </div>
               <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
                 <button type="button" onclick="closeModal(); logout();" class="btn px-3 py-2 text-xs bg-red-50 text-red-600 border border-red-200">Cerrar sesión</button>
