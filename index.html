@@ -307,12 +307,14 @@
 
         window._fbDb = {
           saveRaffle: async (raffle) => {
-            if (!raffle?.id) return;
+            if (!raffle?.id) return false;
             try {
               await setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'raffles', raffle.id), raffle);
+              return true;
             } catch (err) {
               console.warn('Error guardando rifa en Firestore:', err);
-              if (typeof showToast === 'function') showToast('Error al publicar la rifa en la nube', 'error');
+              if (typeof showToast === 'function') showToast('Error al publicar la rifa en la nube: ' + (err?.message || ''), 'error');
+              return false;
             }
           },
           getRaffleById: async (raffleId) => {
@@ -381,6 +383,7 @@
             (snap) => {
               const cloudRaffles = [];
               snap.forEach(d => cloudRaffles.push(d.data()));
+              cloudRaffles.sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
               state.raffles = cloudRaffles;
               const urlRaffleId = new URLSearchParams(window.location.search).get('rifa');
               if (urlRaffleId && cloudRaffles.some(r => r.id === urlRaffleId)) {
@@ -391,10 +394,15 @@
                   state.selectedRaffleId = visible[0].id;
                 }
               }
+              state.cloudConnected = true;
               saveState();
               render();
             },
-            (err) => console.warn('onSnapshot raffles:', err)
+            (err) => {
+              state.cloudConnected = false;
+              console.warn('onSnapshot raffles:', err);
+              render();
+            }
           );
 
           // Escuchar compradores / reservas en tiempo real
@@ -639,12 +647,12 @@
     function getVisibleRaffles() {
       if (state.isPublicShare) return state.raffles;
       const email = state.user?.email ? state.user.email.toLowerCase().trim() : null;
-      const uid = state.user?.uid || null;
+      const uid = state.user?.uid ? String(state.user.uid).toLowerCase().trim() : null;
       if (!email && !uid) return [];
       return state.raffles.filter(r => {
-        if (!r.ownerId) return false;
+        if (!r.ownerId) return true; // mostrar rifas sin dueño asignado para evitar que queden ocultas
         const ro = String(r.ownerId).toLowerCase().trim();
-        return (email && ro === email) || (uid && ro === String(uid).toLowerCase().trim());
+        return (email && ro === email) || (uid && ro === uid);
       });
     }
 
