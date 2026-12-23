@@ -248,7 +248,7 @@
   <div id="toast-container" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-1.5 max-w-xs w-full px-3 pointer-events-none"></div>
   <div id="modal-root"></div>
 
-  <!-- Firebase SDK para autenticación real y sincronización en la nube -->
+  <!-- Firebase SDK para autenticación real y sincronización en la nube (Realtime Database) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -263,15 +263,6 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      initializeFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      deleteDoc,
-      collection,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     try {
       const firebaseConfig = {
@@ -287,8 +278,6 @@
       if (firebaseConfig) {
         const fbApp = initializeApp(firebaseConfig);
         const fbAuth = getAuth(fbApp);
-        const fbDb = initializeFirestore(fbApp, { experimentalForceLongPolling: true });
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'colibri-3ff31';
 
         window._fbAuth = {
           auth: fbAuth,
@@ -309,19 +298,26 @@
           saveRaffle: async (raffle) => {
             if (!raffle?.id) return false;
             try {
-              await setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'raffles', raffle.id), raffle);
+              const res = await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/raffles/${encodeURIComponent(raffle.id)}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(raffle)
+              });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
               return true;
             } catch (err) {
-              console.warn('Error guardando rifa en Firestore:', err);
-              if (typeof showToast === 'function') showToast('Error al publicar la rifa en la nube: ' + (err?.message || ''), 'error');
+              console.warn('Error guardando rifa en Realtime DB:', err);
+              if (typeof showToast === 'function') showToast('Error al publicar la rifa en la nube', 'error');
               return false;
             }
           },
           getRaffleById: async (raffleId) => {
             if (!raffleId) return null;
             try {
-              const snap = await getDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'raffles', raffleId));
-              return snap.exists() ? snap.data() : null;
+              const res = await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/raffles/${encodeURIComponent(raffleId)}.json`);
+              if (!res.ok) return null;
+              const data = await res.json();
+              return data || null;
             } catch (err) {
               console.warn('Error leyendo rifa pública:', err);
               return null;
@@ -330,26 +326,32 @@
           deleteRaffle: async (raffleId) => {
             if (!raffleId) return;
             try {
-              await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'raffles', raffleId));
+              await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/raffles/${encodeURIComponent(raffleId)}.json`, { method: 'DELETE' });
             } catch (err) {
-              console.warn('Error eliminando rifa en Firestore:', err);
+              console.warn('Error eliminando rifa:', err);
             }
           },
           saveBuyer: async (buyer) => {
-            if (!buyer?.id) return;
+            if (!buyer?.id) return false;
             try {
-              await setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'buyers', buyer.id), buyer);
+              const res = await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/buyers/${encodeURIComponent(buyer.id)}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(buyer)
+              });
+              return res.ok;
             } catch (err) {
-              console.warn('Error guardando reserva/compra en Firestore:', err);
+              console.warn('Error guardando reserva/compra:', err);
               if (typeof showToast === 'function') showToast('Error al guardar la reserva online', 'error');
+              return false;
             }
           },
           deleteBuyer: async (buyerId) => {
             if (!buyerId) return;
             try {
-              await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'buyers', buyerId));
+              await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/buyers/${encodeURIComponent(buyerId)}.json`, { method: 'DELETE' });
             } catch (err) {
-              console.warn('Error eliminando comprador en Firestore:', err);
+              console.warn('Error eliminando comprador:', err);
             }
           }
         };
@@ -371,18 +373,15 @@
           }
         }
 
-        function startCloudSync() {
-          if (window._cloudSyncStarted) return;
-          window._cloudSyncStarted = true;
-
-          loadSharedRaffleIfNeeded();
-
-          // Escuchar rifas en tiempo real
-          onSnapshot(
-            collection(fbDb, 'artifacts', appId, 'public', 'data', 'raffles'),
-            (snap) => {
-              const cloudRaffles = [];
-              snap.forEach(d => cloudRaffles.push(d.data()));
+        async function syncFromRealtimeDb() {
+          try {
+            const [rRes, bRes] = await Promise.all([
+              fetch('https://colibri-3ff31-default-rtdb.firebaseio.com/raffles.json'),
+              fetch('https://colibri-3ff31-default-rtdb.firebaseio.com/buyers.json')
+            ]);
+            if (rRes.ok) {
+              const rObj = await rRes.json();
+              const cloudRaffles = rObj ? Object.values(rObj).filter(Boolean) : [];
               cloudRaffles.sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
               state.raffles = cloudRaffles;
               const urlRaffleId = new URLSearchParams(window.location.search).get('rifa');
@@ -394,23 +393,10 @@
                   state.selectedRaffleId = visible[0].id;
                 }
               }
-              state.cloudConnected = true;
-              saveState();
-              render();
-            },
-            (err) => {
-              state.cloudConnected = false;
-              console.warn('onSnapshot raffles:', err);
-              render();
             }
-          );
-
-          // Escuchar compradores / reservas en tiempo real
-          onSnapshot(
-            collection(fbDb, 'artifacts', appId, 'public', 'data', 'buyers'),
-            (snap) => {
-              const cloudBuyers = [];
-              snap.forEach(d => cloudBuyers.push(d.data()));
+            if (bRes.ok) {
+              const bObj = await bRes.json();
+              const cloudBuyers = bObj ? Object.values(bObj).filter(Boolean) : [];
               cloudBuyers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
               if (initialBuyersLoaded) {
@@ -433,11 +419,22 @@
               knownBuyerIds = new Set(cloudBuyers.map(b => b.id));
               initialBuyersLoaded = true;
               state.buyers = cloudBuyers;
-              saveState();
-              render();
-            },
-            (err) => console.warn('onSnapshot buyers:', err)
-          );
+            }
+            state.cloudConnected = true;
+            saveState();
+            render();
+          } catch (err) {
+            state.cloudConnected = false;
+            console.warn('syncFromRealtimeDb:', err);
+          }
+        }
+
+        function startCloudSync() {
+          if (window._cloudSyncStarted) return;
+          window._cloudSyncStarted = true;
+          loadSharedRaffleIfNeeded();
+          syncFromRealtimeDb();
+          setInterval(syncFromRealtimeDb, 4000);
         }
 
         // Iniciar sincronización inmediatamente (no bloquea a visitantes sin cuenta)
@@ -1635,11 +1632,6 @@
       const visible = getVisibleRaffles();
       const rf = visible.find(r => r.id === state.selectedRaffleId) || visible[0];
       if (!rf) return `<div class="card-modern p-8 text-center text-sm text-slate-500">Creá una rifa para usar el sorteo automático.</div>`;
-
-      const winningNums = new Set((rf.winners || []).map(w => w.number));
-      const availablePool = getPaidEntries(rf.id).filter(e => !winningNums.has(e.number));
-      const nextPrize = getNextPrizeToDraw(rf);
-      const ballDisplay = drawState.spinningNumber !== null ? String(drawState.spinningNumber).padStart(2, '0') : '??';
 
       return `
         <div class="card-modern p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
