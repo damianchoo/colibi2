@@ -1613,6 +1613,30 @@
           : `<div class="card-modern p-8 text-center text-sm text-slate-500">Creá una rifa para abrir la tienda.</div>`;
       }
 
+      const takenPaid = new Set();
+      const takenRes = new Set();
+      state.buyers.filter(b => b.raffleId === rf.id).forEach(b => {
+        (b.numbers || []).forEach(n => (b.status === 'pagado' ? takenPaid : takenRes).add(n));
+      });
+
+      const drawMs = rf.drawDate ? new Date(rf.drawDate).getTime() : 0;
+      const drawDateLabel = formatShortDateTime(rf.drawDate);
+      const total = state.storeSelectedNumbers.length * rf.price;
+      const now = Date.now();
+      const buyerVisibleWinners = (rf.winners || []).filter(w => !w.drawnAt || (now - w.drawnAt) >= 8000);
+      const pendingDelayedWinners = (rf.winners || []).filter(w => w.drawnAt && (now - w.drawnAt) < 8000);
+
+      let balls = '';
+      for (let i = 1; i <= rf.totalNumbers; i++) {
+        const cls = takenPaid.has(i)
+          ? 'paid disabled'
+          : takenRes.has(i)
+            ? 'reserved disabled'
+            : (state.storeSelectedNumbers.includes(i) ? 'selected' : 'available');
+        const clickHandler = cls.includes('disabled') ? '' : `onclick="toggleStoreNumber(${i})"`;
+        balls += `<div class="number-ball ${cls}" ${clickHandler}>${SVG_ICONS.circulo('ring')}<span>${String(i).padStart(2, '0')}</span></div>`;
+      }
+
       const prizes = rf.prizes || [];
       const prizeImages = rf.prizeImages || [];
       const prizesHtml = prizes.length ? `
