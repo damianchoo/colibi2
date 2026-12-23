@@ -264,7 +264,7 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore,
+      initializeFirestore,
       doc,
       getDoc,
       setDoc,
@@ -287,7 +287,7 @@
       if (firebaseConfig) {
         const fbApp = initializeApp(firebaseConfig);
         const fbAuth = getAuth(fbApp);
-        const fbDb = getFirestore(fbApp);
+        const fbDb = initializeFirestore(fbApp, { experimentalForceLongPolling: true });
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'colibri-3ff31';
 
         window._fbAuth = {
