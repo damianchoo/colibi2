@@ -1501,8 +1501,15 @@
       ctx.fillText(`Titular: ${titular}`, 60, 380);
       ctx.fillText(`Fecha: ${dateStr}`, 60, 412);
 
+      const safeBuyerName = (buyerName || 'comprador')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'comprador';
+
       const link = document.createElement('a');
-      link.download = `comprobante-${rf.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+      link.download = `${safeBuyerName}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
     }
@@ -1762,14 +1769,13 @@
             </div>
           </div>
 
+          <div class="mb-3">${liveBtnHtml}</div>
+
           ${rf.coverImage ? `
             <div class="relative w-full aspect-video rounded-xl overflow-hidden mb-4 border border-slate-200 bg-slate-100">
               <img src="${rf.coverImage}" alt="${rf.title}" class="w-full h-full object-cover" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />
-              <div class="absolute top-2.5 left-2.5 z-10">${liveBtnHtml}</div>
             </div>
-          ` : `
-            <div class="mb-4">${liveBtnHtml}</div>
-          `}
+          ` : ''}
 
           ${rf.description ? `
             <div class="mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
