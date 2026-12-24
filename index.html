@@ -536,7 +536,10 @@
       atras: './atras.svg',
       cerrar: './cerrar.svg',
       circulo: './circulo.svg',
-      cuadro: './cuadro.svg'
+      cuadro: './cuadro.svg',
+      envivo1: './envivo1.svg',
+      envivo2: './envivo2.svg',
+      compartir: './compartir.svg'
     };
 
     const SVG_FALLBACKS = {
@@ -566,7 +569,8 @@
       atras: (cls = 'w-5 h-5') => imgIcon('atras', cls, 'Atrás'),
       cerrar: (cls = 'w-5 h-5') => imgIcon('cerrar', cls, 'Cerrar'),
       circulo: (cls = 'w-full h-full') => imgIcon('circulo', cls, ''),
-      cuadro: (cls = 'w-6 h-6') => imgIcon('cuadro', cls, '')
+      cuadro: (cls = 'w-6 h-6') => imgIcon('cuadro', cls, ''),
+      compartir: (cls = 'w-5 h-5') => imgIcon('compartir', cls, 'Compartir')
     };
 
     // =========================================================================
@@ -1347,12 +1351,21 @@
               <button type="button" onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
             </div>
             ${buyer ? `
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 mb-4 text-xs space-y-1">
-                <div><strong>Comprador:</strong> ${buyer.name}</div>
-                <div><strong>WhatsApp:</strong> ${buyer.phone || 'Sin dato'}</div>
-                <div><strong>Estado:</strong> <span class="font-bold ${buyer.status === 'pagado' ? 'text-emerald-700' : 'text-amber-700'}">${buyer.status}</span></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 mb-3 text-xs space-y-1">
+                <div><strong>Estado actual:</strong> <span class="font-bold ${buyer.status === 'pagado' ? 'text-emerald-700' : 'text-amber-700'}">${buyer.status}</span></div>
               </div>
-            ` : `<p class="text-xs text-slate-500 mb-4">Este número está disponible. Elegí qué acción aplicar:</p>`}
+            ` : `<p class="text-xs text-slate-500 mb-3">Este número está disponible. Cargá los datos (opcional) y elegí el estado:</p>`}
+
+            <div class="space-y-2.5 mb-4">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre del comprador</label>
+                <input id="adm-num-name" type="text" class="input-modern py-2 text-xs" value="${buyer ? (buyer.name || '') : ''}" placeholder="Ej: Juan Pérez" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Teléfono / WhatsApp</label>
+                <input id="adm-num-phone" type="tel" class="input-modern py-2 text-xs" value="${buyer ? (buyer.phone || '') : ''}" placeholder="Ej: 3624123456" />
+              </div>
+            </div>
 
             <div class="space-y-2">
               <button type="button" onclick="setAdminNumberStatus('${raffleId}', ${num}, 'pagado')" class="btn w-full py-2.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white">Marcar como PAGADO</button>
@@ -1366,6 +1379,8 @@
 
     async function setAdminNumberStatus(raffleId, num, targetStatus) {
       const existing = state.buyers.find(b => b.raffleId === raffleId && (b.numbers || []).includes(num));
+      const inputName = (document.getElementById('adm-num-name')?.value || '').trim();
+      const inputPhone = (document.getElementById('adm-num-phone')?.value || '').trim();
 
       if (existing) {
         existing.numbers = existing.numbers.filter(n => n !== num);
@@ -1382,8 +1397,8 @@
         const rec = {
           id: 'b-' + createdAt + '-' + num,
           raffleId,
-          name: existing?.name || 'Admin / Efectivo',
-          phone: existing?.phone || (state.user?.phone || 'Sin teléfono'),
+          name: inputName || existing?.name || 'Admin / Efectivo',
+          phone: inputPhone || existing?.phone || (state.user?.phone || 'Sin teléfono'),
           numbers: [num],
           status: targetStatus,
           createdAt
@@ -1404,31 +1419,44 @@
       const baseUrl = window.location.origin + window.location.pathname;
       const shareUrl = `${baseUrl}?rifa=${encodeURIComponent(rf.id)}#store`;
       const text = `¡Participá en "${rf.title}"! Valor por número: $${rf.price.toLocaleString('es-AR')}. Fecha del sorteo: ${formatShortDateTime(rf.drawDate)}.`;
-      if (navigator.share) {
-        navigator.share({ title: rf.title, text, url: shareUrl }).catch(() => {});
-      } else {
-        const tmp = document.createElement('textarea');
-        tmp.value = `${text} ${shareUrl}`;
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand('copy');
-        tmp.remove();
-        showToast('Enlace del sorteo copiado para compartir', 'success');
-      }
-    }
 
-    function copyRaffleLink(raffleId) {
-      const rf = state.raffles.find(r => r.id === raffleId);
-      if (!rf) return;
-      const baseUrl = window.location.origin + window.location.pathname;
-      const shareUrl = `${baseUrl}?rifa=${encodeURIComponent(rf.id)}#store`;
+      // Copia automáticamente el enlace al portapapeles
       const tmp = document.createElement('textarea');
       tmp.value = shareUrl;
       document.body.appendChild(tmp);
       tmp.select();
       document.execCommand('copy');
       tmp.remove();
-      showToast('Link del sorteo copiado', 'success');
+
+      if (navigator.share) {
+        navigator.share({ title: rf.title, text, url: shareUrl })
+          .then(() => showToast('Enlace copiado y listo para compartir', 'success'))
+          .catch(() => showToast('Enlace del sorteo copiado', 'success'));
+      } else {
+        showToast('Enlace del sorteo copiado para compartir', 'success');
+      }
+    }
+
+    function copyAliasAndOpenMP(raffleId) {
+      const rf = state.raffles.find(r => r.id === raffleId);
+      const alias = (rf?.alias || state.user?.alias || '').trim();
+      if (!alias) {
+        return showToast('Este sorteo todavía no tiene un alias cargado', 'error');
+      }
+      const tmp = document.createElement('textarea');
+      tmp.value = alias;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      tmp.remove();
+      showToast(`Alias "${alias}" copiado. Abriendo Mercado Pago...`, 'success');
+
+      setTimeout(() => {
+        window.location.href = 'mercadopago://home';
+        setTimeout(() => {
+          window.open('https://www.mercadopago.com.ar/home', '_blank', 'noopener');
+        }, 1200);
+      }, 250);
     }
 
     async function downloadReservationReceiptPNG(rf, buyerName, numbers, total, timestamp, isCashPaid = false) {
@@ -1670,21 +1698,22 @@
         </div>
       ` : '';
 
-      return `
-        <div class="card-modern p-3.5 mb-4 flex flex-wrap items-center justify-between gap-2 ${rf.isLive ? 'bg-red-50 border-red-200' : ''}">
-          <div class="flex items-center gap-2 text-xs font-bold ${rf.isLive ? 'text-red-700' : 'text-slate-500'}">
-            <span class="w-2.5 h-2.5 rounded-full ${rf.isLive ? 'bg-red-600 animate-pulse' : 'bg-slate-300'}"></span>
-            <span>${rf.isLive ? '¡El administrador está transmitiendo el sorteo en vivo!' : 'El administrador no está transmitiendo en este momento'}</span>
-          </div>
-          <button
-            type="button"
-            ${(rf.isLive || isAdminControl) ? `onclick="openLivePip()"` : 'disabled'}
-            class="btn px-3 py-1.5 text-xs ${(rf.isLive || isAdminControl) ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-slate-200 text-slate-400'}"
-          >
-            Ver en vivo
-          </button>
-        </div>
+      const liveBtnHtml = `
+        <button
+          type="button"
+          ${(rf.isLive || isAdminControl) ? `onclick="openLivePip()"` : `onclick="showToast('El administrador no está transmitiendo en este momento', 'info')"`}
+          title="${rf.isLive ? 'Ver transmisión en vivo' : 'Transmisión inactiva'}"
+          class="inline-flex items-center p-0 border-0 bg-transparent transition active:scale-95 ${rf.isLive ? 'cursor-pointer drop-shadow-md animate-pulse' : 'cursor-pointer opacity-90 hover:opacity-100'}"
+        >
+          <img
+            src="${rf.isLive ? SVG_ASSETS.envivo2 : SVG_ASSETS.envivo1}"
+            alt="${rf.isLive ? 'Transmitiendo en Vivo' : 'Transmisión inactiva'}"
+            class="h-8 sm:h-9 w-auto object-contain"
+          />
+        </button>
+      `;
 
+      return `
         ${(pendingDelayedWinners.length || buyerVisibleWinners.length) ? `
           <div class="card-modern p-4 mb-4 border-emerald-200 bg-emerald-50/50">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-2">Resultados del sorteo en vivo</h3>
@@ -1716,8 +1745,15 @@
               </div>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto sm:shrink-0">
-              <button type="button" onclick="shareRaffle('${rf.id}')" class="btn btn-soft px-3 py-2 text-xs shrink-0">Compartir</button>
-              <button type="button" onclick="copyRaffleLink('${rf.id}')" class="btn btn-outline px-3 py-2 text-xs shrink-0">Copiar link</button>
+              <button
+                type="button"
+                onclick="shareRaffle('${rf.id}')"
+                title="Compartir y copiar enlace"
+                class="btn btn-soft px-3 py-2 text-xs shrink-0 flex items-center gap-1.5"
+              >
+                ${SVG_ICONS.compartir('w-4 h-4')}
+                <span>Compartir</span>
+              </button>
               ${!state.isPublicShare && visible.length > 1 ? `
                 <select onchange="selectRaffle(this.value)" class="input-modern flex-1 sm:flex-none sm:w-auto min-w-0 text-xs font-bold py-2">
                   ${visible.map(r => `<option value="${r.id}" ${r.id === rf.id ? 'selected' : ''}>${r.title}</option>`).join('')}
@@ -1726,7 +1762,14 @@
             </div>
           </div>
 
-          ${rf.coverImage ? `<img src="${rf.coverImage}" alt="${rf.title}" class="w-full aspect-video object-cover rounded-xl mb-4 border border-slate-200" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />` : ''}
+          ${rf.coverImage ? `
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden mb-4 border border-slate-200 bg-slate-100">
+              <img src="${rf.coverImage}" alt="${rf.title}" class="w-full h-full object-cover" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />
+              <div class="absolute top-2.5 left-2.5 z-10">${liveBtnHtml}</div>
+            </div>
+          ` : `
+            <div class="mb-4">${liveBtnHtml}</div>
+          `}
 
           ${rf.description ? `
             <div class="mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
@@ -1777,7 +1820,12 @@
                 <input id="st-name" class="input-modern py-2 text-sm" placeholder="Tu nombre y apellido" required />
                 <input id="st-phone" type="tel" class="input-modern py-2 text-sm" placeholder="Tu WhatsApp" required />
               </div>
-              <button type="submit" class="btn btn-primary w-full py-2.5 text-sm">Reservar y descargar comprobante</button>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="submit" class="btn btn-primary w-full py-2.5 text-sm">Reservar y descargar comprobante</button>
+                <button type="button" onclick="copyAliasAndOpenMP('${rf.id}')" class="btn w-full py-2.5 text-sm bg-[#009ee3] hover:bg-[#008bc7] text-white shadow-sm">
+                  Copiar alias e ir a Mercado Pago
+                </button>
+              </div>
             </form>
           ` : ''}
         </div>
@@ -2132,7 +2180,6 @@
         const p = ev.touches ? ev.touches[0] : ev;
         const dx = p.clientX - startX;
         const dy = p.clientY - startY;
-        // Arrastrar hacia arriba mueve el encuadre hacia abajo y viceversa
         modalCoverPos.x = Math.min(100, Math.max(0, originX - (dx / Math.max(1, rect.width)) * 100));
         modalCoverPos.y = Math.min(100, Math.max(0, originY - (dy / Math.max(1, rect.height)) * 100));
         updateCoverPreviewPos();
@@ -2205,7 +2252,7 @@
       modalCoverImage = ex && ex.coverImage ? ex.coverImage : '';
       modalCoverPos = parseCoverPosition(ex && ex.coverPosition ? ex.coverPosition : '50% 50%');
       modalPrizes = ex && ex.prizes && ex.prizes.length
-        ? ex.prizes.map(p => ({ name: p }))
+        ? ex.prizes.slice(0, 20).map(p => ({ name: p }))
         : [{ name: '' }];
 
       document.getElementById('modal-root').innerHTML = `
@@ -2256,6 +2303,14 @@
               </div>
 
               <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-slate-600">Premios <span id="modal-prizes-count" class="font-normal text-slate-400">(${modalPrizes.length}/20)</span></span>
+                  <button type="button" id="modal-add-prize-btn" onclick="if(modalPrizes.length < 20){ modalPrizes.push({ name: '' }); renderModalPrizes(); } else { showToast('Máximo 20 premios permitidos', 'info'); }" class="text-xs font-bold text-[#0212b5] hover:underline">+ Agregar</button>
+                </div>
+                <div id="modal-prizes-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+              </div>
+
+              <div>
                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Motivo / Destino de la recaudación <span class="font-normal text-slate-400">(opcional)</span></label>
                 <textarea id="rf-desc" rows="3" class="input-modern resize-y" placeholder="Ej: Todo lo recaudado será destinado a los gastos de viaje del equipo...">${ex && ex.description ? ex.description : ''}</textarea>
               </div>
@@ -2274,11 +2329,15 @@
     function renderModalPrizes() {
       const box = document.getElementById('modal-prizes-list');
       if (!box) return;
+      const countEl = document.getElementById('modal-prizes-count');
+      if (countEl) countEl.textContent = `(${modalPrizes.length}/20)`;
+      const addBtn = document.getElementById('modal-add-prize-btn');
+      if (addBtn) addBtn.classList.toggle('opacity-40', modalPrizes.length >= 20);
       box.innerHTML = modalPrizes.map((p, i) => `
         <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-slate-500 w-6">${i + 1}°</span>
-          <input class="input-modern py-1.5 text-sm" value="${p.name}" oninput="modalPrizes[${i}].name=this.value" placeholder="Premio" required />
-          ${modalPrizes.length > 1 ? `<button type="button" onclick="modalPrizes.splice(${i},1); renderModalPrizes();" class="p-1" title="Quitar premio">${SVG_ICONS.cerrar('w-4 h-4')}</button>` : ''}
+          <span class="text-xs font-bold text-slate-500 w-7 shrink-0">${i + 1}°</span>
+          <input class="input-modern py-1.5 text-sm" value="${p.name}" oninput="modalPrizes[${i}].name=this.value" placeholder="Premio ${i + 1}" required />
+          ${modalPrizes.length > 1 ? `<button type="button" onclick="modalPrizes.splice(${i},1); renderModalPrizes();" class="p-1 shrink-0" title="Quitar premio">${SVG_ICONS.cerrar('w-4 h-4')}</button>` : ''}
         </div>
       `).join('');
     }
@@ -2293,7 +2352,7 @@
       const phoneInput = document.getElementById('rf-phone');
       const alias = aliasInput ? aliasInput.value.trim() : (state.user.alias || 'colibri.suerte.mp');
       const phone = phoneInput ? phoneInput.value.trim() : (state.user.phone || '');
-      const prizes = modalPrizes.map(p => p.name.trim()).filter(Boolean);
+      const prizes = modalPrizes.map(p => p.name.trim()).filter(Boolean).slice(0, 20);
       if (!prizes.length) prizes.push('Premio Principal');
       const coverImage = (modalCoverImage || '').trim();
       const coverPosition = `${modalCoverPos.x.toFixed(1)}% ${modalCoverPos.y.toFixed(1)}%`;
