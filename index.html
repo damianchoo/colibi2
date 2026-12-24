@@ -1464,6 +1464,7 @@
     function getFriendlyAuthError(err) {
       const code = err?.code || '';
       const map = {
+        'auth/operation-not-allowed': 'El acceso por correo/contraseña o proveedor social no está habilitado en Firebase Authentication.',
         'auth/invalid-credential': 'Correo o contraseña incorrectos.',
         'auth/user-not-found': 'No existe una cuenta con ese correo.',
         'auth/wrong-password': 'Contraseña incorrecta.',
@@ -2211,6 +2212,7 @@
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
+      container.innerHTML = '';
       const palette = {
         success: 'bg-emerald-600 text-white',
         error: 'bg-red-600 text-white',
@@ -2223,7 +2225,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.remove();
-      }, 2800);
+      }, 3200);
     }
 
     function addActivity(text) {
