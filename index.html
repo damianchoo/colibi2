@@ -969,6 +969,7 @@
       const holderName = document.getElementById('rf-holder')?.value.trim() || '';
       const alias = document.getElementById('rf-alias')?.value.trim() || '';
       const phone = document.getElementById('rf-phone')?.value.trim() || '';
+      const visibility = document.getElementById('rf-visibility')?.value === 'privado' ? 'privado' : 'publico';
 
       if (!title || price <= 0) {
         return showToast('Completá un título y precio válido', 'error');
@@ -988,40 +989,85 @@
             prizes,
             holderName,
             alias,
-            phone
+            phone,
+            visibility
           };
           if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(state.raffles[idx]);
           addActivity(`Rifa editada: "${title}"`);
           showToast('Rifa actualizada', 'success');
         }
-      } else {
-        const newRaffle = {
-          id: 'r-' + Date.now(),
-          ownerId: getCurrentOwnerId(),
-          title,
-          price,
-          totalNumbers,
-          drawDate,
-          coverImage,
-          coverPosition: '50% 50%',
-          motive,
-          prizes,
-          holderName,
-          alias,
-          phone,
-          status: 'activa',
-          winners: [],
-          createdAt: Date.now()
-        };
-        state.raffles.unshift(newRaffle);
-        state.selectedRaffleId = newRaffle.id;
-        if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(newRaffle);
-        addActivity(`Nueva rifa creada: "${title}"`);
-        showToast('¡Rifa creada!', 'success');
+        saveState();
+        closeModal();
+        render();
+        return;
       }
 
+      const draftRaffle = {
+        id: 'r-' + Date.now(),
+        ownerId: getCurrentOwnerId(),
+        title,
+        price,
+        totalNumbers,
+        drawDate,
+        coverImage,
+        coverPosition: '50% 50%',
+        motive,
+        prizes,
+        holderName,
+        alias,
+        phone,
+        visibility: 'publico',
+        accessRequests: [],
+        status: 'activa',
+        winners: [],
+        createdAt: Date.now()
+      };
+      openRaffleVisibilityChoiceModal(draftRaffle);
+    }
+
+    let _pendingRaffleDraft = null;
+
+    function openRaffleVisibilityChoiceModal(draftRaffle) {
+      _pendingRaffleDraft = draftRaffle;
+      const root = document.getElementById('modal-root');
+      if (!root) return;
+      root.innerHTML = `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="card-modern w-full max-w-md p-6 bg-white text-center space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-black text-slate-900">¿Cómo querés publicar este sorteo?</h2>
+              <button type="button" onclick="_pendingRaffleDraft=null; closeModal();" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
+            </div>
+            <p class="text-xs text-slate-600">Elegí si <strong>${escapeHtml(draftRaffle.title)}</strong> será público o privado antes de crearlo.</p>
+            <div class="space-y-3 pt-1">
+              <button type="button" onclick="confirmPendingRaffleVisibility('publico')" class="w-full p-4 rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 text-left transition">
+                <div class="text-sm font-black text-sky-900">Sorteo Público</div>
+                <div class="text-xs text-sky-700 mt-0.5">Cualquier persona con el link puede entrar y participar.</div>
+              </button>
+              <button type="button" onclick="confirmPendingRaffleVisibility('privado')" class="w-full p-4 rounded-2xl border-2 border-slate-300 bg-slate-900 hover:bg-slate-800 text-left transition">
+                <div class="text-sm font-black text-white">Sorteo Privado</div>
+                <div class="text-xs text-slate-300 mt-0.5">Requiere tu aprobación para que cada participante pueda entrar y participar.</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function confirmPendingRaffleVisibility(visibility) {
+      if (!_pendingRaffleDraft) return;
+      const newRaffle = {
+        ..._pendingRaffleDraft,
+        visibility: visibility === 'privado' ? 'privado' : 'publico'
+      };
+      _pendingRaffleDraft = null;
+      state.raffles.unshift(newRaffle);
+      state.selectedRaffleId = newRaffle.id;
+      if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(newRaffle);
+      addActivity(`Nueva rifa creada: "${newRaffle.title}" (${newRaffle.visibility === 'privado' ? 'Privada' : 'Pública'})`);
       saveState();
       closeModal();
+      showToast(newRaffle.visibility === 'privado' ? '¡Sorteo privado creado!' : '¡Sorteo público creado!', 'success');
       render();
     }
 
@@ -1057,6 +1103,7 @@
                       ${SVG_ICONS.ticket('w-5 h-5')}
                       <span class="font-extrabold text-slate-900">${r.title}</span>
                       <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.status === 'sorteada' ? 'bg-red-600 text-white' : 'bg-emerald-100 text-emerald-700'}">${r.status === 'sorteada' ? 'Sorteada' : 'Activa'}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.visibility === 'privado' ? 'bg-slate-800 text-white' : 'bg-sky-100 text-sky-800'}">${r.visibility === 'privado' ? 'Privado' : 'Público'}</span>
                       ${isSelected ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#e8ecff] text-[#0212b5]">Seleccionada</span>` : ''}
                     </div>
                     ${r.drawDate ? `
@@ -1121,6 +1168,28 @@
 
       return `
         <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-3">Compradores y Pagos</h2>
+        ${activeRaffle && Array.isArray(activeRaffle.accessRequests) && activeRaffle.accessRequests.length ? `
+          <div class="card-modern p-4 mb-4 space-y-2.5 border-[#c7d2fe] bg-[#f8faff]">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-black text-[#0212b5]">Solicitudes de acceso (Sorteo Privado)</div>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#e8ecff] text-[#0212b5] text-xs font-extrabold">${activeRaffle.accessRequests.filter(rq => rq.status === 'pendiente').length} pendientes</span>
+            </div>
+            <div class="space-y-2">
+              ${activeRaffle.accessRequests.map(rq => `
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-sm text-slate-900">${escapeHtml(rq.name || 'Sin nombre')}</div>
+                    <div class="text-xs text-slate-500">${escapeHtml(rq.phone || 'Sin WhatsApp')} · <span class="font-bold ${rq.status === 'aprobado' ? 'text-emerald-600' : (rq.status === 'rechazado' ? 'text-red-600' : 'text-amber-600')}">${rq.status === 'aprobado' ? 'Aprobado' : (rq.status === 'rechazado' ? 'Rechazado' : 'Pendiente')}</span></div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${rq.status !== 'aprobado' ? `<button type="button" onclick="updateAccessRequest('${activeRaffle.id}', '${rq.id}', 'aprobado')" class="btn btn-primary px-3 py-1.5 text-xs">Aprobar</button>` : ''}
+                    ${rq.status !== 'rechazado' ? `<button type="button" onclick="updateAccessRequest('${activeRaffle.id}', '${rq.id}', 'rechazado')" class="btn btn-outline px-3 py-1.5 text-xs text-red-600 border-red-200 hover:bg-red-50">Rechazar</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
         <div class="card-modern p-4 mb-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
@@ -1389,6 +1458,13 @@
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Fecha y hora del sorteo (DD/MM/AA HH:MM)</label>
               <input id="rf-draw-date" type="text" inputmode="numeric" maxlength="14" oninput="formatDrawDateInput(this)" class="input-modern" value="${escapeHtml(ex?.drawDate || '')}" placeholder="31/12/26 21:00" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Visibilidad del sorteo</label>
+              <select id="rf-visibility" class="input-modern font-semibold">
+                <option value="publico" ${(ex?.visibility || 'publico') === 'publico' ? 'selected' : ''}>Público — cualquier persona con el link puede entrar</option>
+                <option value="privado" ${ex?.visibility === 'privado' ? 'selected' : ''}>Privado — requiere aprobación del administrador</option>
+              </select>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <label class="block text-xs font-bold text-slate-700">Imagen de portada <span class="font-normal text-slate-400">(opcional)</span></label>
@@ -1736,6 +1812,52 @@
       render();
     }
 
+    function getMyAccessRequestId(raffleId) {
+      try {
+        return localStorage.getItem('colibri_access_req_' + raffleId) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setMyAccessRequestId(raffleId, reqId) {
+      try {
+        localStorage.setItem('colibri_access_req_' + raffleId, reqId);
+      } catch (e) {}
+    }
+
+    async function requestPrivateRaffleAccess(e, raffleId) {
+      e.preventDefault();
+      const rf = state.raffles.find(r => r.id === raffleId);
+      if (!rf) return;
+      const name = (document.getElementById('priv-req-name')?.value || '').trim();
+      const phone = (document.getElementById('priv-req-phone')?.value || '').trim();
+      if (!name || !phone) return showToast('Completá tu nombre y WhatsApp', 'error');
+
+      const reqId = 'req-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      const req = { id: reqId, name, phone, status: 'pendiente', createdAt: Date.now() };
+      rf.accessRequests = Array.isArray(rf.accessRequests) ? rf.accessRequests : [];
+      rf.accessRequests.unshift(req);
+      setMyAccessRequestId(raffleId, reqId);
+      saveState();
+      if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(rf);
+      showToast('Solicitud enviada. Esperando aprobación del administrador.', 'success');
+      render();
+    }
+
+    async function updateAccessRequest(raffleId, reqId, nextStatus) {
+      const rf = state.raffles.find(r => r.id === raffleId);
+      if (!rf || !Array.isArray(rf.accessRequests)) return;
+      const target = rf.accessRequests.find(r => r.id === reqId);
+      if (!target) return;
+      target.status = nextStatus;
+      addActivity(`Acceso ${nextStatus} para ${target.name} en "${rf.title}"`);
+      saveState();
+      if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(rf);
+      showToast(nextStatus === 'aprobado' ? 'Participante aprobado' : 'Solicitud rechazada', nextStatus === 'aprobado' ? 'success' : 'info');
+      render();
+    }
+
     function renderStoreView() {
       const visible = getVisibleRaffles();
       const rf = visible.find(r => r.id === state.selectedRaffleId) || visible[0];
@@ -1755,9 +1877,47 @@
         return `<div class="card-modern p-8 text-center text-sm text-slate-500">No hay rifas disponibles para mostrar en la tienda.</div>`;
       }
 
+      const isAdmin = state.isAuthenticated && !state.isPublicShare;
+      if (!isAdmin && rf.visibility === 'privado') {
+        const myReqId = getMyAccessRequestId(rf.id);
+        const myReq = Array.isArray(rf.accessRequests) ? rf.accessRequests.find(r => r.id === myReqId) : null;
+        if (!myReq || myReq.status !== 'aprobado') {
+          return `
+            <div class="card-modern p-6 max-w-md mx-auto text-center space-y-4">
+              <div class="flex justify-center">${SVG_ICONS.logo('w-14 h-14')}</div>
+              <div class="space-y-1">
+                <span class="inline-block px-3 py-0.5 rounded-full bg-slate-800 text-white text-[11px] font-extrabold">Sorteo Privado</span>
+                <h1 class="text-xl font-black text-slate-900">${escapeHtml(rf.title)}</h1>
+                <p class="text-xs text-slate-600">Este sorteo requiere aprobación del administrador para poder entrar y participar.</p>
+              </div>
+              ${myReq && myReq.status === 'pendiente' ? `
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">
+                  Tu solicitud fue enviada como <strong>${escapeHtml(myReq.name)}</strong>. Esperá a que el administrador te apruebe.
+                </div>
+              ` : myReq && myReq.status === 'rechazado' ? `
+                <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700">
+                  Tu solicitud de acceso fue rechazada por el administrador.
+                </div>
+              ` : `
+                <form onsubmit="requestPrivateRaffleAccess(event, '${rf.id}')" class="space-y-2.5 text-left">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tu nombre y apellido *</label>
+                    <input id="priv-req-name" type="text" class="input-modern" placeholder="Ej: Juan Pérez" required />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tu WhatsApp *</label>
+                    <input id="priv-req-phone" type="tel" class="input-modern" placeholder="3624..." required />
+                  </div>
+                  <button type="submit" class="btn btn-primary w-full py-2.5 text-sm font-extrabold">Solicitar acceso</button>
+                </form>
+              `}
+            </div>
+          `;
+        }
+      }
+
       const total = Math.max(2, Number(rf.totalNumbers) || 100);
       const padLen = total > 100 ? 3 : 2;
-      const isAdmin = state.isAuthenticated && !state.isPublicShare;
       const statusByNum = new Map();
       let takenCount = 0;
 
@@ -2737,12 +2897,16 @@
       formatDrawDateInput,
       openRaffleModal,
       saveRaffleModal,
+      openRaffleVisibilityChoiceModal,
+      confirmPendingRaffleVisibility,
       openCashSaleModal,
       saveCashSale,
       deleteBuyer,
       approveBuyer,
       copyTextValue,
       reserveFromStore,
+      requestPrivateRaffleAccess,
+      updateAccessRequest,
       runPrizeDraw,
       resetDrawWinners,
       openOrganizerLogin,
