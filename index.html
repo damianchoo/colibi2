@@ -203,22 +203,12 @@
       cursor: not-allowed;
     }
 
-    .number-ball img.ring {
-      position: absolute;
-      inset: -2px;
-      width: calc(100% + 4px);
-      height: calc(100% + 4px);
-      pointer-events: none;
-      opacity: 0.9;
-    }
-
     .number-ball span {
       position: relative;
       z-index: 1;
       line-height: 1;
     }
 
-    /* Ventana flotante movible y redimensionable */
     #live-pip-window {
       position: fixed;
       right: 16px;
@@ -277,11 +267,9 @@
 <body>
 
   <div id="app" class="min-h-screen w-full"></div>
-  <!-- Notificaciones compactas abajo en el centro -->
   <div id="toast-container" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-1.5 max-w-xs w-full px-3 pointer-events-none"></div>
   <div id="modal-root"></div>
 
-  <!-- Firebase SDK para autenticación real y sincronización en la nube (Realtime Database) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -395,7 +383,6 @@
           if (!sharedId) return;
           state.isPublicShare = true;
           state.currentView = 'store';
-          state.showStoreNumbers = false;
           state.selectedRaffleId = sharedId;
           const rf = await window._fbDb.getRaffleById(sharedId);
           if (rf) {
@@ -582,7 +569,7 @@
       isAuthenticated: false,
       authTab: 'login',
       currentView: 'dashboard',
-      user: { uid: null, name: 'damian Veronese', email: 'damian@colibri.com' },
+      user: { uid: null, name: 'damian Veronese', email: 'damian@colibri.com', alias: 'colibri.suerte.mp', phone: '' },
       selectedRaffleId: null,
       raffleSearch: '',
       raffleFilter: 'todas',
@@ -593,7 +580,6 @@
       lastReservationNotice: null,
       storeSelectedNumbers: [],
       storeMode: 'buyer',
-      showStoreNumbers: false,
       showLivePip: false,
       livePipFullscreen: false,
       raffles: [],
@@ -1354,7 +1340,7 @@
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 mb-3 text-xs space-y-1">
                 <div><strong>Estado actual:</strong> <span class="font-bold ${buyer.status === 'pagado' ? 'text-emerald-700' : 'text-amber-700'}">${buyer.status}</span></div>
               </div>
-            ` : `<p class="text-xs text-slate-500 mb-3">Este número está disponible. Cargá los datos (opcional) y elegí el estado:</p>`}
+            ` : `<p class="text-xs text-slate-500 mb-3">Este número está disponible. Podés cargar los datos del comprador:</p>`}
 
             <div class="space-y-2.5 mb-4">
               <div>
@@ -1378,9 +1364,11 @@
     }
 
     async function setAdminNumberStatus(raffleId, num, targetStatus) {
+      const nameInput = document.getElementById('adm-num-name');
+      const phoneInput = document.getElementById('adm-num-phone');
+      const customName = nameInput ? nameInput.value.trim() : '';
+      const customPhone = phoneInput ? phoneInput.value.trim() : '';
       const existing = state.buyers.find(b => b.raffleId === raffleId && (b.numbers || []).includes(num));
-      const inputName = (document.getElementById('adm-num-name')?.value || '').trim();
-      const inputPhone = (document.getElementById('adm-num-phone')?.value || '').trim();
 
       if (existing) {
         existing.numbers = existing.numbers.filter(n => n !== num);
@@ -1397,8 +1385,8 @@
         const rec = {
           id: 'b-' + createdAt + '-' + num,
           raffleId,
-          name: inputName || existing?.name || 'Admin / Efectivo',
-          phone: inputPhone || existing?.phone || (state.user?.phone || 'Sin teléfono'),
+          name: customName || existing?.name || 'Admin / Efectivo',
+          phone: customPhone || existing?.phone || (state.user?.phone || 'Sin teléfono'),
           numbers: [num],
           status: targetStatus,
           createdAt
@@ -1420,7 +1408,6 @@
       const shareUrl = `${baseUrl}?rifa=${encodeURIComponent(rf.id)}#store`;
       const text = `¡Participá en "${rf.title}"! Valor por número: $${rf.price.toLocaleString('es-AR')}. Fecha del sorteo: ${formatShortDateTime(rf.drawDate)}.`;
 
-      // Copia automáticamente el enlace al portapapeles
       const tmp = document.createElement('textarea');
       tmp.value = shareUrl;
       document.body.appendChild(tmp);
@@ -1437,26 +1424,17 @@
       }
     }
 
-    function copyAliasAndOpenMP(raffleId) {
+    function copyAliasOnly(raffleId) {
       const rf = state.raffles.find(r => r.id === raffleId);
       const alias = (rf?.alias || state.user?.alias || '').trim();
-      if (!alias) {
-        return showToast('Este sorteo todavía no tiene un alias cargado', 'error');
-      }
+      if (!alias) return showToast('Este sorteo todavía no tiene un alias cargado', 'error');
       const tmp = document.createElement('textarea');
       tmp.value = alias;
       document.body.appendChild(tmp);
       tmp.select();
       document.execCommand('copy');
       tmp.remove();
-      showToast(`Alias "${alias}" copiado. Abriendo Mercado Pago...`, 'success');
-
-      setTimeout(() => {
-        window.location.href = 'mercadopago://home';
-        setTimeout(() => {
-          window.open('https://www.mercadopago.com.ar/home', '_blank', 'noopener');
-        }, 1200);
-      }, 250);
+      showToast(`Alias "${alias}" copiado`, 'success');
     }
 
     async function downloadReservationReceiptPNG(rf, buyerName, numbers, total, timestamp, isCashPaid = false) {
@@ -1479,7 +1457,7 @@
       ctx.fillText(isCashPaid ? 'COMPROBANTE — PAGADO EN EFECTIVO' : 'COMPROBANTE DE RESERVA', 60, 102);
 
       const alias = rf.alias || state.user?.alias || 'A confirmar';
-      const titular = state.user?.name || 'Administrador';
+      const titular = rf.holderName || state.user?.name || 'Administrador';
       const numsText = numbers.map(n => String(n).padStart(2, '0')).join(', ');
       const dateStr = new Date(timestamp || Date.now()).toLocaleString('es-AR');
 
@@ -1501,15 +1479,9 @@
       ctx.fillText(`Titular: ${titular}`, 60, 380);
       ctx.fillText(`Fecha: ${dateStr}`, 60, 412);
 
-      const safeBuyerName = (buyerName || 'comprador')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '') || 'comprador';
-
+      const safeName = (buyerName || 'comprador').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'comprador';
       const link = document.createElement('a');
-      link.download = `${safeBuyerName}.png`;
+      link.download = `${safeName}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
     }
@@ -1553,7 +1525,7 @@
       addActivity(state.lastReservationNotice);
       saveState();
 
-      const alias = rf.alias || state.user?.alias || '';
+      const alias = (rf.alias || state.user?.alias || '').trim();
       if (alias) {
         const tmp = document.createElement('textarea');
         tmp.value = alias;
@@ -1564,8 +1536,17 @@
       }
 
       await downloadReservationReceiptPNG(rf, name, nums, total, createdAt, false);
-      showToast('Reserva creada, alias copiado y comprobante descargado', 'success');
+      showToast('Reserva creada, comprobante descargado y alias copiado. Abriendo Mercado Pago...', 'success');
       render();
+
+      if (alias) {
+        setTimeout(() => {
+          window.location.href = 'mercadopago://home';
+          setTimeout(() => {
+            window.open('https://www.mercadopago.com.ar/home', '_blank', 'noopener');
+          }, 1200);
+        }, 350);
+      }
     }
 
     async function toggleRaffleLive(raffleId) {
@@ -1669,8 +1650,9 @@
       const buyerVisibleWinners = (rf.winners || []).filter(w => !w.drawnAt || (now - w.drawnAt) >= 8000);
       const pendingDelayedWinners = (rf.winners || []).filter(w => w.drawnAt && (now - w.drawnAt) < 8000);
 
+      // Números comenzando desde 00 hasta totalNumbers - 1
       let balls = '';
-      for (let i = 1; i <= rf.totalNumbers; i++) {
+      for (let i = 0; i < rf.totalNumbers; i++) {
         const isPaid = takenPaid.has(i);
         const isRes = takenRes.has(i);
         const cls = isPaid
@@ -1705,18 +1687,15 @@
         </div>
       ` : '';
 
-      const liveBtnHtml = `
+      const aliasText = (rf.alias || state.user?.alias || '').trim();
+      const liveBtn = `
         <button
           type="button"
-          ${(rf.isLive || isAdminControl) ? `onclick="openLivePip()"` : `onclick="showToast('El administrador no está transmitiendo en este momento', 'info')"`}
+          ${(rf.isLive || isAdminControl) ? `onclick="openLivePip()"` : 'disabled'}
           title="${rf.isLive ? 'Ver transmisión en vivo' : 'Transmisión inactiva'}"
-          class="inline-flex items-center p-0 border-0 bg-transparent transition active:scale-95 ${rf.isLive ? 'cursor-pointer drop-shadow-md animate-pulse' : 'cursor-pointer opacity-90 hover:opacity-100'}"
+          class="inline-flex items-center p-0 bg-transparent border-0 transition ${(rf.isLive || isAdminControl) ? 'cursor-pointer hover:scale-105' : 'cursor-not-allowed opacity-85'}"
         >
-          <img
-            src="${rf.isLive ? SVG_ASSETS.envivo2 : SVG_ASSETS.envivo1}"
-            alt="${rf.isLive ? 'Transmitiendo en Vivo' : 'Transmisión inactiva'}"
-            class="h-8 sm:h-9 w-auto object-contain"
-          />
+          <img src="${rf.isLive ? SVG_ASSETS.envivo2 : SVG_ASSETS.envivo1}" alt="${rf.isLive ? 'En vivo' : 'Transmisión inactiva'}" class="h-9 sm:h-10 w-auto object-contain" />
         </button>
       `;
 
@@ -1743,7 +1722,10 @@
           <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
             <div class="min-w-0 w-full sm:flex-1">
               <h2 class="font-extrabold text-lg text-slate-900 leading-snug">${rf.title}</h2>
-              <p class="text-xs text-slate-500 mt-1">$${rf.price.toLocaleString('es-AR')} por número · Alias: <strong class="text-slate-700">${rf.alias || state.user?.alias || 'A confirmar'}</strong></p>
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-500">
+                <span>$${rf.price.toLocaleString('es-AR')} por número · Alias: <strong class="text-slate-700">${aliasText || 'A confirmar'}</strong></span>
+                ${aliasText ? `<button type="button" onclick="copyAliasOnly('${rf.id}')" class="btn btn-soft px-2.5 py-0.5 text-[11px] font-bold rounded-full">Copiar alias</button>` : ''}
+              </div>
               <div class="flex flex-wrap items-center gap-2 mt-2.5">
                 <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap">Fecha: ${drawDateLabel}</span>
                 ${drawMs > Date.now()
@@ -1752,12 +1734,7 @@
               </div>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto sm:shrink-0">
-              <button
-                type="button"
-                onclick="shareRaffle('${rf.id}')"
-                title="Compartir y copiar enlace"
-                class="btn btn-soft px-3 py-2 text-xs shrink-0 flex items-center gap-1.5"
-              >
+              <button type="button" onclick="shareRaffle('${rf.id}')" class="btn btn-soft px-3.5 py-2 text-xs shrink-0">
                 ${SVG_ICONS.compartir('w-4 h-4')}
                 <span>Compartir</span>
               </button>
@@ -1769,11 +1746,13 @@
             </div>
           </div>
 
-          <div class="mb-3">${liveBtnHtml}</div>
+          <div class="mb-2.5 flex items-center justify-start">
+            ${liveBtn}
+          </div>
 
           ${rf.coverImage ? `
-            <div class="relative w-full aspect-video rounded-xl overflow-hidden mb-4 border border-slate-200 bg-slate-100">
-              <img src="${rf.coverImage}" alt="${rf.title}" class="w-full h-full object-cover" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />
+            <div class="mb-4 rounded-xl overflow-hidden border border-slate-200">
+              <img src="${rf.coverImage}" alt="${rf.title}" class="w-full aspect-video object-cover block" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />
             </div>
           ` : ''}
 
@@ -1787,22 +1766,17 @@
           ${prizesHtml}
 
           <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/60">
-            <button
-              type="button"
-              onclick="state.showStoreNumbers=!state.showStoreNumbers; saveState(); render();"
-              class="w-full flex items-center justify-between gap-2 px-4 py-3.5 bg-white hover:bg-[#e8ecff]/40 transition text-left"
-            >
+            <div class="flex items-center justify-between gap-2 px-4 py-3 bg-white border-b border-slate-200">
               <div class="flex items-center gap-2.5">
                 ${SVG_ICONS.ticket('w-5 h-5')}
                 <span class="text-sm font-black text-[#0212b5]">Números del sorteo</span>
-                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">
-                  ${rf.totalNumbers - takenPaid.size - takenRes.size} disp.
-                </span>
               </div>
-              <span class="text-xs font-bold text-[#0212b5] transition-transform duration-200 ${state.showStoreNumbers ? 'rotate-180' : ''}">▼</span>
-            </button>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">
+                ${rf.totalNumbers - takenPaid.size - takenRes.size} disp.
+              </span>
+            </div>
 
-            <div class="${state.showStoreNumbers ? 'block' : 'hidden'} p-3 sm:p-4 border-t border-slate-200">
+            <div class="p-3 sm:p-4">
               ${isAdminControl ? `<div class="mb-3 px-3 py-2 rounded-xl bg-[#e8ecff] text-[#0212b5] text-xs font-bold text-center">Modo Administrador: tocá cualquier número para pagar, reservar o liberar.</div>` : ''}
               <div class="flex flex-wrap items-center justify-center gap-3 py-2.5 px-3 mb-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600">
                 <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-white border-2 border-[#0212b5]/40 inline-block"></span> Disponible</span>
@@ -1826,12 +1800,9 @@
                 <input id="st-name" class="input-modern py-2 text-sm" placeholder="Tu nombre y apellido" required />
                 <input id="st-phone" type="tel" class="input-modern py-2 text-sm" placeholder="Tu WhatsApp" required />
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button type="submit" class="btn btn-primary w-full py-2.5 text-sm">Reservar y descargar comprobante</button>
-                <button type="button" onclick="copyAliasAndOpenMP('${rf.id}')" class="btn w-full py-2.5 text-sm bg-[#009ee3] hover:bg-[#008bc7] text-white shadow-sm">
-                  Copiar alias e ir a Mercado Pago
-                </button>
-              </div>
+              <button type="submit" class="btn w-full py-2.5 text-sm bg-[#009ee3] hover:bg-[#008ed0] text-white shadow-sm">
+                Reservar, descargar comprobante e ir a Mercado Pago
+              </button>
             </form>
           ` : ''}
         </div>
@@ -1863,7 +1834,9 @@
 
       const nextPrize = getNextPrizeToDraw(rf);
       const paidEntries = getPaidEntries(rf.id);
-      const currentBall = drawState.spinningNumber || (rf.winners?.length ? rf.winners[rf.winners.length - 1].number : '--');
+      const currentBall = drawState.spinningNumber !== null
+        ? drawState.spinningNumber
+        : (rf.winners?.length ? rf.winners[rf.winners.length - 1].number : '--');
 
       return `
         <div class="card-modern p-4 mb-4 space-y-3">
@@ -2002,14 +1975,14 @@
       for (let s = 0; s < 14; s++) {
         const randNum = pool.length
           ? pool[Math.floor(Math.random() * pool.length)].number
-          : Math.floor(Math.random() * maxNum) + 1;
+          : Math.floor(Math.random() * maxNum);
         if (ballEl) ballEl.textContent = String(randNum).padStart(2, '0');
         await new Promise(res => setTimeout(res, 75));
       }
 
       const chosen = pool.length
         ? pool[Math.floor(Math.random() * pool.length)]
-        : { number: Math.floor(Math.random() * maxNum) + 1, buyerName: 'Participante de prueba' };
+        : { number: Math.floor(Math.random() * maxNum), buyerName: 'Participante de prueba' };
 
       drawState.spinningNumber = chosen.number;
       drawState.testWinner = chosen;
@@ -2249,10 +2222,19 @@
       input.value = out;
     }
 
+    function addModalPrize() {
+      if (modalPrizes.length >= 20) {
+        return showToast('Podés agregar hasta 20 premios', 'info');
+      }
+      modalPrizes.push({ name: '' });
+      renderModalPrizes();
+    }
+
     function openRaffleModal(editId = null) {
       const ex = editId ? state.raffles.find(r => r.id === editId) : null;
       const defaultDate = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 16);
       const displayDate = formatShortDateTime(ex ? ex.drawDate : defaultDate);
+      const defaultHolder = ex ? (ex.holderName || state.user.name || '') : (state.user.name || '');
       const defaultAlias = ex ? (ex.alias || '') : (state.user.alias || 'colibri.suerte.mp');
       const defaultPhone = ex ? (ex.phone || '') : (state.user.phone || '');
       modalCoverImage = ex && ex.coverImage ? ex.coverImage : '';
@@ -2308,17 +2290,35 @@
                 </div>
               </div>
 
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-xs font-bold text-slate-600">Premios <span id="modal-prizes-count" class="font-normal text-slate-400">(${modalPrizes.length}/20)</span></span>
-                  <button type="button" id="modal-add-prize-btn" onclick="if(modalPrizes.length < 20){ modalPrizes.push({ name: '' }); renderModalPrizes(); } else { showToast('Máximo 20 premios permitidos', 'info'); }" class="text-xs font-bold text-[#0212b5] hover:underline">+ Agregar</button>
+              <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-700">Premios del sorteo <span id="modal-prizes-count" class="font-normal text-slate-400">(${modalPrizes.length}/20)</span></span>
+                  <button type="button" id="btn-add-prize" onclick="addModalPrize()" class="btn btn-soft px-2.5 py-1 text-xs">+ Agregar premio</button>
                 </div>
-                <div id="modal-prizes-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                <div id="modal-prizes-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
               </div>
 
               <div>
                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Motivo / Destino de la recaudación <span class="font-normal text-slate-400">(opcional)</span></label>
                 <textarea id="rf-desc" rows="3" class="input-modern resize-y" placeholder="Ej: Todo lo recaudado será destinado a los gastos de viaje del equipo...">${ex && ex.description ? ex.description : ''}</textarea>
+              </div>
+
+              <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5">
+                <div class="text-xs font-bold text-slate-700">Datos de pago y contacto</div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1">A nombre de quién va depositado</label>
+                  <input id="rf-holder" name="raffle_holder_field" autocomplete="off" class="input-modern py-2 text-sm" value="${defaultHolder}" placeholder="Ej: Juan Pérez" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Alias</label>
+                    <input id="rf-alias" name="raffle_alias_field" autocomplete="off" class="input-modern py-2 text-sm" value="${defaultAlias}" placeholder="ej: mi.alias.mp" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Teléfono / WhatsApp</label>
+                    <input id="rf-phone" name="raffle_phone_field" type="tel" autocomplete="off" class="input-modern py-2 text-sm" value="${defaultPhone}" placeholder="ej: 3624123456" />
+                  </div>
+                </div>
               </div>
 
               <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -2334,11 +2334,14 @@
 
     function renderModalPrizes() {
       const box = document.getElementById('modal-prizes-list');
-      if (!box) return;
       const countEl = document.getElementById('modal-prizes-count');
+      const addBtn = document.getElementById('btn-add-prize');
       if (countEl) countEl.textContent = `(${modalPrizes.length}/20)`;
-      const addBtn = document.getElementById('modal-add-prize-btn');
-      if (addBtn) addBtn.classList.toggle('opacity-40', modalPrizes.length >= 20);
+      if (addBtn) {
+        addBtn.disabled = modalPrizes.length >= 20;
+        addBtn.classList.toggle('opacity-50', modalPrizes.length >= 20);
+      }
+      if (!box) return;
       box.innerHTML = modalPrizes.map((p, i) => `
         <div class="flex items-center gap-2">
           <span class="text-xs font-bold text-slate-500 w-7 shrink-0">${i + 1}°</span>
@@ -2354,8 +2357,10 @@
       const price = parseInt(document.getElementById('rf-price').value, 10) || 1000;
       const totalNumbers = Math.min(500, Math.max(10, parseInt(document.getElementById('rf-total').value, 10) || 50));
       const drawDate = parseShortDateTime(document.getElementById('rf-date').value);
+      const holderInput = document.getElementById('rf-holder');
       const aliasInput = document.getElementById('rf-alias');
       const phoneInput = document.getElementById('rf-phone');
+      const holderName = holderInput ? holderInput.value.trim() : (state.user.name || '');
       const alias = aliasInput ? aliasInput.value.trim() : (state.user.alias || 'colibri.suerte.mp');
       const phone = phoneInput ? phoneInput.value.trim() : (state.user.phone || '');
       const prizes = modalPrizes.map(p => p.name.trim()).filter(Boolean).slice(0, 20);
@@ -2369,13 +2374,13 @@
       if (editId) {
         const i = state.raffles.findIndex(r => r.id === editId);
         if (i !== -1) {
-          state.raffles[i] = { ...state.raffles[i], title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages: [], coverImage, coverPosition, description };
+          state.raffles[i] = { ...state.raffles[i], title, price, totalNumbers, drawDate, holderName, alias, phone, prizes, prizeImages: [], coverImage, coverPosition, description };
           if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(state.raffles[i]);
         }
         showToast('Rifa actualizada', 'success');
       } else {
         const id = 'rifa-' + Date.now();
-        const newRaffle = { id, ownerId, title, price, totalNumbers, drawDate, alias, phone, prizes, prizeImages: [], coverImage, coverPosition, description, status: 'activa', drawnAt: null, deleteAt: null, winners: [], isLive: false, liveUrl: state.user?.liveUrl || '' };
+        const newRaffle = { id, ownerId, title, price, totalNumbers, drawDate, holderName, alias, phone, prizes, prizeImages: [], coverImage, coverPosition, description, status: 'activa', drawnAt: null, deleteAt: null, winners: [], isLive: false, liveUrl: state.user?.liveUrl || '' };
         state.raffles.unshift(newRaffle);
         if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(newRaffle);
         state.selectedRaffleId = id;
@@ -2402,7 +2407,7 @@
               <select id="mb-raffle" class="input-modern" onchange="const w=document.getElementById('mb-warning'); if(w) w.classList.add('hidden');" required>${opts}</select>
               <input id="mb-name" class="input-modern" placeholder="Nombre del comprador" required />
               <input id="mb-phone" class="input-modern" placeholder="WhatsApp" required />
-              <input id="mb-nums" class="input-modern" placeholder="Números (ej: 4, 11, 27)" oninput="const w=document.getElementById('mb-warning'); if(w) w.classList.add('hidden');" required />
+              <input id="mb-nums" class="input-modern" placeholder="Números (ej: 00, 4, 11, 27)" oninput="const w=document.getElementById('mb-warning'); if(w) w.classList.add('hidden');" required />
               <div id="mb-warning" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700 leading-relaxed"></div>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal()" class="btn-icon">${SVG_ICONS.cerrar('w-5 h-5')}</button>
@@ -2420,7 +2425,8 @@
       const rf = state.raffles.find(r => r.id === raffleId);
       const name = document.getElementById('mb-name').value.trim();
       const phone = document.getElementById('mb-phone').value.trim();
-      const nums = [...new Set(document.getElementById('mb-nums').value.split(',').map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n) && n > 0))];
+      // Acepta el número 0 / 00 como válido
+      const nums = [...new Set(document.getElementById('mb-nums').value.split(',').map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n) && n >= 0))];
       const warnEl = document.getElementById('mb-warning');
       const showWarn = (msg) => {
         if (warnEl) {
@@ -2433,9 +2439,9 @@
       if (!nums.length) return showWarn('Ingresá números válidos.');
 
       if (rf) {
-        const outOfRange = nums.filter(n => n > rf.totalNumbers);
+        const outOfRange = nums.filter(n => n >= rf.totalNumbers);
         if (outOfRange.length) {
-          return showWarn(`Los siguientes números superan el máximo de la rifa (${rf.totalNumbers}): ${outOfRange.map(n => String(n).padStart(2, '0')).join(', ')}.`);
+          return showWarn(`Los siguientes números superan el máximo de la rifa (${String(rf.totalNumbers - 1).padStart(2, '0')}): ${outOfRange.map(n => String(n).padStart(2, '0')).join(', ')}.`);
         }
       }
 
@@ -2740,7 +2746,6 @@
       if (sharedRaffleId) {
         state.isPublicShare = true;
         state.currentView = 'store';
-        state.showStoreNumbers = false;
         state.selectedRaffleId = sharedRaffleId;
       }
       const initialView = state.currentView || 'dashboard';
