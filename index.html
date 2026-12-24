@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Colibrí de la Suerte — Plataforma de Sorteos</title>
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="shortcut icon" type="image/png" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0212b5" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -211,60 +213,6 @@
       z-index: 1;
       line-height: 1;
     }
-
-    #live-pip-window {
-      position: fixed;
-      right: 16px;
-      bottom: 84px;
-      width: 340px;
-      height: 245px;
-      min-width: 240px;
-      min-height: 170px;
-      max-width: 96vw;
-      max-height: 85vh;
-      resize: both;
-      overflow: hidden;
-      z-index: 90;
-      display: flex;
-      flex-direction: column;
-      background: #0f172a;
-      color: #fff;
-      border-radius: 1rem;
-      border: 1px solid #334155;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.45);
-    }
-
-    #live-pip-window.fullscreen-pip {
-      inset: 12px !important;
-      width: auto !important;
-      height: auto !important;
-      resize: none !important;
-      border-radius: 1.25rem;
-    }
-
-    @keyframes spinPulse {
-      0%, 100% { transform: scale(1) rotate(-2deg); }
-      50% { transform: scale(1.06) rotate(2deg); }
-    }
-
-    .draw-spinning {
-      animation: spinPulse 0.18s infinite;
-    }
-
-    @keyframes confettiFall {
-      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(420px) rotate(540deg); opacity: 0; }
-    }
-
-    .confetti-piece {
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      top: 0;
-      border-radius: 2px;
-      animation: confettiFall 2.4s ease-out forwards;
-      pointer-events: none;
-    }
   </style>
 </head>
 <body>
@@ -288,224 +236,232 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
+    const DB_BASE_URL = "https://colibri-3ff31-default-rtdb.firebaseio.com";
+
     try {
       const firebaseConfig = {
         apiKey: "AIzaSyAHSbk-qThopXP2n2pZI7aOyOfALcz9oSM",
         authDomain: "colibri-3ff31.firebaseapp.com",
-        databaseURL: "https://colibri-3ff31-default-rtdb.firebaseio.com",
+        databaseURL: DB_BASE_URL,
         projectId: "colibri-3ff31",
         storageBucket: "colibri-3ff31.firebasestorage.app",
         messagingSenderId: "708377025950",
         appId: "1:708377025950:web:25163b7e72fb1317e30a8f",
         measurementId: "G-6HCWR55H5H"
       };
-      if (firebaseConfig) {
-        const fbApp = initializeApp(firebaseConfig);
-        const fbAuth = getAuth(fbApp);
 
-        window._fbAuth = {
-          auth: fbAuth,
-          GoogleAuthProvider,
-          FacebookAuthProvider,
-          signInWithPopup,
-          signInWithEmailAndPassword,
-          createUserWithEmailAndPassword,
-          updateProfile,
-          signInAnonymously,
-          signOut
-        };
+      const fbApp = initializeApp(firebaseConfig);
+      const fbAuth = getAuth(fbApp);
 
-        let knownBuyerIds = new Set();
-        let initialBuyersLoaded = false;
-        let lastCloudHash = '';
+      window._fbAuth = {
+        auth: fbAuth,
+        GoogleAuthProvider,
+        FacebookAuthProvider,
+        signInWithPopup,
+        signInWithEmailAndPassword,
+        createUserWithEmailAndPassword,
+        updateProfile,
+        signInAnonymously,
+        signOut
+      };
 
-        window._fbDb = {
-          saveRaffle: async (raffle) => {
-            if (!raffle?.id) return false;
-            try {
-              const res = await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/raffles/${encodeURIComponent(raffle.id)}.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(raffle)
-              });
-              if (!res.ok) throw new Error('HTTP ' + res.status);
-              return true;
-            } catch (err) {
-              console.warn('Error guardando rifa en Realtime DB:', err);
-              if (typeof showToast === 'function') showToast('Error al publicar la rifa en la nube', 'error');
-              return false;
-            }
-          },
-          getRaffleById: async (raffleId) => {
-            if (!raffleId) return null;
-            try {
-              const res = await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/raffles/${encodeURIComponent(raffleId)}.json`);
-              if (!res.ok) return null;
-              const data = await res.json();
-              return data || null;
-            } catch (err) {
-              console.warn('Error leyendo rifa pública:', err);
-              return null;
-            }
-          },
-          deleteRaffle: async (raffleId) => {
-            if (!raffleId) return;
-            try {
-              await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/raffles/${encodeURIComponent(raffleId)}.json`, { method: 'DELETE' });
-            } catch (err) {
-              console.warn('Error eliminando rifa:', err);
-            }
-          },
-          saveBuyer: async (buyer) => {
-            if (!buyer?.id) return false;
-            try {
-              const res = await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/buyers/${encodeURIComponent(buyer.id)}.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(buyer)
-              });
-              return res.ok;
-            } catch (err) {
-              console.warn('Error guardando reserva/compra:', err);
-              if (typeof showToast === 'function') showToast('Error al guardar la reserva online', 'error');
-              return false;
-            }
-          },
-          deleteBuyer: async (buyerId) => {
-            if (!buyerId) return;
-            try {
-              await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/buyers/${encodeURIComponent(buyerId)}.json`, { method: 'DELETE' });
-            } catch (err) {
-              console.warn('Error eliminando comprador:', err);
-            }
+      let knownBuyerIds = new Set();
+      let initialBuyersLoaded = false;
+      let lastCloudHash = '';
+      let isSyncing = false;
+
+      window._fbDb = {
+        saveRaffle: async (raffle) => {
+          if (!raffle?.id) return false;
+          try {
+            const res = await fetch(`${DB_BASE_URL}/raffles/${encodeURIComponent(raffle.id)}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(raffle)
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return true;
+          } catch (err) {
+            console.warn('Error guardando rifa en Realtime DB:', err);
+            if (typeof showToast === 'function') showToast('Error al publicar la rifa en la nube', 'error');
+            return false;
           }
-        };
-
-        async function loadSharedRaffleIfNeeded() {
-          const sharedId = new URLSearchParams(window.location.search).get('rifa');
-          if (!sharedId) return;
-          state.isPublicShare = true;
-          state.currentView = 'store';
-          state.selectedRaffleId = sharedId;
-          const rf = await window._fbDb.getRaffleById(sharedId);
-          if (rf) {
-            const exists = state.raffles.findIndex(r => r.id === rf.id);
-            if (exists === -1) state.raffles.push(rf);
-            else state.raffles[exists] = rf;
-            saveState();
-            render();
+        },
+        getRaffleById: async (raffleId) => {
+          if (!raffleId) return null;
+          try {
+            const res = await fetch(`${DB_BASE_URL}/raffles/${encodeURIComponent(raffleId)}.json`);
+            if (!res.ok) return null;
+            return await res.json();
+          } catch (err) {
+            console.warn('Error leyendo rifa pública:', err);
+            return null;
+          }
+        },
+        deleteRaffle: async (raffleId) => {
+          if (!raffleId) return;
+          try {
+            await fetch(`${DB_BASE_URL}/raffles/${encodeURIComponent(raffleId)}.json`, { method: 'DELETE' });
+          } catch (err) {
+            console.warn('Error eliminando rifa:', err);
+          }
+        },
+        saveBuyer: async (buyer) => {
+          if (!buyer?.id) return false;
+          try {
+            const res = await fetch(`${DB_BASE_URL}/buyers/${encodeURIComponent(buyer.id)}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(buyer)
+            });
+            return res.ok;
+          } catch (err) {
+            console.warn('Error guardando reserva/compra:', err);
+            if (typeof showToast === 'function') showToast('Error al guardar la reserva online', 'error');
+            return false;
+          }
+        },
+        deleteBuyer: async (buyerId) => {
+          if (!buyerId) return;
+          try {
+            await fetch(`${DB_BASE_URL}/buyers/${encodeURIComponent(buyerId)}.json`, { method: 'DELETE' });
+          } catch (err) {
+            console.warn('Error eliminando comprador:', err);
           }
         }
+      };
 
-        async function syncFromRealtimeDb() {
-          try {
-            const [rRes, bRes] = await Promise.all([
-              fetch('https://colibri-3ff31-default-rtdb.firebaseio.com/raffles.json'),
-              fetch('https://colibri-3ff31-default-rtdb.firebaseio.com/buyers.json')
-            ]);
-            let dataChanged = false;
+      async function loadSharedRaffleIfNeeded() {
+        const sharedId = new URLSearchParams(window.location.search).get('rifa');
+        if (!sharedId) return;
+        state.isPublicShare = true;
+        state.currentView = 'store';
+        state.selectedRaffleId = sharedId;
+        const rf = await window._fbDb.getRaffleById(sharedId);
+        if (rf) {
+          const exists = state.raffles.findIndex(r => r.id === rf.id);
+          if (exists === -1) state.raffles.push(rf);
+          else state.raffles[exists] = rf;
+          saveState();
+          render();
+        }
+      }
 
-            if (rRes.ok) {
-              const rObj = await rRes.json();
-              const cloudRaffles = rObj ? Object.values(rObj).filter(Boolean) : [];
-              cloudRaffles.sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
-              const rHash = JSON.stringify(cloudRaffles);
-              if (!lastCloudHash.startsWith(rHash + '|')) {
-                dataChanged = true;
-              }
-              state.raffles = cloudRaffles;
-              const urlRaffleId = new URLSearchParams(window.location.search).get('rifa');
-              if (urlRaffleId && cloudRaffles.some(r => r.id === urlRaffleId)) {
-                state.selectedRaffleId = urlRaffleId;
-              } else {
-                const visible = getVisibleRaffles();
-                if (visible.length && !visible.some(r => r.id === state.selectedRaffleId)) {
-                  state.selectedRaffleId = visible[0].id;
-                }
-              }
+      async function syncFromRealtimeDb() {
+        if (isSyncing) return;
+        isSyncing = true;
+        try {
+          const [rRes, bRes] = await Promise.all([
+            fetch(`${DB_BASE_URL}/raffles.json`),
+            fetch(`${DB_BASE_URL}/buyers.json`)
+          ]);
+
+          let nextRaffles = state.raffles;
+          let nextBuyers = state.buyers;
+
+          if (rRes.ok) {
+            const rObj = await rRes.json();
+            nextRaffles = rObj ? Object.values(rObj).filter(Boolean) : [];
+            nextRaffles.sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
+          }
+
+          if (bRes.ok) {
+            const bObj = await bRes.json();
+            nextBuyers = bObj ? Object.values(bObj).filter(Boolean) : [];
+            nextBuyers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          }
+
+          const combinedHash = JSON.stringify(nextRaffles) + '|' + JSON.stringify(nextBuyers);
+          const dataChanged = combinedHash !== lastCloudHash;
+
+          state.raffles = nextRaffles;
+
+          const urlRaffleId = new URLSearchParams(window.location.search).get('rifa');
+          if (urlRaffleId && nextRaffles.some(r => r.id === urlRaffleId)) {
+            state.selectedRaffleId = urlRaffleId;
+          } else {
+            const visible = getVisibleRaffles();
+            if (visible.length && !visible.some(r => r.id === state.selectedRaffleId)) {
+              state.selectedRaffleId = visible[0].id;
             }
-            if (bRes.ok) {
-              const bObj = await bRes.json();
-              const cloudBuyers = bObj ? Object.values(bObj).filter(Boolean) : [];
-              cloudBuyers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-              const bHash = JSON.stringify(cloudBuyers);
-              const nextHash = JSON.stringify(state.raffles) + '|' + bHash;
+          }
 
-              if (nextHash !== lastCloudHash) {
-                dataChanged = true;
-                lastCloudHash = nextHash;
-              }
-
-              if (initialBuyersLoaded) {
-                cloudBuyers.forEach(b => {
-                  if (!knownBuyerIds.has(b.id) && b.status === 'reservado') {
-                    const visible = getVisibleRaffles();
-                    const rf = visible.find(r => r.id === b.raffleId);
-                    if (rf) {
-                      const numsText = (b.numbers || []).map(n => String(n).padStart(2, '0')).join(', ');
-                      const notice = `¡Nueva reserva de ${b.name} (${numsText}) en "${rf.title}"!`;
-                      state.newReservationsCount = (state.newReservationsCount || 0) + 1;
-                      state.lastReservationNotice = notice;
-                      addActivity(notice);
-                      if (state.isAuthenticated) showToast(notice, 'success');
+          if (initialBuyersLoaded && dataChanged) {
+            nextBuyers.forEach(b => {
+              if (!knownBuyerIds.has(b.id) && b.status === 'reservado') {
+                const visible = getVisibleRaffles();
+                const rf = visible.find(r => r.id === b.raffleId);
+                if (rf) {
+                  const numsText = (b.numbers || []).map(n => String(n).padStart(2, '0')).join(', ');
+                  const notice = `¡Nueva reserva de ${b.name} (${numsText}) en "${rf.title}"!`;
+                  state.newReservationsCount = (state.newReservationsCount || 0) + 1;
+                  state.lastReservationNotice = notice;
+                  addActivity(notice);
+                  if (state.isAuthenticated) {
+                    showToast(notice, 'success');
+                    if (typeof window.notifyNewReservation === 'function') {
+                      window.notifyNewReservation(notice);
                     }
                   }
-                });
+                }
               }
-
-              knownBuyerIds = new Set(cloudBuyers.map(b => b.id));
-              initialBuyersLoaded = true;
-              state.buyers = cloudBuyers;
-            }
-            state.cloudConnected = true;
-
-            if (dataChanged) {
-              saveState();
-              const activeTag = document.activeElement?.tagName;
-              const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
-              if (!isTyping) {
-                render();
-              }
-            }
-          } catch (err) {
-            state.cloudConnected = false;
-            console.warn('syncFromRealtimeDb:', err);
-          }
-        }
-
-        function startCloudSync() {
-          if (window._cloudSyncStarted) return;
-          window._cloudSyncStarted = true;
-          loadSharedRaffleIfNeeded();
-          syncFromRealtimeDb();
-          setInterval(syncFromRealtimeDb, 4000);
-        }
-
-        startCloudSync();
-
-        onAuthStateChanged(fbAuth, async (user) => {
-          if (!user) {
-            try {
-              await signInAnonymously(fbAuth);
-            } catch (e) {
-              console.warn('No se pudo iniciar sesión anónima:', e);
-            }
-            return;
-          }
-          startCloudSync();
-          if (!user.isAnonymous && typeof window.applyAuthenticatedUser === 'function') {
-            window.applyAuthenticatedUser({
-              uid: user.uid,
-              name: user.displayName || user.email?.split('@')[0] || 'Usuario',
-              email: user.email || '',
-              photoURL: user.photoURL || null,
-              provider: user.providerData?.[0]?.providerId || 'email'
             });
           }
-        });
+
+          knownBuyerIds = new Set(nextBuyers.map(b => b.id));
+          initialBuyersLoaded = true;
+          state.buyers = nextBuyers;
+          state.cloudConnected = true;
+
+          if (dataChanged) {
+            lastCloudHash = combinedHash;
+            saveState();
+            const activeTag = document.activeElement?.tagName;
+            const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+            if (!isTyping) {
+              render();
+            }
+          }
+        } catch (err) {
+          state.cloudConnected = false;
+          console.warn('syncFromRealtimeDb:', err);
+        } finally {
+          isSyncing = false;
+        }
       }
+
+      function startCloudSync() {
+        if (window._cloudSyncStarted) return;
+        window._cloudSyncStarted = true;
+        loadSharedRaffleIfNeeded();
+        syncFromRealtimeDb();
+        setInterval(syncFromRealtimeDb, 4000);
+      }
+
+      startCloudSync();
+
+      onAuthStateChanged(fbAuth, async (user) => {
+        if (!user) {
+          try {
+            await signInAnonymously(fbAuth);
+          } catch (e) {
+            console.warn('No se pudo iniciar sesión anónima:', e);
+          }
+          return;
+        }
+        startCloudSync();
+        if (!user.isAnonymous && typeof window.applyAuthenticatedUser === 'function') {
+          window.applyAuthenticatedUser({
+            uid: user.uid,
+            name: user.displayName || user.email?.split('@')[0] || 'Usuario',
+            email: user.email || '',
+            photoURL: user.photoURL || null,
+            provider: user.providerData?.[0]?.providerId || 'email'
+          });
+        }
+      });
     } catch (err) {
-      console.warn('Auth real en espera de configuración de Firebase:', err);
+      console.warn('Error inicializando Firebase:', err);
     }
   </script>
 
@@ -570,9 +526,10 @@
 
     const DEFAULT_STATE = {
       isAuthenticated: false,
+      isPublicShare: false,
       authTab: 'login',
       currentView: 'dashboard',
-      user: { uid: null, name: 'damian Veronese', email: 'damian@colibri.com', alias: 'colibri.suerte.mp', phone: '' },
+      user: { uid: null, name: 'damian Veronese', email: 'damian@colibri.com', alias: '', phone: '', province: '', city: '', street: '' },
       selectedRaffleId: null,
       raffleSearch: '',
       raffleFilter: 'todas',
@@ -583,23 +540,34 @@
       lastReservationNotice: null,
       storeSelectedNumbers: [],
       storeMode: 'buyer',
-      showLivePip: false,
-      livePipFullscreen: false,
       raffles: [],
       buyers: [],
       activities: []
     };
 
-    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let state = {
+      ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+      user: { ...DEFAULT_STATE.user }
+    };
+
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) state = { ...state, ...JSON.parse(saved) };
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state = {
+          ...state,
+          ...parsed,
+          user: { ...state.user, ...(parsed.user || {}) },
+          raffles: Array.isArray(parsed.raffles) ? parsed.raffles : [],
+          buyers: Array.isArray(parsed.buyers) ? parsed.buyers : [],
+          activities: Array.isArray(parsed.activities) ? parsed.activities : [],
+          storeSelectedNumbers: Array.isArray(parsed.storeSelectedNumbers) ? parsed.storeSelectedNumbers : []
+        };
+      }
     } catch (e) {}
 
-    const drawState = { isRunning: false, spinningNumber: null, lastWinner: null, testWinner: null };
     let toastTimer = null;
-    let exitBackPressCount = 0;
-    let exitBackTimer = null;
+    let _audioCtx = null;
 
     function saveState() {
       try {
@@ -607,12 +575,30 @@
       } catch (e) {}
     }
 
+    function copyToClipboard(text) {
+      const tmp = document.createElement('textarea');
+      tmp.value = text;
+      tmp.setAttribute('readonly', '');
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.appendChild(tmp);
+      tmp.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      tmp.remove();
+    }
+
     function showToast(msg, type = 'info') {
       const box = document.getElementById('toast-container');
       if (!box) return;
       box.innerHTML = '';
       clearTimeout(toastTimer);
-      const colors = type === 'success' ? 'bg-emerald-600 text-white' : type === 'error' ? 'bg-red-600 text-white' : 'bg-slate-900 text-white';
+      const colors = type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : type === 'error'
+          ? 'bg-red-600 text-white'
+          : 'bg-slate-900 text-white';
       const el = document.createElement('div');
       el.className = `px-3.5 py-2 rounded-full shadow-lg text-xs font-semibold text-center ${colors} pointer-events-auto`;
       el.textContent = msg;
@@ -625,6 +611,504 @@
       if (state.activities.length > 30) state.activities.pop();
     }
 
+    function unlockAudioAndNotifications() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!_audioCtx) _audioCtx = new AudioCtx();
+          if (_audioCtx.state === 'suspended') _audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
+
+      if (state.isAuthenticated && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+    }
+
+    document.addEventListener('pointerdown', unlockAudioAndNotifications, { once: true });
+
+    function playCashRegisterSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = _audioCtx || new AudioCtx();
+        _audioCtx = ctx;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+        const now = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(1046.5, now);
+        osc1.frequency.exponentialRampToValueAtTime(1567.98, now + 0.08);
+        gain1.gain.setValueAtTime(0.001, now);
+        gain1.gain.linearRampToValueAtTime(0.28, now + 0.015);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.2);
+
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(2093.0, now + 0.09);
+        gain2.gain.setValueAtTime(0.001, now + 0.09);
+        gain2.gain.linearRampToValueAtTime(0.32, now + 0.11);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.09);
+        osc2.stop(now + 0.75);
+      } catch (e) {}
+    }
+
+    function notifyNewReservation(notice) {
+      playCashRegisterSound();
+      if (navigator.vibrate) {
+        try { navigator.vibrate([120, 60, 120]); } catch (e) {}
+      }
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('¡Nueva reserva en Colibrí!', {
+            body: notice,
+            icon: './icon-192.png',
+            badge: './icon-192.png',
+            tag: 'colibri-nueva-reserva'
+          });
+        } catch (e) {}
+      }
+    }
+
+    window.notifyNewReservation = notifyNewReservation;
+
+    // =========================================================================
+    // 3. TUTORIAL INTERACTIVO Y MODALES
+    // =========================================================================
+    const TUTORIAL_KEY = 'colibri_tutorial_done_v1';
+    let tutorialStep = 0;
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      if (root) root.innerHTML = '';
+    }
+
+    function getTutorialSteps() {
+      const isPublic = state.isPublicShare && !state.isAuthenticated;
+      if (isPublic) {
+        return [
+          {
+            badge: 'Paso 1 de 3',
+            icon: 'ticket',
+            title: '¡Elegí tus números!',
+            text: 'Tocá los círculos blancos disponibles para seleccionar los números con los que querés participar.'
+          },
+          {
+            badge: 'Paso 2 de 3',
+            icon: 'pesos',
+            title: 'Reservá y copiá el alias',
+            text: 'Completá tu nombre y WhatsApp. Al confirmar, se copia el alias del organizador para que transfieras fácilmente.'
+          },
+          {
+            badge: 'Paso 3 de 3',
+            icon: 'trophy',
+            title: 'Seguí el sorteo',
+            text: 'Cuando el organizador confirme tu pago, tu número quedará en verde. ¡Mucha suerte!'
+          }
+        ];
+      }
+      return [
+        {
+          badge: 'Paso 1 de 4',
+          icon: 'ticket',
+          title: 'Creá tu primera rifa',
+          text: 'Entrá a "Rifas" y tocá "+ Crear Rifa" para cargar título, precio, cantidad de números, premios y tu alias.'
+        },
+        {
+          badge: 'Paso 2 de 4',
+          icon: 'compartir',
+          title: 'Compartí la Tienda Pública',
+          text: 'Desde "Tienda", copiá el enlace y enviarlo por WhatsApp. Los participantes reservan sin crear cuenta.'
+        },
+        {
+          badge: 'Paso 3 de 4',
+          icon: 'redes',
+          title: 'Controlá reservas y pagos',
+          text: 'Las nuevas reservas aparecen en "Pagos". Validá el pago cuando recibas la transferencia.'
+        },
+        {
+          badge: 'Paso 4 de 4',
+          icon: 'dado',
+          title: 'Realizá el sorteo',
+          text: 'En "Sorteo" podés sortear cada premio entre los números pagados y ver los ganadores.'
+        }
+      ];
+    }
+
+    function renderTutorialModal() {
+      const steps = getTutorialSteps();
+      const s = steps[tutorialStep] || steps[0];
+      const isLast = tutorialStep === steps.length - 1;
+      const root = document.getElementById('modal-root');
+      if (!root) return;
+
+      root.innerHTML = `
+        <div class="fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="card-modern w-full max-w-md p-6 bg-white">
+            <div class="flex items-center justify-between gap-2 mb-4 pt-1">
+              <span class="px-2.5 py-1 rounded-full bg-[#e8ecff] text-[#0212b5] text-[11px] font-extrabold">${s.badge}</span>
+              <button type="button" onclick="finishTutorial()" class="text-xs font-bold text-slate-400 hover:text-slate-700">Saltar</button>
+            </div>
+
+            <div class="flex flex-col items-center text-center py-2">
+              <div class="w-16 h-16 rounded-2xl bg-[#f8faff] border border-[#c7d2fe] flex items-center justify-center mb-3">
+                ${SVG_ICONS[s.icon] ? SVG_ICONS[s.icon]('w-9 h-9') : SVG_ICONS.logo('w-9 h-9')}
+              </div>
+              <h2 class="text-xl font-black text-slate-900">${s.title}</h2>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">${s.text}</p>
+            </div>
+
+            <div class="flex items-center justify-center gap-1.5 my-4">
+              ${steps.map((_, i) => `
+                <span class="h-2 rounded-full transition-all ${i === tutorialStep ? 'w-6 bg-[#0212b5]' : 'w-2 bg-slate-200'}"></span>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2">
+              <button
+                type="button"
+                onclick="tutorialPrev()"
+                ${tutorialStep === 0 ? 'disabled' : ''}
+                class="btn btn-outline px-4 py-2 text-xs"
+              >
+                Anterior
+              </button>
+              <button
+                type="button"
+                onclick="${isLast ? 'finishTutorial()' : 'tutorialNext()'}"
+                class="btn btn-primary px-5 py-2 text-xs font-extrabold"
+              >
+                ${isLast ? '¡Empezar!' : 'Siguiente →'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function maybeShowTutorial() {
+      try {
+        if (localStorage.getItem(TUTORIAL_KEY) === '1') return;
+      } catch (e) {
+        return;
+      }
+      const root = document.getElementById('modal-root');
+      if (!root || root.innerHTML.trim() !== '') return;
+      tutorialStep = 0;
+      renderTutorialModal();
+    }
+
+    function tutorialNext() {
+      const steps = getTutorialSteps();
+      if (tutorialStep < steps.length - 1) {
+        tutorialStep++;
+        renderTutorialModal();
+      } else {
+        finishTutorial();
+      }
+    }
+
+    function tutorialPrev() {
+      if (tutorialStep > 0) {
+        tutorialStep--;
+        renderTutorialModal();
+      }
+    }
+
+    function finishTutorial() {
+      try {
+        localStorage.setItem(TUTORIAL_KEY, '1');
+      } catch (e) {}
+      closeModal();
+
+      if (state.isAuthenticated && !state.isPublicShare) {
+        openProfileModal();
+        showToast('Completá tus datos personales para continuar', 'info');
+      }
+    }
+
+    function openProfileModal() {
+      const u = state.user || {};
+      const root = document.getElementById('modal-root');
+      if (!root) return;
+      root.innerHTML = `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onsubmit="saveProfileModal(event)" class="card-modern w-full max-w-md p-6 bg-white max-h-[90vh] overflow-y-auto space-y-3">
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-lg font-black text-slate-900">Mi Perfil</h2>
+              <button type="button" onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              ${u.photoURL
+                ? `<img src="${u.photoURL}" alt="" class="w-11 h-11 rounded-full object-cover" />`
+                : `<span class="w-11 h-11 rounded-full bg-[#e8ecff] text-[#0212b5] font-black inline-flex items-center justify-center text-lg">${(u.name || 'U').trim().charAt(0).toUpperCase()}</span>`
+              }
+              <div class="min-w-0">
+                <div class="font-extrabold text-sm text-slate-900 truncate">${u.name || 'Usuario'}</div>
+                <div class="text-xs text-slate-500 truncate">${u.email || ''}</div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nombre completo <span class="text-red-500">*</span></label>
+              <input id="prof-name" type="text" class="input-modern" value="${u.name || ''}" required />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Alias por defecto <span class="text-red-500">*</span></label>
+              <input id="prof-alias" type="text" class="input-modern" value="${u.alias || ''}" required />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Teléfono / WhatsApp <span class="text-red-500">*</span></label>
+              <input id="prof-phone" type="tel" class="input-modern" value="${u.phone || ''}" required />
+            </div>
+            <div class="pt-2 border-t border-slate-200 space-y-2.5">
+              <div class="text-xs font-extrabold text-slate-700">Dirección</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Provincia</label>
+                  <input id="prof-province" type="text" class="input-modern" value="${u.province || ''}" placeholder="Ej: Chaco" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Ciudad</label>
+                  <input id="prof-city" type="text" class="input-modern" value="${u.city || ''}" placeholder="Ej: General San Martín" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Calle / Dirección</label>
+                <input id="prof-street" type="text" class="input-modern" value="${u.street || ''}" placeholder="Ej: Av. San Martín 123" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2">
+              <button type="button" onclick="closeModal(); logout();" class="btn btn-outline px-3 py-2 text-xs text-red-600 border-red-200 hover:bg-red-50">Cerrar sesión</button>
+              <div class="flex gap-2">
+                <button type="button" onclick="closeModal()" class="btn btn-outline px-4 py-2 text-xs">Cancelar</button>
+                <button type="submit" class="btn btn-primary px-4 py-2 text-xs">Guardar perfil</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function saveProfileModal(e) {
+      e.preventDefault();
+      const name = document.getElementById('prof-name').value.trim();
+      const alias = document.getElementById('prof-alias').value.trim();
+      const phone = document.getElementById('prof-phone').value.trim();
+
+      if (!name || !alias || !phone) {
+        return showToast('Completá nombre completo, alias y teléfono / WhatsApp', 'error');
+      }
+
+      state.user.name = name;
+      state.user.alias = alias;
+      state.user.phone = phone;
+      state.user.province = document.getElementById('prof-province').value.trim();
+      state.user.city = document.getElementById('prof-city').value.trim();
+      state.user.street = document.getElementById('prof-street').value.trim();
+      saveState();
+      closeModal();
+      showToast('Perfil actualizado', 'success');
+      render();
+    }
+
+    function openRaffleModal(raffleId = null) {
+      const existing = raffleId ? state.raffles.find(r => r.id === raffleId) : null;
+      const prizesText = Array.isArray(existing?.prizes) && existing.prizes.length
+        ? existing.prizes.join('\n')
+        : '1° Premio Principal';
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onsubmit="saveRaffleModal(event, '${existing ? existing.id : ''}')" class="card-modern w-full max-w-lg p-6 bg-white max-h-[90vh] overflow-y-auto space-y-3">
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-lg font-black text-slate-900">${existing ? 'Editar Rifa' : 'Crear Nueva Rifa'}</h2>
+              <button type="button" onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Título de la rifa <span class="text-red-500">*</span></label>
+              <input id="rf-title" type="text" class="input-modern" value="${existing?.title || ''}" placeholder="Ej: Gran Sorteo Familiar" required />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Precio por número ($) <span class="text-red-500">*</span></label>
+                <input id="rf-price" type="number" min="1" step="any" class="input-modern" value="${existing?.price ?? 1000}" required />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Cantidad de números <span class="text-red-500">*</span></label>
+                <input id="rf-total" type="number" min="2" max="1000" class="input-modern" value="${existing?.totalNumbers ?? 100}" required />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Alias de cobro</label>
+                <input id="rf-alias" type="text" class="input-modern" value="${existing?.alias || state.user?.alias || ''}" placeholder="Ej: colibri.sorteos.mp" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Titular de la cuenta</label>
+                <input id="rf-holder" type="text" class="input-modern" value="${existing?.holderName || state.user?.name || ''}" placeholder="Nombre del titular" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">URL de imagen de portada (opcional)</label>
+              <input id="rf-cover" type="url" class="input-modern" value="${existing?.coverImage || ''}" placeholder="https://..." />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Premios (uno por línea, del 1° al último)</label>
+              <textarea id="rf-prizes" rows="3" class="input-modern" placeholder="1° Bicicleta\n2° Freidora de aire">${prizesText}</textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="btn btn-outline px-4 py-2 text-xs">Cancelar</button>
+              <button type="submit" class="btn btn-primary px-5 py-2 text-xs font-extrabold">${existing ? 'Guardar cambios' : 'Publicar rifa'}</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    async function saveRaffleModal(e, existingId) {
+      e.preventDefault();
+      const title = document.getElementById('rf-title').value.trim();
+      const price = Math.max(1, Number(document.getElementById('rf-price').value) || 0);
+      const totalNumbers = Math.min(1000, Math.max(2, parseInt(document.getElementById('rf-total').value, 10) || 100));
+      const alias = document.getElementById('rf-alias').value.trim();
+      const holderName = document.getElementById('rf-holder').value.trim();
+      const coverImage = document.getElementById('rf-cover').value.trim();
+      const prizes = document.getElementById('rf-prizes').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (!title) return showToast('Ingresá un título para la rifa', 'error');
+
+      const ownerId = getCurrentOwnerId();
+      const existing = existingId ? state.raffles.find(r => r.id === existingId) : null;
+
+      const raffleObj = {
+        id: existing ? existing.id : 'rf-' + Date.now(),
+        ownerId: existing?.ownerId || ownerId,
+        title,
+        price,
+        totalNumbers,
+        alias,
+        holderName,
+        coverImage,
+        coverPosition: existing?.coverPosition || '50% 50%',
+        prizes: prizes.length ? prizes : ['1° Premio Principal'],
+        winners: existing?.winners || [],
+        status: existing?.status || 'activa',
+        createdAt: existing?.createdAt || Date.now()
+      };
+
+      const idx = state.raffles.findIndex(r => r.id === raffleObj.id);
+      if (idx === -1) state.raffles.unshift(raffleObj);
+      else state.raffles[idx] = raffleObj;
+
+      state.selectedRaffleId = raffleObj.id;
+      saveState();
+
+      if (window._fbDb?.saveRaffle) {
+        await window._fbDb.saveRaffle(raffleObj);
+      }
+
+      addActivity(existing ? `Rifa editada: "${title}"` : `Nueva rifa creada: "${title}"`);
+      saveState();
+      closeModal();
+      showToast(existing ? 'Rifa actualizada' : 'Rifa publicada', 'success');
+      render();
+    }
+
+    function openSalesSheetModal() {
+      const myRaffles = getVisibleRaffles();
+      const myRaffleIds = new Set(myRaffles.map(r => r.id));
+      const paidRecords = [];
+
+      state.buyers
+        .filter(b => myRaffleIds.has(b.raffleId) && b.status === 'pagado')
+        .forEach(b => {
+          const rf = myRaffles.find(r => r.id === b.raffleId);
+          paidRecords.push({
+            id: b.id,
+            name: (b.name || 'Sin nombre').trim(),
+            phone: (b.phone || 'Sin teléfono').trim(),
+            raffleTitle: rf ? rf.title : 'Sorteo',
+            numbers: b.numbers || [],
+            amount: (b.numbers || []).length * (rf ? rf.price : 0)
+          });
+        });
+
+      paidRecords.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+      const totalAmount = paidRecords.reduce((s, r) => s + r.amount, 0);
+
+      window._copySalesSheet = () => {
+        const lines = paidRecords.map((r, i) => `${i + 1}. ${r.name} — ${r.phone} (${r.raffleTitle}: ${r.numbers.map(n => String(n).padStart(2, '0')).join(', ')})`);
+        copyToClipboard(lines.join('\n') || 'Sin ventas pagadas registradas.');
+        showToast('Planilla A–Z copiada', 'success');
+      };
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="card-modern w-full max-w-2xl p-6 bg-white max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-lg font-black text-slate-900">Planilla de Ventas Totales (A–Z)</h2>
+                <p class="text-xs text-slate-500">Listado alfabético de compradores que pagaron · Total: <strong class="text-[#0212b5]">$${totalAmount.toLocaleString('es-AR')}</strong></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="window._copySalesSheet()" class="btn btn-soft px-3 py-1.5 text-xs">Copiar lista</button>
+                <button type="button" onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
+              </div>
+            </div>
+            <div class="overflow-y-auto border border-slate-200 rounded-xl flex-1">
+              ${paidRecords.length ? `
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead class="bg-slate-50 border-b border-slate-200 sticky top-0">
+                    <tr>
+                      <th class="py-2.5 px-3 font-extrabold text-slate-600 w-10">#</th>
+                      <th class="py-2.5 px-3 font-extrabold text-slate-600">Nombre (A–Z)</th>
+                      <th class="py-2.5 px-3 font-extrabold text-slate-600">Teléfono</th>
+                      <th class="py-2.5 px-3 font-extrabold text-slate-600 hidden sm:table-cell">Sorteo</th>
+                      <th class="py-2.5 px-3 font-extrabold text-slate-600 text-right">Monto</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${paidRecords.map((r, idx) => `
+                      <tr class="hover:bg-slate-50/70">
+                        <td class="py-2.5 px-3 text-slate-400 font-bold">${idx + 1}</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-900">${r.name}</td>
+                        <td class="py-2.5 px-3 text-slate-600 font-semibold">${r.phone}</td>
+                        <td class="py-2.5 px-3 text-slate-500 hidden sm:table-cell">${r.raffleTitle}</td>
+                        <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700">$${r.amount.toLocaleString('es-AR')}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              ` : `<div class="p-8 text-center text-sm text-slate-500">Todavía no hay números pagados para generar la planilla.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. NAVEGACIÓN, AUTH Y HELPERS DE DATOS
+    // =========================================================================
     function navigate(view, fromPopState = false) {
       if (!fromPopState && view !== state.currentView) {
         try {
@@ -636,41 +1120,11 @@
       render();
     }
 
-    window.addEventListener('popstate', (e) => {
-      const modalRoot = document.getElementById('modal-root');
-      if (modalRoot && modalRoot.innerHTML.trim() !== '') {
-        closeModal();
-        try { window.history.pushState({ view: state.currentView || 'dashboard', guard: true }, '', `#${state.currentView || 'dashboard'}`); } catch (err) {}
-        return;
+    window.addEventListener('popstate', (ev) => {
+      const targetView = ev.state?.view || (window.location.hash || '').replace('#', '');
+      if (['dashboard', 'raffles', 'buyers', 'store', 'draw'].includes(targetView)) {
+        navigate(targetView, true);
       }
-
-      if (!state.isAuthenticated) return;
-
-      if (e.state && e.state.view && e.state.view !== state.currentView) {
-        exitBackPressCount = 0;
-        clearTimeout(exitBackTimer);
-        navigate(e.state.view, true);
-        return;
-      }
-
-      if (state.currentView !== 'dashboard') {
-        exitBackPressCount = 0;
-        clearTimeout(exitBackTimer);
-        navigate('dashboard', true);
-        try { window.history.pushState({ view: 'dashboard', guard: true }, '', `#${state.currentView || 'dashboard'}`); } catch (err) {}
-        return;
-      }
-
-      exitBackPressCount++;
-      clearTimeout(exitBackTimer);
-      if (exitBackPressCount >= 2) {
-        exitBackPressCount = 0;
-        window.history.back();
-        return;
-      }
-      showToast('¿Deseás salir de la página? Tocá atrás otra vez', 'info');
-      try { window.history.pushState({ view: 'dashboard', guard: true }, '', '#dashboard'); } catch (err) {}
-      exitBackTimer = setTimeout(() => { exitBackPressCount = 0; }, 2500);
     });
 
     function getCurrentOwnerId() {
@@ -681,9 +1135,6 @@
     function selectRaffle(id) {
       state.selectedRaffleId = id;
       state.storeSelectedNumbers = [];
-      drawState.spinningNumber = null;
-      drawState.lastWinner = null;
-      drawState.testWinner = null;
       saveState();
       render();
     }
@@ -705,7 +1156,7 @@
       state.buyers
         .filter(b => b.raffleId === raffleId && b.status === 'pagado')
         .forEach(b => {
-          b.numbers.forEach(num => entries.push({ number: num, buyerName: b.name, phone: b.phone }));
+          (b.numbers || []).forEach(num => entries.push({ number: num, buyerName: b.name, phone: b.phone }));
         });
       return entries;
     }
@@ -720,42 +1171,6 @@
         }
       }
       return null;
-    }
-
-    function formatCountdown(targetMs) {
-      const diff = Math.max(0, targetMs - Date.now());
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    function getEmbedUrl(rawUrl) {
-      const url = (rawUrl || '').trim();
-      if (!url) return '';
-      try {
-        const u = new URL(url);
-        if (u.hostname.includes('youtube.com')) {
-          const v = u.searchParams.get('v');
-          if (v) return `https://www.youtube.com/embed/${v}?autoplay=1`;
-          if (u.pathname.includes('/live/')) {
-            const id = u.pathname.split('/live/')[1]?.split('/')[0];
-            if (id) return `https://www.youtube.com/embed/${id}?autoplay=1`;
-          }
-        }
-        if (u.hostname.includes('youtu.be')) {
-          const id = u.pathname.replace('/', '').split('/')[0];
-          if (id) return `https://www.youtube.com/embed/${id}?autoplay=1`;
-        }
-        if (u.hostname.includes('twitch.tv')) {
-          const ch = u.pathname.replace('/', '').split('/')[0];
-          if (ch) return `https://player.twitch.tv/?channel=${encodeURIComponent(ch)}&parent=${window.location.hostname || 'localhost'}`;
-        }
-        if (u.hostname.includes('facebook.com')) {
-          return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false`;
-        }
-      } catch (e) {}
-      return '';
     }
 
     window.applyAuthenticatedUser = function(u) {
@@ -922,85 +1337,9 @@
       `;
     }
 
-    function openSalesSheetModal() {
-      const myRaffles = getVisibleRaffles();
-      const myRaffleIds = new Set(myRaffles.map(r => r.id));
-      const paidRecords = [];
-
-      state.buyers
-        .filter(b => myRaffleIds.has(b.raffleId) && b.status === 'pagado')
-        .forEach(b => {
-          const rf = myRaffles.find(r => r.id === b.raffleId);
-          paidRecords.push({
-            id: b.id,
-            name: (b.name || 'Sin nombre').trim(),
-            phone: (b.phone || 'Sin teléfono').trim(),
-            raffleTitle: rf ? rf.title : 'Sorteo',
-            numbers: b.numbers || [],
-            amount: (b.numbers || []).length * (rf ? rf.price : 0)
-          });
-        });
-
-      paidRecords.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
-      const totalAmount = paidRecords.reduce((s, r) => s + r.amount, 0);
-
-      const copySheet = () => {
-        const lines = paidRecords.map((r, i) => `${i + 1}. ${r.name} — ${r.phone} (${r.raffleTitle}: ${r.numbers.map(n => String(n).padStart(2, '0')).join(', ')})`);
-        const tmp = document.createElement('textarea');
-        tmp.value = lines.join('\n') || 'Sin ventas pagadas registradas.';
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand('copy');
-        tmp.remove();
-        showToast('Planilla A–Z copiada', 'success');
-      };
-      window._copySalesSheet = copySheet;
-
-      document.getElementById('modal-root').innerHTML = `
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div class="card-modern w-full max-w-2xl p-6 bg-white max-h-[88vh] flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div>
-                <h2 class="text-lg font-black text-slate-900">Planilla de Ventas Totales (A–Z)</h2>
-                <p class="text-xs text-slate-500">Listado alfabético de compradores que pagaron · Total: <strong class="text-[#0212b5]">$${totalAmount.toLocaleString('es-AR')}</strong></p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="window._copySalesSheet()" class="btn btn-soft px-3 py-1.5 text-xs">Copiar lista</button>
-                <button type="button" onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
-              </div>
-            </div>
-
-            <div class="overflow-y-auto border border-slate-200 rounded-xl flex-1">
-              ${paidRecords.length ? `
-                <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                  <thead class="bg-slate-50 border-b border-slate-200 sticky top-0">
-                    <tr>
-                      <th class="py-2.5 px-3 font-extrabold text-slate-600 w-10">#</th>
-                      <th class="py-2.5 px-3 font-extrabold text-slate-600">Nombre (A–Z)</th>
-                      <th class="py-2.5 px-3 font-extrabold text-slate-600">Teléfono</th>
-                      <th class="py-2.5 px-3 font-extrabold text-slate-600 hidden sm:table-cell">Sorteo</th>
-                      <th class="py-2.5 px-3 font-extrabold text-slate-600 text-right">Monto</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100">
-                    ${paidRecords.map((r, idx) => `
-                      <tr class="hover:bg-slate-50/70">
-                        <td class="py-2.5 px-3 text-slate-400 font-bold">${idx + 1}</td>
-                        <td class="py-2.5 px-3 font-bold text-slate-900">${r.name}</td>
-                        <td class="py-2.5 px-3 text-slate-600 font-semibold">${r.phone}</td>
-                        <td class="py-2.5 px-3 text-slate-500 hidden sm:table-cell">${r.raffleTitle}</td>
-                        <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700">$${r.amount.toLocaleString('es-AR')}</td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              ` : `<div class="p-8 text-center text-sm text-slate-500">Todavía no hay números pagados para generar la planilla.</div>`}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
+    // =========================================================================
+    // 5. VISTAS PRINCIPALES
+    // =========================================================================
     function renderDashboardView() {
       const myRaffles = getVisibleRaffles();
       const myRaffleIds = new Set(myRaffles.map(r => r.id));
@@ -1008,10 +1347,10 @@
       const activeCount = myRaffles.filter(r => r.status === 'activa').length;
       const buyersCount = myBuyers.length;
       const paidEntries = myBuyers.filter(b => b.status === 'pagado');
-      const totalSold = paidEntries.reduce((s, b) => s + b.numbers.length, 0);
+      const totalSold = paidEntries.reduce((s, b) => s + (b.numbers || []).length, 0);
       const totalMoney = paidEntries.reduce((s, b) => {
         const rf = myRaffles.find(r => r.id === b.raffleId);
-        return s + (rf ? rf.price * b.numbers.length : 0);
+        return s + (rf ? (Number(rf.price) || 0) * (b.numbers || []).length : 0);
       }, 0);
 
       const stats = [
@@ -1036,7 +1375,7 @@
         <div class="card-modern p-5">
           <div class="flex items-center justify-between mb-3">
             <h2 class="font-extrabold text-slate-900">Actividad Reciente</h2>
-            <button onclick="navigate('buyers')" class="text-xs font-bold text-[#0212b5] hover:underline">Ver todos →</button>
+            <button type="button" onclick="navigate('buyers')" class="text-xs font-bold text-[#0212b5] hover:underline">Ver todos →</button>
           </div>
           <div class="space-y-2">
             ${state.activities.length ? state.activities.slice(0, 6).map(a => `
@@ -1064,29 +1403,28 @@
     }
 
     function renderRafflesView() {
-      const q = state.raffleSearch.toLowerCase();
+      const q = (state.raffleSearch || '').toLowerCase();
       const filtered = getVisibleRaffles().filter(r => {
-        const matchText = r.title.toLowerCase().includes(q);
+        const matchText = (r.title || '').toLowerCase().includes(q);
         const matchStatus = state.raffleFilter === 'todas' || r.status === state.raffleFilter;
         return matchText && matchStatus;
       });
-
       return `
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-3">Mis Rifas</h2>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div class="flex gap-1.5">
             ${['todas', 'activa', 'sorteada'].map(f => `
-              <button onclick="state.raffleFilter='${f}'; render();" class="px-3 py-1 rounded-full text-xs font-bold ${state.raffleFilter === f ? 'bg-[#0212b5] text-white' : 'bg-white border border-slate-200 text-slate-600'}">${f[0].toUpperCase() + f.slice(1)}</button>
+              <button type="button" onclick="state.raffleFilter='${f}'; render();" class="px-3 py-1 rounded-full text-xs font-bold ${state.raffleFilter === f ? 'bg-[#0212b5] text-white' : 'bg-white border border-slate-200 text-slate-600'}">${f[0].toUpperCase() + f.slice(1)}</button>
             `).join('')}
           </div>
-          <div class="flex gap-2">
-            <button onclick="openRaffleModal()" class="btn btn-primary px-3 py-1.5 text-xs">+ Crear Rifa</button>
-          </div>
+          <button type="button" onclick="openRaffleModal();" class="btn btn-primary px-3 py-1.5 text-xs">+ Crear Rifa</button>
         </div>
         <div class="space-y-3">
           ${filtered.map(r => {
             const paid = getPaidEntries(r.id).length;
-            const pct = Math.min(100, Math.round((paid / r.totalNumbers) * 100));
-            const money = paid * r.price;
+            const total = r.totalNumbers || 100;
+            const pct = Math.min(100, Math.round((paid / total) * 100));
+            const money = paid * (Number(r.price) || 0);
             const isSelected = r.id === state.selectedRaffleId;
             return `
               <div class="card-modern p-4 ${r.status === 'sorteada' ? 'bg-red-50 border-red-200' : (isSelected ? 'border-[#0212b5] ring-2 ring-[#0212b5]/10' : '')}">
@@ -1100,19 +1438,18 @@
                       ${isSelected ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#e8ecff] text-[#0212b5]">Seleccionada</span>` : ''}
                     </div>
                     <div class="mt-2 flex items-center gap-3 text-xs font-semibold text-slate-600">
-                      <span>${paid} / ${r.totalNumbers}</span>
+                      <span>${paid} / ${total}</span>
                       <div class="flex-1 max-w-[160px] h-2 bg-slate-200 rounded-full overflow-hidden">
                         <div class="h-full ${r.status === 'sorteada' ? 'bg-red-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
                       </div>
                       <span>${pct}%</span>
                       <span class="text-[#0212b5] font-bold">$${money.toLocaleString('es-AR')}</span>
                     </div>
-                    ${r.status === 'sorteada' && r.deleteAt ? `<div class="mt-1.5 text-xs font-bold text-red-600">Se borra en <span class="countdown-delete" data-delete-at="${r.deleteAt}">${formatCountdown(r.deleteAt)}</span></div>` : ''}
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <button onclick="selectRaffle('${r.id}'); navigate('store');" class="btn btn-soft px-3 py-1.5 text-xs">Tienda</button>
-                    <button onclick="openRaffleModal('${r.id}')" class="btn-icon w-9 h-9" title="Editar">${SVG_ICONS.ajustes('w-4 h-4')}</button>
-                    <button onclick="deleteRaffle('${r.id}')" class="btn-icon w-9 h-9" title="Eliminar">${SVG_ICONS.cerrar('w-4 h-4')}</button>
+                    <button type="button" onclick="selectRaffle('${r.id}'); navigate('store');" class="btn btn-soft px-3 py-1.5 text-xs">Tienda</button>
+                    <button type="button" onclick="openRaffleModal('${r.id}')" class="btn-icon w-9 h-9" title="Editar">${SVG_ICONS.ajustes('w-4 h-4')}</button>
+                    <button type="button" onclick="deleteRaffle('${r.id}')" class="btn-icon w-9 h-9" title="Eliminar">${SVG_ICONS.cerrar('w-4 h-4')}</button>
                   </div>
                 </div>
               </div>
@@ -1122,202 +1459,71 @@
       `;
     }
 
-    function approveBuyer(id) {
-      const b = state.buyers.find(x => x.id === id);
-      if (!b) return;
-      document.getElementById('modal-root').innerHTML = `
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div class="card-modern w-full max-w-sm p-6 bg-white">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-lg font-extrabold text-slate-900">Confirmar validación</h2>
-              <button type="button" onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
-            </div>
-            <p class="text-sm text-slate-600 mb-5">
-              ¿Seguro que querés validar el pago de <strong>${b.name}</strong> (${b.numbers.map(n => String(n).padStart(2, '0')).join(', ')})?
-            </p>
-            <div class="flex justify-end gap-2">
-              <button type="button" onclick="closeModal()" class="btn btn-outline px-4 py-2 text-xs">Cancelar</button>
-              <button type="button" onclick="confirmApproveBuyer('${b.id}')" class="btn px-4 py-2 text-xs bg-emerald-600 hover:bg-emerald-700 text-white">Validar pago</button>
-            </div>
+    function renderBuyersView() {
+      const myRaffles = getVisibleRaffles();
+      const myRaffleIds = new Set(myRaffles.map(r => r.id));
+      const myBuyers = state.buyers.filter(b => myRaffleIds.has(b.raffleId));
+      const pendingCount = myBuyers.filter(b => b.status === 'reservado').length;
+      const paidCount = myBuyers.filter(b => b.status === 'pagado').length;
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Compradores y Pagos</h2>
+            <p class="text-xs text-slate-500">Pendientes: <strong class="text-amber-600">${pendingCount}</strong> · Pagados: <strong class="text-emerald-600">${paidCount}</strong></p>
           </div>
+          <button type="button" onclick="state.newReservationsCount=0; saveState(); render();" class="btn btn-soft px-3 py-1.5 text-xs">Limpiar aviso</button>
+        </div>
+        <div class="space-y-3">
+          ${myBuyers.length ? myBuyers.map(b => {
+            const rf = myRaffles.find(r => r.id === b.raffleId);
+            const isPaid = b.status === 'pagado';
+            return `
+              <div class="card-modern p-4 flex flex-wrap items-center justify-between gap-3 ${isPaid ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'}">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-extrabold text-slate-900">${b.name || 'Sin nombre'}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isPaid ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">${isPaid ? 'Pagado' : 'Reservado'}</span>
+                  </div>
+                  <div class="text-xs text-slate-600 mt-0.5">${b.phone || 'Sin teléfono'} · <strong>${rf ? rf.title : 'Rifa'}</strong></div>
+                  <div class="flex flex-wrap gap-1 mt-2">
+                    ${(b.numbers || []).map(n => `<span class="px-2 py-0.5 rounded-full bg-white border border-[#c7d2fe] text-[#0212b5] text-xs font-black">${String(n).padStart(2, '0')}</span>`).join('')}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${!isPaid ? `<button type="button" onclick="approveBuyer('${b.id}')" class="btn btn-primary px-3 py-1.5 text-xs">Aprobar pago</button>` : ''}
+                  <button type="button" onclick="deleteBuyer('${b.id}')" class="btn-icon w-9 h-9" title="Eliminar">${SVG_ICONS.cerrar('w-4 h-4')}</button>
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="card-modern p-8 text-center text-sm text-slate-500">No hay compradores registrados todavía.</div>`}
         </div>
       `;
     }
 
-    function confirmApproveBuyer(id) {
-      const b = state.buyers.find(x => x.id === id);
+    async function approveBuyer(buyerId) {
+      const b = state.buyers.find(x => x.id === buyerId);
       if (!b) return;
       b.status = 'pagado';
-      if (window._fbDb?.saveBuyer) window._fbDb.saveBuyer(b);
-      addActivity(`Pago aprobado: ${b.name} (${b.numbers.map(n => String(n).padStart(2, '0')).join(', ')})`);
+      if (window._fbDb?.saveBuyer) await window._fbDb.saveBuyer(b);
+      addActivity(`Pago aprobado: ${b.name}`);
       saveState();
-      closeModal();
-      showToast('Pago confirmado', 'success');
+      showToast(`Pago aprobado de ${b.name}`, 'success');
       render();
     }
 
-    function deleteBuyer(id) {
-      const b = state.buyers.find(x => x.id === id);
-      if (!b) return;
-      document.getElementById('modal-root').innerHTML = `
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div class="card-modern w-full max-w-sm p-6 bg-white">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-lg font-extrabold text-slate-900">Confirmar eliminación</h2>
-              <button type="button" onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
-            </div>
-            <p class="text-sm text-slate-600 mb-5">
-              ¿Seguro que querés eliminar el ${b.status === 'pagado' ? 'pago' : 'reserva'} de <strong>${b.name}</strong> (${b.numbers.map(n => String(n).padStart(2, '0')).join(', ')})?
-            </p>
-            <div class="flex justify-end gap-2">
-              <button type="button" onclick="closeModal()" class="btn btn-outline px-4 py-2 text-xs">Cancelar</button>
-              <button type="button" onclick="confirmDeleteBuyer('${b.id}')" class="btn px-4 py-2 text-xs bg-red-600 hover:bg-red-700 text-white">Eliminar</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function confirmDeleteBuyer(id) {
-      state.buyers = state.buyers.filter(x => x.id !== id);
-      if (window._fbDb?.deleteBuyer) window._fbDb.deleteBuyer(id);
+    async function deleteBuyer(buyerId) {
+      const b = state.buyers.find(x => x.id === buyerId);
+      state.buyers = state.buyers.filter(x => x.id !== buyerId);
+      if (window._fbDb?.deleteBuyer) await window._fbDb.deleteBuyer(buyerId);
+      if (b) addActivity(`Reserva eliminada: ${b.name}`);
       saveState();
-      closeModal();
       showToast('Registro eliminado', 'info');
       render();
     }
 
-    function downloadBuyerReceipt(buyerId) {
-      const b = state.buyers.find(x => x.id === buyerId);
-      if (!b) return;
-      const rf = state.raffles.find(r => r.id === b.raffleId);
-      if (!rf) return;
-      const total = b.numbers.length * rf.price;
-      const isCashPaid = b.status === 'pagado';
-      downloadReservationReceiptPNG(rf, b.name, b.numbers, total, b.createdAt || Date.now(), isCashPaid);
-      showToast('Comprobante descargado', 'success');
-    }
-
-    function renderBuyersView() {
-      if (state.newReservationsCount > 0) {
-        state.newReservationsCount = 0;
-        saveState();
-      }
-
-      const noticeBanner = state.lastReservationNotice ? `
-        <div class="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
-          <div class="text-xs font-bold text-amber-800">${state.lastReservationNotice}</div>
-          <button type="button" onclick="state.lastReservationNotice=null; saveState(); render();" class="text-xs font-bold text-amber-700 hover:underline shrink-0">Cerrar</button>
-        </div>
-      ` : '';
-
-      const myRaffles = getVisibleRaffles();
-
-      if (!state.buyerRaffleId) {
-        return `
-          ${noticeBanner}
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <p class="text-xs font-bold text-slate-500">Elegí un sorteo para ver y administrar sus compradores y reservas:</p>
-            <button type="button" onclick="openManualCashModal()" class="btn btn-primary px-3 py-1.5 text-xs shrink-0">+ Venta efectivo</button>
-          </div>
-          <div class="space-y-3">
-            ${myRaffles.length ? myRaffles.map(r => {
-              const rBuyers = state.buyers.filter(b => b.raffleId === r.id);
-              const paidCount = rBuyers.filter(b => b.status === 'pagado').reduce((s, b) => s + b.numbers.length, 0);
-              const resCount = rBuyers.filter(b => b.status !== 'pagado').reduce((s, b) => s + b.numbers.length, 0);
-              const collected = paidCount * r.price;
-              return `
-                <button
-                  type="button"
-                  onclick="state.buyerRaffleId='${r.id}'; saveState(); render();"
-                  class="card-modern w-full p-4 text-left hover:border-[#0212b5] transition flex flex-wrap items-center justify-between gap-3"
-                >
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2">
-                      ${SVG_ICONS.ticket('w-5 h-5')}
-                      <span class="font-extrabold text-slate-900 truncate">${r.title}</span>
-                    </div>
-                    <div class="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold">
-                      <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${paidCount} pagados</span>
-                      <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${resCount} reservados</span>
-                      <span class="text-[#0212b5]">$${collected.toLocaleString('es-AR')}</span>
-                    </div>
-                  </div>
-                  <span class="text-xs font-bold text-[#0212b5] shrink-0">Administrar →</span>
-                </button>
-              `;
-            }).join('') : `<div class="card-modern p-8 text-center text-sm text-slate-500">No hay rifas creadas todavía en esta cuenta.</div>`}
-          </div>
-        `;
-      }
-
-      const rf = myRaffles.find(r => r.id === state.buyerRaffleId) || myRaffles[0];
-      if (!rf) {
-        state.buyerRaffleId = null;
-        return renderBuyersView();
-      }
-
-      const q = (state.buyerSearch || '').toLowerCase();
-      const filtered = state.buyers.filter(b => {
-        if (b.raffleId !== rf.id) return false;
-        const matchStatus = state.buyerFilter === 'todos' || b.status === state.buyerFilter;
-        const matchText = b.name.toLowerCase().includes(q) || (b.phone || '').toLowerCase().includes(q);
-        return matchStatus && matchText;
-      });
-
-      return `
-        ${noticeBanner}
-        <div class="card-modern p-4 mb-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <button type="button" onclick="state.buyerRaffleId=null; saveState(); render();" class="btn-icon w-9 h-9 shrink-0" title="Volver a sorteos">${SVG_ICONS.atras('w-4 h-4')}</button>
-              <div class="min-w-0">
-                <div class="text-[11px] font-bold text-slate-400">Compradores de</div>
-                <h2 class="font-extrabold text-sm sm:text-base text-slate-900 truncate">${rf.title}</h2>
-              </div>
-            </div>
-            <button type="button" onclick="openManualCashModal('${rf.id}')" class="btn btn-primary px-3 py-1.5 text-xs shrink-0">+ Venta efectivo</button>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <input
-              value="${state.buyerSearch}"
-              oninput="state.buyerSearch=this.value; render();"
-              class="input-modern py-1.5 text-xs flex-1 min-w-[160px]"
-              placeholder="Buscar por nombre o teléfono..."
-            />
-            <div class="flex gap-1">
-              ${['todos', 'pagado', 'reservado'].map(f => `
-                <button type="button" onclick="state.buyerFilter='${f}'; render();" class="px-2.5 py-1 rounded-full text-xs font-bold ${state.buyerFilter === f ? 'bg-[#0212b5] text-white' : 'bg-slate-100 text-slate-600'}">${f[0].toUpperCase() + f.slice(1)}</button>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-3">
-          ${filtered.length ? filtered.map(b => `
-            <div class="card-modern p-4 flex flex-wrap items-center justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-extrabold text-slate-900">${b.name}</span>
-                  <span class="text-xs font-semibold text-slate-500">· ${b.phone}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${b.status === 'pagado' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${b.status}</span>
-                </div>
-                <div class="mt-2 flex flex-wrap gap-1.5">
-                  ${b.numbers.map(n => `<span class="px-2.5 py-0.5 rounded-full bg-[#e8ecff] text-[#0212b5] text-xs font-black">${String(n).padStart(2, '0')}</span>`).join('')}
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="downloadBuyerReceipt('${b.id}')" class="btn btn-outline px-2.5 py-1.5 text-xs">Comprobante</button>
-                ${b.status !== 'pagado' ? `<button type="button" onclick="approveBuyer('${b.id}')" class="btn-icon w-9 h-9 bg-emerald-50 border-emerald-200" title="Validar pago">${SVG_ICONS.aceptar('w-4 h-4')}</button>` : ''}
-                <button type="button" onclick="deleteBuyer('${b.id}')" class="btn-icon w-9 h-9" title="Eliminar">${SVG_ICONS.cerrar('w-4 h-4')}</button>
-              </div>
-            </div>
-          `).join('') : `<div class="card-modern p-8 text-center text-sm text-slate-500">No hay compradores que coincidan con el filtro.</div>`}
-        </div>
-      `;
-    }
-
     function toggleStoreNumber(num) {
+      if (!Array.isArray(state.storeSelectedNumbers)) state.storeSelectedNumbers = [];
       const idx = state.storeSelectedNumbers.indexOf(num);
       if (idx === -1) state.storeSelectedNumbers.push(num);
       else state.storeSelectedNumbers.splice(idx, 1);
@@ -1326,406 +1532,54 @@
       render();
     }
 
-    function openAdminNumberModal(raffleId, num) {
-      const rf = state.raffles.find(r => r.id === raffleId);
-      if (!rf) return;
-      const buyer = state.buyers.find(b => b.raffleId === raffleId && (b.numbers || []).includes(num));
-      const numLabel = String(num).padStart(2, '0');
-
-      document.getElementById('modal-root').innerHTML = `
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div class="card-modern w-full max-w-sm p-6 bg-white">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-lg font-black text-slate-900">Control de número #${numLabel}</h2>
-              <button type="button" onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
-            </div>
-            ${buyer ? `
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 mb-3 text-xs space-y-1">
-                <div><strong>Estado actual:</strong> <span class="font-bold ${buyer.status === 'pagado' ? 'text-emerald-700' : 'text-amber-700'}">${buyer.status}</span></div>
-              </div>
-            ` : `<p class="text-xs text-slate-500 mb-3">Este número está disponible. Podés cargar los datos del comprador:</p>`}
-
-            <div class="space-y-2.5 mb-4">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre del comprador</label>
-                <input id="adm-num-name" type="text" class="input-modern py-2 text-xs" value="${buyer ? (buyer.name || '') : ''}" placeholder="Ej: Juan Pérez" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Teléfono / WhatsApp</label>
-                <input id="adm-num-phone" type="tel" class="input-modern py-2 text-xs" value="${buyer ? (buyer.phone || '') : ''}" placeholder="Ej: 3624123456" />
-              </div>
-            </div>
-
-            <div class="space-y-2">
-              <button type="button" onclick="setAdminNumberStatus('${raffleId}', ${num}, 'pagado')" class="btn w-full py-2.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white">Marcar como PAGADO</button>
-              <button type="button" onclick="setAdminNumberStatus('${raffleId}', ${num}, 'reservado')" class="btn w-full py-2.5 text-xs bg-amber-500 hover:bg-amber-600 text-white">Marcar como RESERVADO</button>
-              ${buyer ? `<button type="button" onclick="setAdminNumberStatus('${raffleId}', ${num}, 'libre')" class="btn w-full py-2.5 text-xs bg-red-600 hover:bg-red-700 text-white">Liberar número</button>` : ''}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    async function setAdminNumberStatus(raffleId, num, targetStatus) {
-      const nameInput = document.getElementById('adm-num-name');
-      const phoneInput = document.getElementById('adm-num-phone');
-      const customName = nameInput ? nameInput.value.trim() : '';
-      const customPhone = phoneInput ? phoneInput.value.trim() : '';
-      const existing = state.buyers.find(b => b.raffleId === raffleId && (b.numbers || []).includes(num));
-
-      if (existing) {
-        existing.numbers = existing.numbers.filter(n => n !== num);
-        if (existing.numbers.length === 0) {
-          state.buyers = state.buyers.filter(b => b.id !== existing.id);
-          if (window._fbDb?.deleteBuyer) await window._fbDb.deleteBuyer(existing.id);
-        } else if (window._fbDb?.saveBuyer) {
-          await window._fbDb.saveBuyer(existing);
-        }
-      }
-
-      if (targetStatus === 'pagado' || targetStatus === 'reservado') {
-        const createdAt = Date.now();
-        const rec = {
-          id: 'b-' + createdAt + '-' + num,
-          raffleId,
-          name: customName || existing?.name || 'Admin / Efectivo',
-          phone: customPhone || existing?.phone || (state.user?.phone || 'Sin teléfono'),
-          numbers: [num],
-          status: targetStatus,
-          createdAt
-        };
-        state.buyers.unshift(rec);
-        if (window._fbDb?.saveBuyer) await window._fbDb.saveBuyer(rec);
-      }
-
-      saveState();
-      closeModal();
-      showToast(`Número ${String(num).padStart(2, '0')} actualizado (${targetStatus})`, 'success');
-      render();
-    }
-
-    function shareRaffle(raffleId) {
-      const rf = state.raffles.find(r => r.id === raffleId);
-      if (!rf) return;
-      const baseUrl = window.location.origin + window.location.pathname;
-      const shareUrl = `${baseUrl}?rifa=${encodeURIComponent(rf.id)}#store`;
-      const text = `¡Participá en "${rf.title}"! Valor por número: $${rf.price.toLocaleString('es-AR')}. Fecha del sorteo: ${formatShortDateTime(rf.drawDate)}.`;
-
-      const tmp = document.createElement('textarea');
-      tmp.value = shareUrl;
-      document.body.appendChild(tmp);
-      tmp.select();
-      document.execCommand('copy');
-      tmp.remove();
-
-      if (navigator.share) {
-        navigator.share({ title: rf.title, text, url: shareUrl })
-          .then(() => showToast('Enlace copiado y listo para compartir', 'success'))
-          .catch(() => showToast('Enlace del sorteo copiado', 'success'));
-      } else {
-        showToast('Enlace del sorteo copiado para compartir', 'success');
-      }
-    }
-
-    function copyAliasOnly(raffleId) {
-      const rf = state.raffles.find(r => r.id === raffleId);
-      const alias = (rf?.alias || state.user?.alias || '').trim();
-      if (!alias) return showToast('Este sorteo todavía no tiene un alias cargado', 'error');
-      const tmp = document.createElement('textarea');
-      tmp.value = alias;
-      document.body.appendChild(tmp);
-      tmp.select();
-      document.execCommand('copy');
-      tmp.remove();
-      showToast(`Alias "${alias}" copiado`, 'success');
-    }
-
-    async function downloadReservationReceiptPNG(rf, buyerName, numbers, total, timestamp, isCashPaid = false) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1080;
-      canvas.height = 1920;
-      const ctx = canvas.getContext('2d');
-
-      const loadImage = (src) => new Promise((resolve) => {
-        if (!src) return resolve(null);
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
-      });
-
-      // Fondo base con la plantilla comprobante.jpg
-      ctx.fillStyle = '#fdfaf0';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      const templateImg = await loadImage('./comprobante.jpg');
-      if (templateImg) {
-        ctx.drawImage(templateImg, 0, 0, canvas.width, canvas.height);
-      }
-
-      // 1. Foto de portada del sorteo dentro del recuadro blanco superior (con costados desenfocados)
-      const coverBox = { x: 40, y: 74, w: 1000, h: 610 };
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(coverBox.x, coverBox.y, coverBox.w, coverBox.h);
-      ctx.clip();
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(coverBox.x, coverBox.y, coverBox.w, coverBox.h);
-
-      if (rf.coverImage) {
-        const coverImg = await loadImage(rf.coverImage);
-        if (coverImg) {
-          // Fondo desenfocado que llena todo el recuadro
-          ctx.save();
-          ctx.filter = 'blur(26px)';
-          const bgScale = Math.max(coverBox.w / coverImg.width, coverBox.h / coverImg.height) * 1.12;
-          const bw = coverImg.width * bgScale;
-          const bh = coverImg.height * bgScale;
-          ctx.drawImage(
-            coverImg,
-            coverBox.x + (coverBox.w - bw) / 2,
-            coverBox.y + (coverBox.h - bh) / 2,
-            bw,
-            bh
-          );
-          ctx.restore();
-
-          // Imagen principal nítida centrada
-          const fgScale = Math.min(coverBox.w / coverImg.width, coverBox.h / coverImg.height);
-          const fw = coverImg.width * fgScale;
-          const fh = coverImg.height * fgScale;
-          ctx.drawImage(
-            coverImg,
-            coverBox.x + (coverBox.w - fw) / 2,
-            coverBox.y + (coverBox.h - fh) / 2,
-            fw,
-            fh
-          );
-        }
-      }
-      ctx.restore();
-
-      // 2. Limpiar y dibujar los datos dinámicos sobre los renglones de la plantilla
-      const alias = (rf.alias || state.user?.alias || 'A confirmar').trim();
-      const titular = (rf.holderName || state.user?.name || 'Administrador').trim();
-      const dateStr = new Date(timestamp || Date.now()).toLocaleString('es-AR');
-
-      // Etiqueta de estado si está pagado en efectivo
-      if (isCashPaid) {
-        ctx.fillStyle = '#fdfaf0';
-        ctx.fillRect(320, 965, 440, 42);
-        ctx.fillStyle = '#15803d';
-        ctx.font = 'bold 26px Inter, Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('PAGADO EN EFECTIVO', canvas.width / 2, 995);
-        ctx.textAlign = 'left';
-      }
-
-      // Sorteo
-      ctx.fillStyle = '#fdfaf0';
-      ctx.fillRect(225, 1028, 760, 52);
-      ctx.fillStyle = '#0f1f68';
-      ctx.font = 'bold 34px Inter, Arial, sans-serif';
-      ctx.fillText(String(rf.title || '').slice(0, 34), 232, 1068);
-
-      // Participante
-      ctx.fillStyle = '#fdfaf0';
-      ctx.fillRect(285, 1105, 700, 48);
-      ctx.fillStyle = '#0f1f68';
-      ctx.font = '600 32px Inter, Arial, sans-serif';
-      ctx.fillText(String(buyerName || '').slice(0, 32), 292, 1142);
-
-      // 3. Números elegidos con tamaño adaptativo dentro del recuadro central
-      const numArea = { x: 95, y: 1230, w: 890, h: 315 };
-      ctx.fillStyle = '#fdfaf0';
-      ctx.fillRect(numArea.x, numArea.y, numArea.w, numArea.h);
-
-      const nums = (numbers || []).map(n => String(n).padStart(2, '0'));
-      if (nums.length) {
-        let cols = 1;
-        if (nums.length <= 3) cols = nums.length;
-        else if (nums.length <= 8) cols = 4;
-        else if (nums.length <= 15) cols = 5;
-        else if (nums.length <= 24) cols = 6;
-        else if (nums.length <= 35) cols = 7;
-        else cols = 8;
-
-        const rows = Math.ceil(nums.length / cols);
-        const gap = nums.length > 20 ? 10 : 16;
-        const cellW = Math.floor((numArea.w - gap * (cols - 1)) / cols);
-        const cellH = Math.floor((numArea.h - gap * (rows - 1)) / rows);
-        const boxSize = Math.max(46, Math.min(130, cellW, cellH));
-        const fontSize = Math.max(22, Math.floor(boxSize * 0.46));
-
-        const gridW = cols * boxSize + (cols - 1) * gap;
-        const gridH = rows * boxSize + (rows - 1) * gap;
-        const startX = numArea.x + (numArea.w - gridW) / 2;
-        const startY = numArea.y + (numArea.h - gridH) / 2;
-
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = `900 ${fontSize}px Inter, Arial, sans-serif`;
-
-        nums.forEach((txt, idx) => {
-          const r = Math.floor(idx / cols);
-          const c = idx % cols;
-          const bx = startX + c * (boxSize + gap);
-          const by = startY + r * (boxSize + gap);
-          const radius = Math.min(18, boxSize * 0.24);
-
-          ctx.fillStyle = isCashPaid ? '#dcfce7' : '#e8ecff';
-          ctx.strokeStyle = isCashPaid ? '#16a34a' : '#0212b5';
-          ctx.lineWidth = Math.max(2, Math.floor(boxSize * 0.04));
-
-          ctx.beginPath();
-          ctx.roundRect(bx, by, boxSize, boxSize, radius);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = isCashPaid ? '#166534' : '#0212b5';
-          ctx.fillText(txt, bx + boxSize / 2, by + boxSize / 2 + 1);
-        });
-
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'alphabetic';
-      }
-
-      // 4. Total, Alias, Titular y Fecha/Hora
-      ctx.fillStyle = '#fdfaf0';
-      ctx.fillRect(195, 1572, 790, 44);
-      ctx.fillRect(195, 1618, 790, 40);
-      ctx.fillRect(220, 1660, 765, 42);
-      ctx.fillRect(295, 1715, 690, 46);
-
-      ctx.fillStyle = isCashPaid ? '#15803d' : '#0212b5';
-      ctx.font = '900 36px Inter, Arial, sans-serif';
-      ctx.fillText(`$${Number(total || 0).toLocaleString('es-AR')}`, 202, 1608);
-
-      ctx.fillStyle = '#0f1f68';
-      ctx.font = '600 30px Inter, Arial, sans-serif';
-      ctx.fillText(alias, 202, 1650);
-      ctx.fillText(titular, 228, 1692);
-      ctx.fillText(dateStr, 304, 1750);
-
-      // Descargar con el nombre y apellido del comprador
-      const safeBuyer = (buyerName || 'comprador')
-        .toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '') || 'comprador';
-
-      const link = document.createElement('a');
-      link.download = `${safeBuyer}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    }
-
-    function formatShortDateTime(dateStr) {
-      if (!dateStr) return 'A confirmar';
-      try {
-        const d = new Date(dateStr);
-        if (isNaN(d.getTime())) return dateStr;
-        const dd = String(d.getDate()).padStart(2, '0');
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const yy = String(d.getFullYear()).slice(-2);
-        const hh = String(d.getHours()).padStart(2, '0');
-        const min = String(d.getMinutes()).padStart(2, '0');
-        return `${dd}/${mm}/${yy} ${hh}:${min}`;
-      } catch (e) {
-        return dateStr;
-      }
-    }
-
-    function getDrawCountdownText(dateStr) {
-      if (!dateStr) return '00:00:00';
-      const target = new Date(dateStr).getTime();
-      if (isNaN(target)) return '00:00:00';
-      return formatCountdown(target);
+    function copyRaffleLink(raffleId) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const url = `${base}?rifa=${encodeURIComponent(raffleId)}#store`;
+      copyToClipboard(url);
+      showToast('Link de la tienda copiado', 'success');
     }
 
     async function reserveFromStore(e, raffleId) {
       e.preventDefault();
       const rf = state.raffles.find(r => r.id === raffleId);
       if (!rf) return;
+      const selected = Array.isArray(state.storeSelectedNumbers) ? [...state.storeSelectedNumbers] : [];
+      if (!selected.length) return showToast('Elegí al menos un número', 'error');
 
       const name = document.getElementById('store-buyer-name')?.value.trim();
       const phone = document.getElementById('store-buyer-phone')?.value.trim();
-      const nums = [...state.storeSelectedNumbers].sort((a, b) => a - b);
-
-      if (!nums.length) return showToast('Seleccioná al menos un número', 'error');
       if (!name || !phone) return showToast('Completá tu nombre y WhatsApp', 'error');
 
-      // Verificar si alguno ya está ocupado en el estado actual
-      const takenSet = new Set();
-      state.buyers
-        .filter(b => b.raffleId === raffleId)
-        .forEach(b => (b.numbers || []).forEach(n => takenSet.add(n)));
-
-      const conflicts = nums.filter(n => takenSet.has(n));
-      if (conflicts.length) {
-        showToast(`Los números ${conflicts.map(n => String(n).padStart(2, '0')).join(', ')} ya fueron reservados`, 'error');
-        state.storeSelectedNumbers = state.storeSelectedNumbers.filter(n => !takenSet.has(n));
-        saveState();
-        render();
-        return;
+      const taken = new Set();
+      state.buyers.filter(b => b.raffleId === raffleId).forEach(b => {
+        (b.numbers || []).forEach(n => taken.add(Number(n)));
+      });
+      const conflict = selected.find(n => taken.has(Number(n)));
+      if (conflict !== undefined) {
+        return showToast(`El número ${String(conflict).padStart(2, '0')} ya fue reservado`, 'error');
       }
 
-      const createdAt = Date.now();
-      const total = nums.length * rf.price;
       const newBuyer = {
-        id: 'b-' + createdAt + '-' + Math.floor(Math.random() * 1000),
+        id: 'b-' + Date.now(),
         raffleId,
         name,
         phone,
-        numbers: nums,
+        numbers: selected,
         status: 'reservado',
-        createdAt
+        createdAt: Date.now()
       };
 
       state.buyers.unshift(newBuyer);
       state.storeSelectedNumbers = [];
-      addActivity(`Nueva reserva: ${name} (${nums.map(n => String(n).padStart(2, '0')).join(', ')})`);
+      if (window._fbDb?.saveBuyer) await window._fbDb.saveBuyer(newBuyer);
+
+      if (rf.alias) {
+        copyToClipboard(rf.alias);
+      }
+
+      addActivity(`Nueva reserva de ${name} (${selected.map(n => String(n).padStart(2, '0')).join(', ')})`);
       saveState();
-
-      if (window._fbDb?.saveBuyer) {
-        await window._fbDb.saveBuyer(newBuyer);
-      }
-
-      // Copiar alias automáticamente
-      const alias = (rf.alias || state.user?.alias || '').trim();
-      if (alias) {
-        const tmp = document.createElement('textarea');
-        tmp.value = alias;
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand('copy');
-        tmp.remove();
-      }
-
-      // Descargar comprobante PNG con nombre y apellido del comprador
-      await downloadReservationReceiptPNG(rf, name, nums, total, createdAt, false);
-
-      showToast(alias ? 'Reserva creada, comprobante descargado y alias copiado. Abriendo Mercado Pago...' : 'Reserva creada y comprobante descargado', 'success');
-      render();
-
-      if (alias) {
-        setTimeout(() => {
-          window.location.href = 'mercadopago://home';
-          setTimeout(() => {
-            window.open('https://www.mercadopago.com.ar/home', '_blank', 'noopener');
-          }, 1200);
-        }, 350);
-      }
-    }
-
-    async function toggleRaffleLive(raffleId) {
-      const rf = state.raffles.find(r => r.id === raffleId);
-      if (!rf) return;
-      rf.isLive = !rf.isLive;
-      saveState();
-      if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(rf);
-      showToast(rf.isLive ? 'Transmisión marcada EN VIVO' : 'Transmisión detenida', 'info');
+      showToast(rf.alias ? '¡Reserva confirmada! Alias copiado.' : '¡Reserva confirmada!', 'success');
       render();
     }
 
@@ -1733,665 +1587,279 @@
       const visible = getVisibleRaffles();
       const rf = visible.find(r => r.id === state.selectedRaffleId) || visible[0];
       if (!rf) {
-        return `<div class="card-modern p-8 text-center text-sm text-slate-500">No hay sorteos disponibles para mostrar todavía.</div>`;
+        return `<div class="card-modern p-8 text-center text-sm text-slate-500">No hay sorteos disponibles para mostrar todavía. Creá una rifa en la sección <strong>Rifas</strong>.</div>`;
       }
 
-      const takenMap = new Map();
+      if (state.selectedRaffleId !== rf.id) {
+        state.selectedRaffleId = rf.id;
+      }
+
+      const total = Math.max(2, Number(rf.totalNumbers) || 100);
+      const price = Number(rf.price) || 0;
+      const padLen = total > 100 ? 3 : 2;
+      const numberStatus = new Map();
       state.buyers
         .filter(b => b.raffleId === rf.id)
-        .forEach(b => (b.numbers || []).forEach(n => takenMap.set(n, b)));
+        .forEach(b => {
+          (b.numbers || []).forEach(n => {
+            numberStatus.set(Number(n), b.status === 'pagado' ? 'paid' : 'reserved');
+          });
+        });
 
-      const alias = (rf.alias || state.user?.alias || 'A confirmar').trim();
-      const hasAlias = !!(rf.alias || state.user?.alias);
-      const isAdmin = state.isAuthenticated && !state.isPublicShare;
-      const adminEditMode = isAdmin && state.storeMode === 'admin';
-      const totalSelected = state.storeSelectedNumbers.length * rf.price;
-      const prizes = Array.isArray(rf.prizes) ? rf.prizes : [];
-      const winners = Array.isArray(rf.winners) ? rf.winners : [];
-      const totalNumbers = Number(rf.totalNumbers) || 100;
+      const selectedSet = new Set((state.storeSelectedNumbers || []).map(Number));
+      const selectedArr = Array.from(selectedSet).sort((a, b) => a - b);
+      const totalAmount = selectedArr.length * price;
 
-      // Números comienzan desde el 00
-      let gridHtml = '';
-      for (let i = 0; i < totalNumbers; i++) {
-        const label = String(i).padStart(2, '0');
-        const buyer = takenMap.get(i);
-        const isSelected = state.storeSelectedNumbers.includes(i);
+      const ballsHtml = [];
+      for (let i = 0; i < total; i++) {
+        const label = String(i).padStart(padLen, '0');
+        const status = numberStatus.get(i);
+        const isSelected = selectedSet.has(i);
         let cls = 'available';
         let disabledAttr = '';
-        let clickAction = `toggleStoreNumber(${i})`;
+        let clickAttr = `onclick="toggleStoreNumber(${i})"`;
 
-        if (adminEditMode) {
-          if (buyer) cls = buyer.status === 'pagado' ? 'paid' : 'reserved';
-          clickAction = `openAdminNumberModal('${rf.id}', ${i})`;
-        } else {
-          if (buyer) {
-            cls = buyer.status === 'pagado' ? 'paid disabled' : 'reserved disabled';
-            disabledAttr = 'disabled';
-            clickAction = '';
-          } else if (isSelected) {
-            cls = 'selected';
-          }
+        if (status === 'paid') {
+          cls = 'paid disabled';
+          disabledAttr = 'aria-disabled="true"';
+          clickAttr = '';
+        } else if (status === 'reserved') {
+          cls = 'reserved disabled';
+          disabledAttr = 'aria-disabled="true"';
+          clickAttr = '';
+        } else if (isSelected) {
+          cls = 'selected';
         }
 
-        gridHtml += `
-          <button type="button" ${disabledAttr} onclick="${clickAction}" class="number-ball ${cls}" title="Número ${label}${buyer ? ' - ' + buyer.status : ''}">
+        ballsHtml.push(`
+          <button type="button" class="number-ball ${cls}" ${disabledAttr} ${clickAttr}>
             <span>${label}</span>
           </button>
-        `;
+        `);
       }
 
       return `
         <div class="space-y-4">
-          ${visible.length > 1 && isAdmin ? `
-            <div class="flex gap-2 overflow-x-auto pb-1">
-              ${visible.map(r => `
-                <button type="button" onclick="selectRaffle('${r.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 ${r.id === rf.id ? 'bg-[#0212b5] text-white' : 'bg-white border border-slate-200 text-slate-600'}">${r.title}</button>
-              `).join('')}
-            </div>
-          ` : ''}
-
-          <div class="card-modern overflow-hidden">
-            <div class="px-4 pt-4 pb-2 flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2">
-                ${isAdmin ? `
-                  <button type="button" onclick="toggleRaffleLive('${rf.id}')" class="btn btn-outline px-2.5 py-1.5 text-xs ${rf.isLive ? 'border-red-300 bg-red-50 text-red-700' : ''}">
-                    <img src="${rf.isLive ? SVG_ASSETS.envivo2 : SVG_ASSETS.envivo1}" alt="En vivo" class="w-5 h-5 object-contain" onerror="this.style.display='none'" />
-                    <span>${rf.isLive ? 'En vivo' : 'Transmitir en vivo'}</span>
-                  </button>
-                ` : (rf.isLive ? `
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-600 text-white text-xs font-bold">
-                    <img src="${SVG_ASSETS.envivo2}" alt="" class="w-4 h-4 object-contain" onerror="this.style.display='none'" />
-                    EN VIVO
-                  </span>
-                ` : `
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-bold">
-                    <img src="${SVG_ASSETS.envivo1}" alt="" class="w-4 h-4 object-contain" onerror="this.style.display='none'" />
-                    Transmisión inactiva
-                  </span>
-                `)}
+          <div class="card-modern p-5">
+            ${rf.coverImage ? `<img src="${rf.coverImage}" alt="${rf.title}" class="w-full aspect-video object-cover rounded-xl mb-3 border border-slate-200" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />` : ''}
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900">${rf.title}</h2>
+                <p class="text-sm font-bold text-[#0212b5] mt-0.5">$${price.toLocaleString('es-AR')} por número · ${total} números</p>
+                ${rf.alias ? `<p class="text-xs text-slate-600 mt-1">Alias: <strong class="text-slate-900">${rf.alias}</strong> ${rf.holderName ? `· ${rf.holderName}` : ''}</p>` : ''}
               </div>
               <div class="flex items-center gap-2">
-                ${isAdmin ? `
-                  <button type="button" onclick="state.storeMode = state.storeMode === 'admin' ? 'buyer' : 'admin'; saveState(); render();" class="btn ${adminEditMode ? 'btn-primary' : 'btn-soft'} px-3 py-1.5 text-xs">
-                    ${adminEditMode ? 'Salir de control' : 'Controlar números'}
-                  </button>
+                ${visible.length > 1 && !state.isPublicShare ? `
+                  <select class="input-modern py-1.5 text-xs w-auto" onchange="selectRaffle(this.value)">
+                    ${visible.map(r => `<option value="${r.id}" ${r.id === rf.id ? 'selected' : ''}>${r.title}</option>`).join('')}
+                  </select>
                 ` : ''}
-                <button type="button" onclick="shareRaffle('${rf.id}')" class="btn btn-soft px-3 py-1.5 text-xs">
+                <button type="button" onclick="copyRaffleLink('${rf.id}')" class="btn btn-soft px-3 py-1.5 text-xs">
                   ${SVG_ICONS.compartir('w-4 h-4')}
-                  <span>Compartir</span>
+                  <span>Copiar link</span>
                 </button>
               </div>
             </div>
 
-            ${rf.coverImage ? `
-              <div class="px-4">
-                <img src="${rf.coverImage}" alt="${rf.title}" class="w-full aspect-video object-cover rounded-2xl border border-slate-200" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />
+            ${Array.isArray(rf.prizes) && rf.prizes.length ? `
+              <div class="mt-3 pt-3 border-t border-slate-100">
+                <div class="text-xs font-extrabold text-slate-700 mb-1.5">Premios:</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${rf.prizes.map((p, idx) => `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-semibold">${idx + 1}° ${p}</span>`).join('')}
+                </div>
               </div>
             ` : ''}
+          </div>
 
-            <div class="p-4 sm:p-5 space-y-3">
-              <div>
-                <h1 class="text-xl sm:text-2xl font-black text-slate-900">${rf.title}</h1>
-                <div class="mt-1 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600">
-                  <span>$${Number(rf.price || 0).toLocaleString('es-AR')} por número · Alias: <strong class="text-slate-900">${alias}</strong></span>
-                  ${hasAlias ? `
-                    <button type="button" onclick="copyAliasOnly('${rf.id}')" class="px-2.5 py-0.5 rounded-lg bg-[#e8ecff] hover:bg-[#d8e0ff] text-[#0212b5] text-[11px] font-bold transition">Copiar alias</button>
-                  ` : ''}
-                </div>
-                <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs font-bold">
-                  <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700">Fecha: ${formatShortDateTime(rf.drawDate)}</span>
-                  <span class="px-3 py-1 rounded-full bg-[#e8ecff] text-[#0212b5]">Faltan: <span class="countdown-draw" data-draw-date="${rf.drawDate || ''}">${getDrawCountdownText(rf.drawDate)}</span></span>
-                </div>
+          <div class="card-modern p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-extrabold text-slate-900">Elegí tus números</h3>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-600">
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full border-2 border-[#0212b5]/40 bg-white"></span> Libre</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#0212b5]"></span> Elegido</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-200 border border-amber-500"></span> Reservado</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-200 border border-emerald-600"></span> Pagado</span>
               </div>
-
-              ${prizes.length ? `
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <div class="text-xs font-extrabold text-slate-700 mb-2">Premios del sorteo</div>
-                  <div class="space-y-1.5">
-                    ${prizes.map((p, idx) => {
-                      const w = winners.find(x => x.prizeIndex === idx + 1);
-                      return `
-                        <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                          <span class="font-bold text-slate-800">${idx + 1}° ${p}</span>
-                          ${w ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">Ganador: #${String(w.number).padStart(2, '0')} (${w.buyerName})</span>` : ''}
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>
-                </div>
-              ` : ''}
-
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <h2 class="text-sm font-extrabold text-slate-900">Números del sorteo (00 al ${String(totalNumbers - 1).padStart(2, '0')})</h2>
-                  <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500">
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-white border border-[#0212b5]"></span> Libre</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-300 border border-amber-500"></span> Reservado</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-300 border border-emerald-600"></span> Pagado</span>
-                  </div>
-                </div>
-                <div class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2 justify-items-center py-2">
-                  ${gridHtml}
-                </div>
-              </div>
-
-              ${state.storeSelectedNumbers.length > 0 && !adminEditMode ? `
-                <form onsubmit="reserveFromStore(event, '${rf.id}')" class="p-4 rounded-2xl bg-[#f8faff] border border-[#c7d2fe] space-y-3">
-                  <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
-                    <span class="text-slate-700">Seleccionados: <strong class="text-[#0212b5]">${state.storeSelectedNumbers.map(n => String(n).padStart(2, '0')).join(', ')}</strong></span>
-                    <span class="text-[#0212b5] font-black">Total: $${totalSelected.toLocaleString('es-AR')}</span>
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <input id="store-buyer-name" type="text" class="input-modern" placeholder="Tu nombre y apellido" required />
-                    <input id="store-buyer-phone" type="tel" class="input-modern" placeholder="Tu WhatsApp" required />
-                  </div>
-                  <button type="submit" class="btn btn-primary w-full py-3 text-sm font-extrabold">
-                    Reservar, descargar comprobante e ir a Mercado Pago
-                  </button>
-                </form>
-              ` : ''}
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 sm:gap-2.5">
+              ${ballsHtml.join('')}
             </div>
           </div>
-        </div>
-      `;
-    }
 
-    function openManualCashModal(defaultRaffleId = null) {
-      const visible = getVisibleRaffles();
-      if (!visible.length) return showToast('Primero creá una rifa', 'error');
-      const selectedId = defaultRaffleId || state.selectedRaffleId || visible[0].id;
-
-      document.getElementById('modal-root').innerHTML = `
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <form onsubmit="saveManualBuyer(event)" class="card-modern w-full max-w-md p-6 bg-white space-y-3">
-            <div class="flex items-center justify-between mb-1">
-              <h2 class="text-lg font-black text-slate-900">Registrar Venta en Efectivo</h2>
-              <button type="button" onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Sorteo</label>
-              <select id="man-raffle" class="input-modern">
-                ${visible.map(r => `<option value="${r.id}" ${r.id === selectedId ? 'selected' : ''}>${r.title}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Nombre y apellido</label>
-              <input id="man-name" type="text" class="input-modern" placeholder="Ej: María López" required />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp / Teléfono</label>
-              <input id="man-phone" type="tel" class="input-modern" placeholder="Ej: 3624123456" required />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Números (separados por coma, ej: 00, 05, 12)</label>
-              <input id="man-numbers" type="text" class="input-modern" placeholder="00, 05, 12" required />
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="closeModal()" class="btn btn-outline px-4 py-2 text-xs">Cancelar</button>
-              <button type="submit" class="btn btn-primary px-4 py-2 text-xs">Guardar y descargar comprobante</button>
-            </div>
-          </form>
-        </div>
-      `;
-    }
-
-    async function saveManualBuyer(e) {
-      e.preventDefault();
-      const raffleId = document.getElementById('man-raffle').value;
-      const rf = state.raffles.find(r => r.id === raffleId);
-      if (!rf) return;
-
-      const name = document.getElementById('man-name').value.trim();
-      const phone = document.getElementById('man-phone').value.trim();
-      const rawNums = document.getElementById('man-numbers').value;
-
-      const nums = [...new Set(
-        rawNums.split(/[\s,;]+/)
-          .map(s => s.trim())
-          .filter(s => s !== '')
-          .map(s => parseInt(s, 10))
-          .filter(n => !isNaN(n) && n >= 0 && n < rf.totalNumbers)
-      )].sort((a, b) => a - b);
-
-      if (!nums.length) {
-        return showToast(`Ingresá números válidos entre 00 y ${String(rf.totalNumbers - 1).padStart(2, '0')}`, 'error');
-      }
-
-      const createdAt = Date.now();
-      const rec = {
-        id: 'b-' + createdAt,
-        raffleId,
-        name,
-        phone,
-        numbers: nums,
-        status: 'pagado',
-        createdAt
-      };
-      state.buyers.unshift(rec);
-      addActivity(`Venta efectivo: ${name} (${nums.map(n => String(n).padStart(2, '0')).join(', ')})`);
-      saveState();
-
-      if (window._fbDb?.saveBuyer) await window._fbDb.saveBuyer(rec);
-
-      await downloadReservationReceiptPNG(rf, name, nums, nums.length * rf.price, createdAt, true);
-      closeModal();
-      showToast('Venta registrada y comprobante descargado', 'success');
-      render();
-    }
-
-    let modalPrizesDraft = [];
-    let modalCoverData = '';
-    let modalCoverPos = '50% 50%';
-
-    function openRaffleModal(editId = null) {
-      const ex = editId ? state.raffles.find(r => r.id === editId) : null;
-      modalPrizesDraft = ex && Array.isArray(ex.prizes) && ex.prizes.length ? [...ex.prizes] : [''];
-      modalCoverData = ex?.coverImage || '';
-      modalCoverPos = ex?.coverPosition || '50% 50%';
-
-      const defaultHolder = ex?.holderName ?? state.user?.name ?? '';
-      const defaultAlias = ex?.alias ?? state.user?.alias ?? '';
-      const defaultPhone = ex?.phone ?? state.user?.phone ?? '';
-
-      document.getElementById('modal-root').innerHTML = `
-        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <form onsubmit="saveRaffleModal(event, ${editId ? `'${editId}'` : 'null'})" class="card-modern w-full max-w-lg p-6 bg-white max-h-[92vh] overflow-y-auto space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-lg font-black text-slate-900">${ex ? 'Editar Rifa' : 'Nueva Rifa'}</h2>
-              <button type="button" onclick="closeModal()" class="btn-icon" title="Cerrar">${SVG_ICONS.cerrar('w-5 h-5')}</button>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Título del sorteo</label>
-              <input id="rf-title" type="text" class="input-modern" value="${ex ? ex.title : ''}" placeholder="Ej: Gran Sorteo Colibrí" required />
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Precio por número ($)</label>
-                <input id="rf-price" type="number" min="1" class="input-modern" value="${ex ? ex.price : 1000}" required />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Cantidad de números</label>
-                <input id="rf-total" type="number" min="2" max="1000" class="input-modern" value="${ex ? ex.totalNumbers : 100}" required />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Fecha y hora del sorteo</label>
-              <input id="rf-date" type="datetime-local" class="input-modern" value="${ex?.drawDate || ''}" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Imagen de portada (URL o subir archivo)</label>
-              <div class="flex gap-2">
-                <input id="rf-cover-url" type="text" class="input-modern text-xs" value="${modalCoverData.startsWith('data:') ? '' : modalCoverData}" placeholder="https://..." oninput="modalCoverData=this.value; updateCoverPreview();" />
-                <label class="btn btn-soft px-3 py-2 text-xs cursor-pointer shrink-0">
-                  Subir
-                  <input type="file" accept="image/*" class="hidden" onchange="handleCoverFile(event)" />
-                </label>
-              </div>
-              <div id="rf-cover-preview-wrap" class="mt-2 ${modalCoverData ? '' : 'hidden'}">
-                <img id="rf-cover-preview" src="${modalCoverData}" alt="Vista previa" class="w-full aspect-video object-cover rounded-xl border border-slate-200 cursor-grab active:cursor-grabbing" style="object-position: ${modalCoverPos};" />
-                <p class="text-[11px] text-slate-400 mt-1">Arrastrá la imagen para encuadrarla.</p>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-xs font-bold text-slate-700">Premios <span id="rf-prizes-count" class="text-slate-400">(${modalPrizesDraft.length}/20)</span></label>
-                <button type="button" onclick="addPrizeField()" class="text-xs font-bold text-[#0212b5] hover:underline">+ Agregar premio</button>
-              </div>
-              <div id="rf-prizes-list" class="space-y-1.5"></div>
-            </div>
-
-            <div class="pt-2 border-t border-slate-200 space-y-2.5">
-              <div class="text-xs font-extrabold text-slate-700">Datos de pago / contacto del sorteo</div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">A nombre de quién va depositado</label>
-                <input id="rf-holder" type="text" class="input-modern" value="${defaultHolder}" placeholder="Ej: Damian Veronese" />
+          ${selectedArr.length ? `
+            <form onsubmit="reserveFromStore(event, '${rf.id}')" class="card-modern p-5 border-[#0212b5] ring-2 ring-[#0212b5]/10 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm font-black text-slate-900">Reservar ${selectedArr.length} número${selectedArr.length > 1 ? 's' : ''}</div>
+                  <div class="text-xs text-[#0212b5] font-bold">${selectedArr.map(n => String(n).padStart(padLen, '0')).join(', ')}</div>
+                </div>
+                <div class="text-lg font-black text-[#0212b5]">$${totalAmount.toLocaleString('es-AR')}</div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Alias</label>
-                  <input id="rf-alias" type="text" class="input-modern" value="${defaultAlias}" placeholder="Ej: colibri.suerte.mp" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Teléfono</label>
-                  <input id="rf-phone" type="tel" class="input-modern" value="${defaultPhone}" placeholder="Ej: 3624123456" />
-                </div>
+                <input id="store-buyer-name" type="text" class="input-modern" placeholder="Tu nombre y apellido" required />
+                <input id="store-buyer-phone" type="tel" class="input-modern" placeholder="Tu WhatsApp / teléfono" required />
               </div>
-            </div>
-
-            <div class="flex justify-end gap-2 pt-3">
-              <button type="button" onclick="closeModal()" class="btn btn-outline px-4 py-2 text-xs">Cancelar</button>
-              <button type="submit" class="btn btn-primary px-5 py-2 text-xs">${ex ? 'Guardar cambios' : 'Crear y publicar'}</button>
-            </div>
-          </form>
+              <button type="submit" class="btn btn-primary w-full py-2.5 text-sm font-extrabold">Confirmar reserva</button>
+            </form>
+          ` : ''}
         </div>
       `;
-
-      renderPrizesDraft();
-      bindCoverDrag();
     }
 
-    function renderPrizesDraft() {
-      const list = document.getElementById('rf-prizes-list');
-      const count = document.getElementById('rf-prizes-count');
-      if (!list) return;
-      if (count) count.textContent = `(${modalPrizesDraft.length}/20)`;
-      list.innerHTML = modalPrizesDraft.map((p, idx) => `
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-slate-500 w-6">${idx + 1}°</span>
-          <input type="text" class="input-modern py-1.5 text-xs flex-1" value="${p}" oninput="modalPrizesDraft[${idx}]=this.value" placeholder="Descripción del premio ${idx + 1}" />
-          ${modalPrizesDraft.length > 1 ? `<button type="button" onclick="modalPrizesDraft.splice(${idx},1); renderPrizesDraft();" class="btn-icon w-8 h-8">${SVG_ICONS.cerrar('w-3.5 h-3.5')}</button>` : ''}
-        </div>
-      `).join('');
-    }
-
-    function addPrizeField() {
-      if (modalPrizesDraft.length >= 20) return showToast('Máximo 20 premios por sorteo', 'info');
-      modalPrizesDraft.push('');
-      renderPrizesDraft();
-    }
-
-    function handleCoverFile(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        modalCoverData = reader.result;
-        updateCoverPreview();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function updateCoverPreview() {
-      const wrap = document.getElementById('rf-cover-preview-wrap');
-      const img = document.getElementById('rf-cover-preview');
-      if (!wrap || !img) return;
-      if (modalCoverData) {
-        wrap.classList.remove('hidden');
-        img.src = modalCoverData;
-        img.style.objectPosition = modalCoverPos;
-      } else {
-        wrap.classList.add('hidden');
-      }
-    }
-
-    function bindCoverDrag() {
-      const img = document.getElementById('rf-cover-preview');
-      if (!img) return;
-      let dragging = false;
-      let startX = 0, startY = 0;
-      let posX = 50, posY = 50;
-      const parts = modalCoverPos.split(' ');
-      if (parts.length === 2) {
-        posX = parseFloat(parts[0]) || 50;
-        posY = parseFloat(parts[1]) || 50;
-      }
-      const start = (x, y) => { dragging = true; startX = x; startY = y; };
-      const move = (x, y) => {
-        if (!dragging) return;
-        const dx = (x - startX) * 0.25;
-        const dy = (y - startY) * 0.25;
-        posX = Math.max(0, Math.min(100, posX - dx));
-        posY = Math.max(0, Math.min(100, posY - dy));
-        startX = x; startY = y;
-        modalCoverPos = `${posX.toFixed(1)}% ${posY.toFixed(1)}%`;
-        img.style.objectPosition = modalCoverPos;
-      };
-      const end = () => { dragging = false; };
-      img.addEventListener('mousedown', e => start(e.clientX, e.clientY));
-      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
-      window.addEventListener('mouseup', end);
-      img.addEventListener('touchstart', e => { if (e.touches[0]) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-      img.addEventListener('touchmove', e => { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-      img.addEventListener('touchend', end);
-    }
-
-    async function saveRaffleModal(e, editId) {
-      e.preventDefault();
-      const title = document.getElementById('rf-title').value.trim();
-      const price = Math.max(1, Number(document.getElementById('rf-price').value) || 1000);
-      const totalNumbers = Math.max(2, Number(document.getElementById('rf-total').value) || 100);
-      const drawDate = document.getElementById('rf-date').value;
-      const holderName = document.getElementById('rf-holder').value.trim();
-      const alias = document.getElementById('rf-alias').value.trim();
-      const phone = document.getElementById('rf-phone').value.trim();
-      const prizes = modalPrizesDraft.map(p => p.trim()).filter(Boolean).slice(0, 20);
-
-      if (editId) {
-        const rf = state.raffles.find(r => r.id === editId);
-        if (rf) {
-          rf.title = title;
-          rf.price = price;
-          rf.totalNumbers = totalNumbers;
-          rf.drawDate = drawDate;
-          rf.coverImage = modalCoverData;
-          rf.coverPosition = modalCoverPos;
-          rf.prizes = prizes;
-          rf.holderName = holderName;
-          rf.alias = alias;
-          rf.phone = phone;
-          if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(rf);
-          showToast('Rifa actualizada', 'success');
-        }
-      } else {
-        const newRaffle = {
-          id: 'rifa-' + Date.now(),
-          ownerId: getCurrentOwnerId(),
-          title,
-          price,
-          totalNumbers,
-          drawDate,
-          coverImage: modalCoverData,
-          coverPosition: modalCoverPos,
-          prizes,
-          holderName,
-          alias,
-          phone,
-          status: 'activa',
-          isLive: false,
-          winners: [],
-          createdAt: Date.now()
-        };
-        state.raffles.unshift(newRaffle);
-        state.selectedRaffleId = newRaffle.id;
-        addActivity(`Nueva rifa creada: ${title}`);
-        if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(newRaffle);
-        showToast('Rifa creada y publicada', 'success');
-      }
-
-      saveState();
-      closeModal();
-      render();
-    }
-
-    function drawSinglePrize(raffleId) {
+    async function drawSinglePrize(raffleId) {
       const rf = state.raffles.find(r => r.id === raffleId);
-      if (!rf || drawState.isRunning) return;
-      const nextPrize = getNextPrizeToDraw(rf);
-      if (!nextPrize) return showToast('Ya se sortearon todos los premios', 'info');
+      if (!rf) return;
+      const paid = getPaidEntries(rf.id);
+      if (!paid.length) return showToast('No hay números pagados para sortear', 'error');
 
-      const paidEntries = getPaidEntries(rf.id);
-      const alreadyWonNums = new Set((rf.winners || []).map(w => w.number));
-      const pool = paidEntries.filter(e => !alreadyWonNums.has(e.number));
-      if (!pool.length) return showToast('No hay números pagados disponibles para sortear', 'error');
+      const nextPrize = getNextPrizeToDraw(rf) || { prizeIndex: (rf.winners?.length || 0) + 1, prizeName: 'Premio Único' };
+      const picked = paid[Math.floor(Math.random() * paid.length)];
+      if (!Array.isArray(rf.winners)) rf.winners = [];
+      rf.winners.push({
+        prizeIndex: nextPrize.prizeIndex,
+        prizeName: nextPrize.prizeName,
+        number: picked.number,
+        buyerName: picked.buyerName,
+        drawnAt: Date.now()
+      });
 
-      drawState.isRunning = true;
-      let ticks = 0;
-      const timer = setInterval(async () => {
-        const rnd = pool[Math.floor(Math.random() * pool.length)];
-        drawState.spinningNumber = rnd.number;
-        render();
-        ticks++;
-        if (ticks >= 22) {
-          clearInterval(timer);
-          drawState.isRunning = false;
-          drawState.lastWinner = { ...rnd, ...nextPrize };
-          rf.winners = rf.winners || [];
-          rf.winners.push({
-            prizeIndex: nextPrize.prizeIndex,
-            prizeName: nextPrize.prizeName,
-            number: rnd.number,
-            buyerName: rnd.buyerName,
-            drawnAt: Date.now()
-          });
-          if (!getNextPrizeToDraw(rf)) {
-            rf.status = 'sorteada';
-            rf.deleteAt = Date.now() + 24 * 3600 * 1000;
-          }
-          addActivity(`Ganador ${nextPrize.prizeIndex}° premio (${rf.title}): #${String(rnd.number).padStart(2, '0')} - ${rnd.buyerName}`);
-          saveState();
-          if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(rf);
-          showToast(`¡Ganó el #${String(rnd.number).padStart(2, '0')} (${rnd.buyerName})!`, 'success');
-          render();
-        }
-      }, 85);
+      if (Array.isArray(rf.prizes) && rf.prizes.length && rf.winners.length >= rf.prizes.length) {
+        rf.status = 'sorteada';
+      }
+
+      if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(rf);
+      addActivity(`Ganador en "${rf.title}": #${String(picked.number).padStart(2, '0')} (${picked.buyerName})`);
+      saveState();
+      showToast(`¡Ganó el #${String(picked.number).padStart(2, '0')} — ${picked.buyerName}!`, 'success');
+      render();
     }
 
     function renderDrawView() {
       const visible = getVisibleRaffles();
       const rf = visible.find(r => r.id === state.selectedRaffleId) || visible[0];
-      if (!rf) {
-        return `<div class="card-modern p-8 text-center text-sm text-slate-500">Creá un sorteo primero para usar el Sorteo Automático.</div>`;
-      }
-      const nextPrize = getNextPrizeToDraw(rf);
+      if (!rf) return `<div class="card-modern p-8 text-center text-sm text-slate-500">Creá un sorteo primero para usar el Sorteo Automático.</div>`;
+
       const paidCount = getPaidEntries(rf.id).length;
+      const winners = Array.isArray(rf.winners) ? rf.winners : [];
+      const nextPrize = getNextPrizeToDraw(rf);
 
       return `
-        <div class="space-y-4">
-          <div class="card-modern p-5 text-center space-y-4">
-            ${rf.coverImage ? `<img src="${rf.coverImage}" alt="${rf.title}" class="w-full max-w-md mx-auto aspect-video object-cover rounded-2xl border border-slate-200" style="object-position: ${rf.coverPosition || '50% 50%'};" onerror="this.style.display='none'" />` : ''}
-            <div>
-              <h2 class="text-xl font-black text-slate-900">${rf.title}</h2>
-              <p class="text-xs text-slate-500 mt-1">${paidCount} números pagados listos para sortear</p>
-            </div>
-
-            <div class="flex justify-center">
-              <div class="w-32 h-32 rounded-full border-4 border-[#0212b5] bg-[#e8ecff] flex items-center justify-center text-5xl font-black text-[#0212b5] ${drawState.isRunning ? 'draw-spinning' : ''}">
-                ${drawState.spinningNumber !== null ? String(drawState.spinningNumber).padStart(2, '0') : '??'}
-              </div>
-            </div>
-
-            ${nextPrize ? `
-              <div>
-                <div class="text-xs font-bold text-slate-500 mb-2">Próximo premio: <strong class="text-slate-900">${nextPrize.prizeIndex}° ${nextPrize.prizeName}</strong></div>
-                <button type="button" onclick="drawSinglePrize('${rf.id}')" ${drawState.isRunning ? 'disabled' : ''} class="btn btn-primary px-6 py-3 text-sm font-extrabold">
-                  ${SVG_ICONS.dado('w-5 h-5')}
-                  <span>${drawState.isRunning ? 'Sorteando...' : 'Sortear premio ahora'}</span>
-                </button>
-              </div>
-            ` : `<div class="text-sm font-bold text-emerald-700">¡Todos los premios ya fueron sorteados!</div>`}
+        <div class="card-modern p-6 text-center space-y-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">${rf.title}</h2>
+            <p class="text-xs text-slate-500 mt-1">${paidCount} números pagados listos para sortear</p>
           </div>
+          ${nextPrize ? `<div class="text-sm font-bold text-[#0212b5]">Próximo premio: ${nextPrize.prizeIndex}° — ${nextPrize.prizeName}</div>` : `<div class="text-xs font-bold text-emerald-700">Todos los premios configurados ya fueron sorteados</div>`}
+          <button type="button" onclick="drawSinglePrize('${rf.id}')" class="btn btn-primary px-6 py-3 text-sm font-extrabold" ${paidCount === 0 ? 'disabled' : ''}>
+            ${SVG_ICONS.dado('w-5 h-5')}
+            <span>Sortear ahora</span>
+          </button>
 
-          ${(rf.winners || []).length ? `
-            <div class="card-modern p-5">
-              <h3 class="font-extrabold text-slate-900 mb-3">Ganadores</h3>
-              <div class="space-y-2">
-                ${rf.winners.map(w => `
-                  <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-xs sm:text-sm">
-                    <span class="font-bold text-emerald-900">${w.prizeIndex}° ${w.prizeName}</span>
-                    <span class="font-black text-emerald-700">#${String(w.number).padStart(2, '0')} · ${w.buyerName}</span>
+          ${winners.length ? `
+            <div class="pt-4 border-t border-slate-200 text-left space-y-2">
+              <div class="text-xs font-extrabold text-slate-700">Ganadores:</div>
+              ${winners.map(w => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <div>
+                    <div class="text-xs font-bold text-emerald-700">${w.prizeIndex}° ${w.prizeName}</div>
+                    <div class="font-extrabold text-slate-900">${w.buyerName}</div>
                   </div>
-                `).join('')}
-              </div>
+                  <span class="w-10 h-10 rounded-full bg-emerald-600 text-white font-black flex items-center justify-center text-sm">${String(w.number).padStart(2, '0')}</span>
+                </div>
+              `).join('')}
             </div>
           ` : ''}
         </div>
       `;
-    }
-
-    function closeModal() {
-      const root = document.getElementById('modal-root');
-      if (root) root.innerHTML = '';
     }
 
     function render() {
       const app = document.getElementById('app');
       if (!app) return;
 
-      if (!state.isAuthenticated && !state.isPublicShare) {
+      if (state.isPublicShare && !state.isAuthenticated) {
+        app.innerHTML = `
+          <div class="min-h-screen bg-[#f8fafc] pb-12">
+            <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+              <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+                <button type="button" onclick="navigate('store')" class="flex items-center justify-center" title="Inicio">
+                  ${SVG_ICONS.logo('w-12 h-12 sm:w-14 sm:h-14')}
+                </button>
+                <span class="px-3 py-1 rounded-full bg-[#e8ecff] text-[#0212b5] text-[11px] font-extrabold">Tienda Pública</span>
+              </div>
+            </header>
+            <main class="max-w-4xl mx-auto px-4 py-5">
+              ${renderStoreView()}
+            </main>
+          </div>
+        `;
+        return;
+      }
+
+      if (!state.isAuthenticated) {
         app.innerHTML = renderAuthView();
         return;
       }
 
-      const views = {
-        dashboard: { title: 'Panel Principal', render: renderDashboardView },
-        raffles: { title: 'Mis Rifas', render: renderRafflesView },
-        buyers: { title: 'Compradores', render: renderBuyersView },
-        store: { title: 'Tienda Pública', render: renderStoreView },
-        draw: { title: 'Sorteo Automático', render: renderDrawView }
-      };
+      let content = '';
+      if (state.currentView === 'dashboard') content = renderDashboardView();
+      else if (state.currentView === 'raffles') content = renderRafflesView();
+      else if (state.currentView === 'buyers') content = renderBuyersView();
+      else if (state.currentView === 'store') content = renderStoreView();
+      else if (state.currentView === 'draw') content = renderDrawView();
+      else content = renderDashboardView();
 
-      const active = views[state.currentView] || views.dashboard;
-      const isPublicOnly = state.isPublicShare && !state.isAuthenticated;
+      const navItems = [
+        { id: 'dashboard', label: 'Inicio', icon: SVG_ICONS.logo('w-5 h-5') },
+        { id: 'raffles', label: 'Rifas', icon: SVG_ICONS.ticket('w-5 h-5') },
+        { id: 'buyers', label: 'Pagos', icon: SVG_ICONS.redes('w-5 h-5'), badge: state.newReservationsCount || 0 },
+        { id: 'store', label: 'Tienda', icon: SVG_ICONS.pesos('w-5 h-5') },
+        { id: 'draw', label: 'Sorteo', icon: SVG_ICONS.dado('w-5 h-5') }
+      ];
 
       app.innerHTML = `
-        <div class="min-h-screen flex flex-col bg-[#f8fafc] pb-20 md:pb-8">
-          <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-            <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${SVG_ICONS.logo('w-9 h-9')}
-                <div class="min-w-0">
-                  <div class="font-black text-sm sm:text-base text-[#0212b5] truncate">Colibrí de la Suerte</div>
-                  <div class="text-[11px] font-semibold text-slate-500 truncate">${active.title}</div>
-                </div>
+        <div class="min-h-screen bg-[#f8fafc] pb-24">
+          <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+            <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+              <button type="button" onclick="navigate('dashboard')" class="flex items-center justify-center" title="Ir al panel general">
+                ${SVG_ICONS.logo('w-12 h-12 sm:w-14 sm:h-14')}
+              </button>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openProfileModal()" class="btn btn-soft px-3 py-1.5 text-xs font-extrabold">
+                  Mi Perfil
+                </button>
               </div>
-              ${!isPublicOnly ? `
-                <div class="flex items-center gap-2">
-                  <button type="button" onclick="logout()" class="btn btn-outline px-3 py-1.5 text-xs">Salir</button>
-                </div>
-              ` : ''}
             </div>
           </header>
 
-          <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5">
-            ${active.render()}
+          <main class="max-w-4xl mx-auto px-4 py-5">
+            ${content}
           </main>
 
-          ${!isPublicOnly ? `
-            <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 md:sticky md:bottom-auto md:border-t-0 md:border-b md:bg-transparent">
-              <div class="max-w-5xl mx-auto px-2 py-2 grid grid-cols-5 gap-1">
-                ${[
-                  { id: 'dashboard', label: 'Panel', icon: SVG_ICONS.trophy('w-5 h-5') },
-                  { id: 'raffles', label: 'Rifas', icon: SVG_ICONS.ticket('w-5 h-5') },
-                  { id: 'buyers', label: 'Pagos', icon: SVG_ICONS.redes('w-5 h-5'), badge: state.newReservationsCount || 0 },
-                  { id: 'store', label: 'Tienda', icon: SVG_ICONS.pesos('w-5 h-5') },
-                  { id: 'draw', label: 'Sorteo', icon: SVG_ICONS.dado('w-5 h-5') }
-                ].map(item => `
-                  <button type="button" onclick="navigate('${item.id}')" class="relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] sm:text-xs font-bold transition ${state.currentView === item.id ? 'bg-[#e8ecff] text-[#0212b5]' : 'text-slate-500 hover:bg-slate-100'}">
-                    ${item.icon}
-                    <span class="mt-0.5">${item.label}</span>
-                    ${item.badge ? `<span class="absolute top-1 right-2 px-1.5 rounded-full bg-red-600 text-white text-[9px] font-black">${item.badge}</span>` : ''}
+          <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200">
+            <div class="max-w-4xl mx-auto px-2 h-16 grid grid-cols-5 items-center">
+              ${navItems.map(it => {
+                const active = state.currentView === it.id;
+                return `
+                  <button type="button" onclick="navigate('${it.id}')" class="relative flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl transition ${active ? 'text-[#0212b5] font-black' : 'text-slate-500 font-semibold'}">
+                    ${it.icon}
+                    <span class="text-[10px] sm:text-xs leading-none">${it.label}</span>
+                    ${it.badge ? `<span class="absolute top-0.5 right-3 sm:right-6 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center">${it.badge}</span>` : ''}
                   </button>
-                `).join('')}
-              </div>
-            </nav>
-          ` : ''}
+                `;
+              }).join('')}
+            </div>
+          </nav>
         </div>
       `;
     }
 
-    // Actualizar contadores regresivos cada segundo
-    setInterval(() => {
-      document.querySelectorAll('.countdown-draw').forEach(el => {
-        const d = el.getAttribute('data-draw-date');
-        if (d) el.textContent = getDrawCountdownText(d);
-      });
-      document.querySelectorAll('.countdown-delete').forEach(el => {
-        const ts = Number(el.getAttribute('data-delete-at'));
-        if (ts) el.textContent = formatCountdown(ts);
-      });
-    }, 1000);
-
-    // Iniciar app
     const initialHash = (window.location.hash || '').replace('#', '');
     if (['dashboard', 'raffles', 'buyers', 'store', 'draw'].includes(initialHash)) {
       state.currentView = initialHash;
     }
     render();
+    setTimeout(maybeShowTutorial, 450);
   </script>
 
   <script>
