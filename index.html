@@ -961,6 +961,7 @@
       const totalNumbers = Math.max(2, Math.min(1000, Number(document.getElementById('rf-total')?.value) || 100));
       const drawDate = document.getElementById('rf-draw-date')?.value.trim() || '';
       const coverImage = document.getElementById('rf-cover')?.value.trim() || '';
+      const coverPosition = document.getElementById('rf-cover-position')?.value.trim() || '50% 50%';
       const motive = document.getElementById('rf-motive')?.value.trim() || '';
       const prizes = Array.from(document.querySelectorAll('.rf-prize-input'))
         .map(el => el.value.trim())
@@ -985,6 +986,7 @@
             totalNumbers,
             drawDate,
             coverImage,
+            coverPosition,
             motive,
             prizes,
             holderName,
@@ -1010,7 +1012,7 @@
         totalNumbers,
         drawDate,
         coverImage,
-        coverPosition: '50% 50%',
+        coverPosition,
         motive,
         prizes,
         holderName,
@@ -1024,13 +1026,160 @@
       };
       openRaffleVisibilityChoiceModal(draftRaffle);
     }
+    function updateRaffleCoverPreview() {
+      const url = (document.getElementById('rf-cover')?.value || '').trim();
+      const pos = (document.getElementById('rf-cover-position')?.value || '50% 50%').trim();
+      const wrap = document.getElementById('rf-cover-preview-wrap');
+      const img = document.getElementById('rf-cover-preview');
+      if (!wrap || !img) return;
+      if (url) {
+        img.src = url;
+        img.style.objectPosition = pos;
+        wrap.classList.remove('hidden');
+      } else {
+        img.removeAttribute('src');
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function centerRaffleCoverPosition() {
+      const posInput = document.getElementById('rf-cover-position');
+      const img = document.getElementById('rf-cover-preview');
+      if (posInput) posInput.value = '50% 50%';
+      if (img) img.style.objectPosition = '50% 50%';
+    }
+
+    function initRaffleCoverDrag() {
+      const wrap = document.getElementById('rf-cover-preview-wrap');
+      const img = document.getElementById('rf-cover-preview');
+      const posInput = document.getElementById('rf-cover-position');
+      if (!wrap || !img || !posInput || wrap.dataset.dragInit === '1') return;
+      wrap.dataset.dragInit = '1';
+
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let startPosX = 50;
+      let startPosY = 50;
+
+      const parsePos = (val) => {
+        const parts = String(val || '50% 50%').trim().split(/\s+/);
+        const x = parseFloat(parts[0]);
+        const y = parseFloat(parts[1]);
+        return {
+          x: Number.isFinite(x) ? Math.max(0, Math.min(100, x)) : 50,
+          y: Number.isFinite(y) ? Math.max(0, Math.min(100, y)) : 50
+        };
+      };
+
+      const startDrag = (clientX, clientY) => {
+        dragging = true;
+        startX = clientX;
+        startY = clientY;
+        const p = parsePos(posInput.value);
+        startPosX = p.x;
+        startPosY = p.y;
+        wrap.style.cursor = 'grabbing';
+      };
+
+      const moveDrag = (clientX, clientY) => {
+        if (!dragging) return;
+        const rect = wrap.getBoundingClientRect();
+        const w = Math.max(1, rect.width);
+        const h = Math.max(1, rect.height);
+        const dxPct = ((clientX - startX) / w) * 100;
+        const dyPct = ((clientY - startY) / h) * 100;
+        const nextX = Math.max(0, Math.min(100, startPosX - dxPct));
+        const nextY = Math.max(0, Math.min(100, startPosY - dyPct));
+        const val = `${nextX.toFixed(1)}% ${nextY.toFixed(1)}%`;
+        posInput.value = val;
+        img.style.objectPosition = val;
+      };
+
+      const endDrag = () => {
+        dragging = false;
+        wrap.style.cursor = 'grab';
+      };
+
+      wrap.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        startDrag(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      wrap.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        const t = e.touches[0];
+        if (!t) return;
+        startDrag(t.clientX, t.clientY);
+      }, { passive: true });
+      wrap.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        const t = e.touches[0];
+        if (!t) return;
+        e.preventDefault();
+        moveDrag(t.clientX, t.clientY);
+      }, { passive: false });
+      wrap.addEventListener('touchend', endDrag);
+      wrap.addEventListener('touchcancel', endDrag);
+    }
+
+    function handleRaffleCoverUpload(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        return showToast('Seleccioná un archivo de imagen válido', 'error');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rawDataUrl = reader.result;
+        if (typeof rawDataUrl !== 'string') return;
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1280;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const target = document.getElementById('rf-cover');
+          if (target) {
+            target.value = compressedDataUrl;
+            centerRaffleCoverPosition();
+            updateRaffleCoverPreview();
+            initRaffleCoverDrag();
+            showToast('Imagen optimizada y cargada', 'success');
+          }
+        };
+        img.onerror = () => showToast('No se pudo procesar la imagen', 'error');
+        img.src = rawDataUrl;
+      };
+      reader.onerror = () => showToast('No se pudo leer la imagen', 'error');
+      reader.readAsDataURL(file);
+    }
 
     let _pendingRaffleDraft = null;
 
     function openRaffleVisibilityChoiceModal(draftRaffle) {
+      if (!draftRaffle) return;
       _pendingRaffleDraft = draftRaffle;
       const root = document.getElementById('modal-root');
       if (!root) return;
+
       root.innerHTML = `
         <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div class="card-modern w-full max-w-md p-6 bg-white text-center space-y-4">
@@ -1365,7 +1514,7 @@
     }
 
     function renderRafflePrizeRows(prizes = []) {
-      const list = Array.isArray(prizes) && prizes.length ? prizes : [''];
+      const list = Array.isArray(prizes) && prizes.length ? prizes.slice(0, 5) : [''];
       return list.map((p, idx) => `
         <div class="flex items-center gap-2 rf-prize-row">
           <span class="w-9 text-center text-xs font-black text-[#0212b5] shrink-0">${idx + 1}°</span>
@@ -1379,7 +1528,7 @@
       const container = document.getElementById('rf-prizes-list');
       if (!container) return;
       const count = container.querySelectorAll('.rf-prize-row').length;
-      if (count >= 20) return showToast('Máximo 20 premios por rifa', 'info');
+      if (count >= 5) return showToast('Máximo 5 premios por rifa', 'info');
       const div = document.createElement('div');
       div.className = 'flex items-center gap-2 rf-prize-row';
       div.innerHTML = `
@@ -1403,27 +1552,6 @@
       }
     }
 
-    function handleRaffleCoverUpload(input) {
-      const file = input?.files?.[0];
-      if (!file) return;
-      if (!file.type.startsWith('image/')) {
-        return showToast('Seleccioná un archivo de imagen válido', 'error');
-      }
-      if (file.size > 1.5 * 1024 * 1024) {
-        return showToast('La imagen debe pesar menos de 1.5 MB', 'error');
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const target = document.getElementById('rf-cover');
-        if (target && typeof reader.result === 'string') {
-          target.value = reader.result;
-          showToast('Imagen cargada', 'success');
-        }
-      };
-      reader.onerror = () => showToast('No se pudo leer la imagen', 'error');
-      reader.readAsDataURL(file);
-    }
-
     function openRaffleModal(raffleId = null) {
       const ex = raffleId ? state.raffles.find(r => r.id === raffleId) : null;
       const u = state.user || {};
@@ -1433,6 +1561,7 @@
       const defaultHolder = ex?.holderName || u.name || '';
       const defaultAlias = ex?.alias || u.alias || '';
       const defaultPhone = ex?.phone || u.phone || '';
+      const defaultCoverPos = ex?.coverPosition || '50% 50%';
 
       root.innerHTML = `
         <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1444,6 +1573,24 @@
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Título de la rifa *</label>
               <input id="rf-title" type="text" class="input-modern" value="${escapeHtml(ex?.title || '')}" placeholder="Ej: Colaboración solidaria" required />
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <label class="block text-xs font-bold text-slate-700">Imagen de portada <span class="font-normal text-slate-400">(opcional)</span></label>
+              <div class="flex items-center gap-2">
+                <input id="rf-cover" type="text" class="input-modern flex-1" value="${escapeHtml(ex?.coverImage || '')}" oninput="updateRaffleCoverPreview()" placeholder="Pegar URL de imagen..." />
+                <label class="btn btn-outline px-3 py-2 text-xs shrink-0 cursor-pointer">
+                  Subir
+                  <input type="file" accept="image/*" class="hidden" onchange="handleRaffleCoverUpload(this)" />
+                </label>
+              </div>
+              <input id="rf-cover-position" type="hidden" value="${escapeHtml(defaultCoverPos)}" />
+              <div id="rf-cover-preview-wrap" class="relative w-full aspect-video rounded-xl overflow-hidden border border-slate-300 bg-slate-200 select-none ${ex?.coverImage ? '' : 'hidden'}" style="cursor: grab; touch-action: none;">
+                <img id="rf-cover-preview" src="${escapeHtml(ex?.coverImage || '')}" alt="Vista previa de portada" class="w-full h-full object-cover pointer-events-none" style="object-position: ${escapeHtml(defaultCoverPos)};" onerror="document.getElementById('rf-cover-preview-wrap')?.classList.add('hidden')" />
+                <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 pointer-events-none">
+                  <span class="px-2.5 py-1 rounded-full bg-slate-900/70 text-white text-[10px] font-bold">Arrastrá para centrar</span>
+                  <button type="button" onclick="centerRaffleCoverPosition()" class="pointer-events-auto px-2.5 py-1 rounded-full bg-white/95 text-[#0212b5] text-[10px] font-extrabold shadow">Centrar</button>
+                </div>
+              </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -1460,50 +1607,48 @@
               <input id="rf-draw-date" type="text" inputmode="numeric" maxlength="14" oninput="formatDrawDateInput(this)" class="input-modern" value="${escapeHtml(ex?.drawDate || '')}" placeholder="31/12/26 21:00" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Visibilidad del sorteo</label>
-              <select id="rf-visibility" class="input-modern font-semibold">
-                <option value="publico" ${(ex?.visibility || 'publico') === 'publico' ? 'selected' : ''}>Público — cualquier persona con el link puede entrar</option>
-                <option value="privado" ${ex?.visibility === 'privado' ? 'selected' : ''}>Privado — requiere aprobación del administrador</option>
-              </select>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Pequeña descripción del sorteo <span class="font-normal text-slate-400">(opcional)</span></label>
+              <textarea id="rf-motive" rows="2" class="input-modern resize-none" placeholder="Ej: Todo lo recaudado será destinado a...">${escapeHtml(ex?.motive || '')}</textarea>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <label class="block text-xs font-bold text-slate-700">Imagen de portada <span class="font-normal text-slate-400">(opcional)</span></label>
-              <div class="flex items-center gap-2">
-                <input id="rf-cover" type="text" class="input-modern flex-1" value="${escapeHtml(ex?.coverImage || '')}" placeholder="Pegar URL de imagen..." />
-                <label class="btn btn-outline px-3 py-2 text-xs shrink-0 cursor-pointer">
-                  Subir
-                  <input type="file" accept="image/*" class="hidden" onchange="handleRaffleCoverUpload(this)" />
-                </label>
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-xs font-bold text-slate-700">Premios del sorteo <span class="font-normal text-slate-400">(hasta 5)</span></label>
+                <button type="button" onclick="addRafflePrizeRow()" class="btn btn-soft px-3 py-1 text-[11px] font-extrabold">+ Agregar premio</button>
+              </div>
+              <div id="rf-prizes-list" class="space-y-2">
+                ${renderRafflePrizeRows(ex?.prizes || [])}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Alias del administrador</label>
+                <input id="rf-alias" type="text" class="input-modern bg-white" value="${escapeHtml(defaultAlias)}" placeholder="Ej: mi.alias.mp" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Teléfono / WhatsApp</label>
+                <input id="rf-phone" type="tel" class="input-modern bg-white" value="${escapeHtml(defaultPhone)}" placeholder="Ej: 3624..." />
               </div>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Motivo / Destino de la recaudación <span class="font-normal text-slate-400">(opcional)</span></label>
-              <textarea id="rf-motive" rows="2" class="input-modern" placeholder="Ej: Todo lo recaudado será destinado a...">${escapeHtml(ex?.motive || '')}</textarea>
-            </div>
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="block text-xs font-bold text-slate-700">Premios del sorteo</label>
-                <button type="button" onclick="addRafflePrizeRow()" class="btn btn-soft px-3 py-1 text-xs">+ Agregar premio</button>
-              </div>
-              <div id="rf-prizes-list" class="space-y-2">
-                ${renderRafflePrizeRows(ex?.prizes)}
-              </div>
-            </div>
-            <div class="pt-2 border-t border-slate-200 space-y-2.5">
-              <div class="text-xs font-extrabold text-slate-700">Datos de pago / depósito</div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">A nombre de quién va depositado</label>
-                <input id="rf-holder" type="text" class="input-modern" value="${escapeHtml(defaultHolder)}" />
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Alias / CBU</label>
-                  <input id="rf-alias" type="text" class="input-modern" value="${escapeHtml(defaultAlias)}" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp / Teléfono</label>
-                  <input id="rf-phone" type="tel" class="input-modern" value="${escapeHtml(defaultPhone)}" />
-                </div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Visibilidad del sorteo</label>
+              <input id="rf-visibility" type="hidden" value="${(ex?.visibility || 'publico') === 'privado' ? 'privado' : 'publico'}" />
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  id="rf-vis-publico-btn"
+                  onclick="document.getElementById('rf-visibility').value='publico'; this.className='py-2.5 px-3 rounded-xl border-2 text-xs font-extrabold transition bg-sky-400 border-sky-500 text-white shadow-sm ring-2 ring-sky-200'; document.getElementById('rf-vis-privado-btn').className='py-2.5 px-3 rounded-xl border-2 text-xs font-extrabold transition bg-slate-900 border-slate-900 text-slate-300 opacity-70 hover:opacity-100';"
+                  class="py-2.5 px-3 rounded-xl border-2 text-xs font-extrabold transition ${(ex?.visibility || 'publico') === 'publico' ? 'bg-sky-400 border-sky-500 text-white shadow-sm ring-2 ring-sky-200' : 'bg-sky-100 border-sky-300 text-sky-900 opacity-75 hover:opacity-100'}"
+                >
+                  Público
+                </button>
+                <button
+                  type="button"
+                  id="rf-vis-privado-btn"
+                  onclick="document.getElementById('rf-visibility').value='privado'; this.className='py-2.5 px-3 rounded-xl border-2 text-xs font-extrabold transition bg-slate-900 border-slate-900 text-white shadow-sm ring-2 ring-slate-300'; document.getElementById('rf-vis-publico-btn').className='py-2.5 px-3 rounded-xl border-2 text-xs font-extrabold transition bg-sky-100 border-sky-300 text-sky-900 opacity-75 hover:opacity-100';"
+                  class="py-2.5 px-3 rounded-xl border-2 text-xs font-extrabold transition ${ex?.visibility === 'privado' ? 'bg-slate-900 border-slate-900 text-white shadow-sm ring-2 ring-slate-300' : 'bg-slate-900 border-slate-900 text-slate-300 opacity-70 hover:opacity-100'}"
+                >
+                  Privado
+                </button>
               </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
@@ -1513,6 +1658,8 @@
           </form>
         </div>
       `;
+      updateRaffleCoverPreview();
+      initRaffleCoverDrag();
     }
 
     async function deleteRaffle(raffleId) {
@@ -2894,6 +3041,8 @@
       addRafflePrizeRow,
       removeRafflePrizeRow,
       handleRaffleCoverUpload,
+      updateRaffleCoverPreview,
+      centerRaffleCoverPosition,
       formatDrawDateInput,
       openRaffleModal,
       saveRaffleModal,
