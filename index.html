@@ -407,10 +407,7 @@
             state.isPublicShare = false;
             return;
           }
-          if (state.isAuthenticated) {
-            state.isPublicShare = false;
-            return;
-          }
+          // Siempre abrir el sorteo compartido al entrar por el enlace (?rifa=...), incluso si hay sesión iniciada
           state.isPublicShare = true;
           state.currentView = 'store';
           state.selectedRaffleId = sharedId;
@@ -2029,6 +2026,8 @@
         const myReqId = getMyAccessRequestId(rf.id);
         const myReq = Array.isArray(rf.accessRequests) ? rf.accessRequests.find(r => r.id === myReqId) : null;
         if (!myReq || myReq.status !== 'aprobado') {
+          const prefillName = state.isAuthenticated ? (state.user?.name || '') : '';
+          const prefillPhone = state.isAuthenticated ? (state.user?.phone || '') : '';
           return `
             <div class="card-modern p-6 max-w-md mx-auto text-center space-y-4">
               <div class="flex justify-center">${SVG_ICONS.logo('w-14 h-14')}</div>
@@ -2049,11 +2048,11 @@
                 <form onsubmit="requestPrivateRaffleAccess(event, '${rf.id}')" class="space-y-2.5 text-left">
                   <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tu nombre y apellido *</label>
-                    <input id="priv-req-name" type="text" class="input-modern" placeholder="Ej: Juan Pérez" required />
+                    <input id="priv-req-name" type="text" class="input-modern" value="${escapeHtml(prefillName)}" placeholder="Ej: Juan Pérez" required />
                   </div>
                   <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tu WhatsApp *</label>
-                    <input id="priv-req-phone" type="tel" class="input-modern" placeholder="3624..." required />
+                    <input id="priv-req-phone" type="tel" class="input-modern" value="${escapeHtml(prefillPhone)}" placeholder="3624..." required />
                   </div>
                   <button type="submit" class="btn btn-primary w-full py-2.5 text-sm font-extrabold">Solicitar acceso</button>
                 </form>
@@ -2240,8 +2239,8 @@
                 <div class="font-black text-[#0212b5]">Total: $${totalSelectedAmount.toLocaleString('es-AR')}</div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input id="store-buyer-name" type="text" class="input-modern" placeholder="Tu nombre y apellido *" required />
-                <input id="store-buyer-phone" type="tel" class="input-modern" placeholder="Tu WhatsApp *" required />
+                <input id="store-buyer-name" type="text" class="input-modern" value="${escapeHtml(state.isAuthenticated ? (state.user?.name || '') : '')}" placeholder="Tu nombre y apellido *" required />
+                <input id="store-buyer-phone" type="tel" class="input-modern" value="${escapeHtml(state.isAuthenticated ? (state.user?.phone || '') : '')}" placeholder="Tu WhatsApp *" required />
               </div>
               <button type="submit" class="btn btn-primary w-full py-3 text-sm font-extrabold">Confirmar reserva</button>
             </form>
@@ -2658,7 +2657,7 @@
 
     function getVisibleRaffles() {
       const list = Array.isArray(state.raffles) ? state.raffles : [];
-      if (state.isPublicShare && !state.isAuthenticated) {
+      if (state.isPublicShare) {
         if (state.selectedRaffleId) {
           const match = list.filter(r => r.id === state.selectedRaffleId);
           if (match.length) return match;
@@ -2923,7 +2922,7 @@
       const app = document.getElementById('app');
       if (!app) return;
 
-      if (state.isPublicShare && !state.isAuthenticated) {
+      if (state.isPublicShare) {
         const publicRaffle = getVisibleRaffles().find(r => r.id === state.selectedRaffleId) || getVisibleRaffles()[0];
         const orgName = publicRaffle?.holderName || state.user?.name || 'Administrador';
         const orgInitial = orgName.trim().charAt(0).toUpperCase();
@@ -3024,7 +3023,7 @@
     }
 
     const initialSharedRaffleId = new URLSearchParams(window.location.search).get('rifa');
-    if (initialSharedRaffleId && window.location.hash !== '#login' && sessionStorage.getItem('colibri_force_login') !== '1' && !state.isAuthenticated) {
+    if (initialSharedRaffleId && window.location.hash !== '#login' && sessionStorage.getItem('colibri_force_login') !== '1') {
       state.isPublicShare = true;
       state.currentView = 'store';
       state.selectedRaffleId = initialSharedRaffleId;
