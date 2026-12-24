@@ -1466,7 +1466,7 @@
         return showToast('Completá nombre, alias y teléfono', 'error');
       }
 
-      state.user = {
+      const updatedUser = {
         ...state.user,
         name,
         alias,
@@ -1475,6 +1475,21 @@
         city,
         street
       };
+
+      state.user = updatedUser;
+      const profileKey = (updatedUser.email || '').toLowerCase().trim() || updatedUser.uid;
+      if (profileKey) {
+        if (!state.profiles || typeof state.profiles !== 'object') state.profiles = {};
+        state.profiles[profileKey] = {
+          name,
+          alias,
+          phone,
+          province,
+          city,
+          street,
+          photoURL: updatedUser.photoURL || null
+        };
+      }
 
       addActivity(`Perfil actualizado: ${name}`);
       saveState();
@@ -1503,19 +1518,26 @@
 
     function applyAuthenticatedUser(userData = {}) {
       const prevUser = state.user || {};
-      const nextUid = userData.uid || prevUser.uid || null;
-      const nextEmail = userData.email ?? prevUser.email ?? '';
-      const isDifferentAccount =
-        (prevUser.uid && nextUid && prevUser.uid !== nextUid) ||
-        (prevUser.email && nextEmail && prevUser.email.toLowerCase() !== String(nextEmail).toLowerCase());
+      const nextUid = userData.uid || null;
+      const nextEmail = String(userData.email ?? '').trim();
+      const nextKey = nextEmail.toLowerCase() || nextUid;
+      const prevKey = String(prevUser.email || '').toLowerCase().trim() || prevUser.uid;
+      const isDifferentAccount = Boolean(prevKey && nextKey && prevKey !== nextKey);
+
+      if (!state.profiles || typeof state.profiles !== 'object') state.profiles = {};
+      const savedProfile = (nextKey && state.profiles[nextKey]) ? state.profiles[nextKey] : {};
 
       state.user = {
-        ...prevUser,
-        uid: nextUid,
-        name: userData.name || prevUser.name || 'Organizador',
+        uid: nextUid || (isDifferentAccount ? null : prevUser.uid || null),
+        name: savedProfile.name || userData.name || (isDifferentAccount ? 'Organizador' : prevUser.name || 'Organizador'),
         email: nextEmail,
-        photoURL: userData.photoURL ?? prevUser.photoURL ?? null,
-        provider: userData.provider || prevUser.provider || 'email'
+        alias: savedProfile.alias || '',
+        phone: savedProfile.phone || '',
+        province: savedProfile.province || '',
+        city: savedProfile.city || '',
+        street: savedProfile.street || '',
+        photoURL: userData.photoURL ?? savedProfile.photoURL ?? null,
+        provider: userData.provider || 'email'
       };
       if (isDifferentAccount) {
         state.activities = [];
@@ -1651,6 +1673,7 @@
       } catch (e) {}
       state.isAuthenticated = false;
       state.isPublicShare = false;
+      state.user = { uid: null, name: '', email: '', alias: '', phone: '', province: '', city: '', street: '', photoURL: null };
       state.activities = [];
       state.selectedRaffleId = null;
       state.buyerRaffleId = null;
@@ -1791,7 +1814,10 @@
       }).join('');
 
       return `
-        <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-3">Tienda Pública</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">${isAdmin ? 'Mis Sorteos' : 'Sorteo Público'}</h2>
+          ${isAdmin ? `<button type="button" onclick="copyRaffleLink('${rf.id}')" class="btn btn-soft px-3.5 py-1.5 text-xs font-extrabold">${SVG_ICONS.compartir('w-4 h-4')}<span>Compartir sorteo</span></button>` : ''}
+        </div>
 
         ${visible.length > 1 && isAdmin ? `
           <div class="flex gap-2 overflow-x-auto pb-2 mb-3">
@@ -2545,26 +2571,26 @@
         <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-4">Panel Principal</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
           <button type="button" onclick="navigate('raffles')" class="card-sketch-accent p-5 text-center space-y-1">
-            <div class="flex justify-center">${SVG_ICONS.ticket('w-9 h-9')}</div>
+            <div class="flex justify-center">${SVG_ICONS.ticket('w-[72px] h-[72px]')}</div>
             <div class="text-2xl font-black text-[#0212b5]">${activeRaffles}</div>
             <div class="text-sm font-extrabold text-slate-900">Rifas Activas</div>
             <div class="text-xs text-slate-500">Tocar para gestionar</div>
           </button>
           <button type="button" onclick="navigate('buyers')" class="card-sketch-accent p-5 text-center space-y-1 relative">
             ${state.newReservationsCount ? `<span class="absolute top-3 right-3 min-w-[24px] h-6 px-2 rounded-full bg-red-600 text-white text-xs font-black flex items-center justify-center shadow-sm">${state.newReservationsCount}</span>` : ''}
-            <div class="flex justify-center">${SVG_ICONS.redes('w-9 h-9')}</div>
+            <div class="flex justify-center">${SVG_ICONS.redes('w-[72px] h-[72px]')}</div>
             <div class="text-2xl font-black text-[#0212b5]">${myBuyers.length}</div>
             <div class="text-sm font-extrabold text-slate-900">Compradores</div>
             <div class="text-xs text-slate-500">Tocar para ver pagos</div>
           </button>
           <button type="button" onclick="navigate('buyers')" class="card-sketch-accent p-5 text-center space-y-1">
-            <div class="flex justify-center">${SVG_ICONS.pesos('w-9 h-9')}</div>
+            <div class="flex justify-center">${SVG_ICONS.pesos('w-[72px] h-[72px]')}</div>
             <div class="text-2xl font-black text-[#0212b5]">$${totalSales.toLocaleString('es-AR')}</div>
             <div class="text-sm font-extrabold text-slate-900">Ventas Totales</div>
             <div class="text-xs text-slate-500">Planilla A–Z de pagados</div>
           </button>
           <button type="button" onclick="navigate('draw')" class="card-sketch-accent p-5 text-center space-y-1">
-            <div class="flex justify-center">${SVG_ICONS.trophy('w-9 h-9')}</div>
+            <div class="flex justify-center">${SVG_ICONS.trophy('w-[72px] h-[72px]')}</div>
             <div class="text-2xl font-black text-[#0212b5]">${drawsDone}</div>
             <div class="text-sm font-extrabold text-slate-900">Sorteos</div>
             <div class="text-xs text-slate-500">Listos para sortear</div>
@@ -2637,7 +2663,7 @@
         { id: 'dashboard', label: 'Inicio', icon: SVG_ICONS.logo('w-5 h-5') },
         { id: 'raffles', label: 'Rifas', icon: SVG_ICONS.ticket('w-5 h-5') },
         { id: 'buyers', label: 'Pagos', icon: SVG_ICONS.redes('w-5 h-5'), badge: state.newReservationsCount || 0 },
-        { id: 'store', label: 'Tienda', icon: SVG_ICONS.pesos('w-5 h-5') },
+        { id: 'store', label: 'Mis Sorteos', icon: SVG_ICONS.pesos('w-5 h-5') },
         { id: 'draw', label: 'Sorteo', icon: SVG_ICONS.dado('w-5 h-5') }
       ];
 
