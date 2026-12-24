@@ -1953,7 +1953,7 @@
       saveState();
       if (window._fbDb?.saveBuyer) await window._fbDb.saveBuyer(newBuyer);
 
-      const aliasToCopy = rf.alias || state.user?.alias || '';
+      const aliasToCopy = rf.alias || (state.user && state.user.alias) || '';
       if (aliasToCopy) copyTextValue(aliasToCopy, `Reserva creada. Alias "${aliasToCopy}" copiado`);
       else showToast('¡Reserva registrada!', 'success');
       render();
@@ -3023,60 +3023,11 @@
       state.currentView = initialHash;
     }
 
-    const fallbackFn = (name) => window[name] || (() => {});
-
-    // Exponer funciones clave en window para handlers inline y depuración segura
-    Object.assign(window, {
-      navigate,
-      goBack,
-      openProfileModal,
-      saveProfileModal,
-      finishTutorial,
-      tutorialNext,
-      tutorialPrev,
-      closeModal,
-      openSalesSheetModal: fallbackFn('openSalesSheetModal'),
-      selectRaffle,
-      deleteRaffle,
-      addRafflePrizeRow,
-      removeRafflePrizeRow,
-      handleRaffleCoverUpload,
-      updateRaffleCoverPreview,
-      centerRaffleCoverPosition,
-      formatDrawDateInput,
-      openRaffleModal,
-      saveRaffleModal,
-      openRaffleVisibilityChoiceModal,
-      confirmPendingRaffleVisibility,
-      openCashSaleModal,
-      saveCashSale,
-      deleteBuyer,
-      approveBuyer,
-      copyTextValue,
-      reserveFromStore,
-      requestPrivateRaffleAccess,
-      updateAccessRequest,
-      runPrizeDraw,
-      resetDrawWinners,
-      openOrganizerLogin,
-      openAdminNumberModal,
-      applyAdminNumberAction,
-      copyRaffleLink,
-      openOrganizerProfileModal,
-      handleSocialAuth,
-      handleEmailAuth,
-      applyAuthenticatedUser,
-      logout,
-      render
-    });
-
-    render();
-    setTimeout(maybeShowTutorial, 450);
-  </script>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    const initialSharedRaffleId = new URLSearchParams(window.location.search).get('rifa');
+    if (initialSharedRaffleId && window.location.hash !== '#login' && sessionStorage.getItem('colibri_force_login') !== '1' && !state.isAuthenticated) {
+      state.isPublicShare = true;
+      state.currentView = 'store';
+      state.selectedRaffleId = initialSharedRaffleId;
     }
   </script>
 </body>
