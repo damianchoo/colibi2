@@ -401,10 +401,15 @@
           state.selectedRaffleId = sharedId;
           const rf = await window._fbDb.getRaffleById(sharedId);
           if (rf) {
+            state.sharedRaffleMissing = false;
             const exists = state.raffles.findIndex(r => r.id === rf.id);
             if (exists === -1) state.raffles.push(rf);
             else state.raffles[exists] = rf;
             if (typeof saveState === 'function') saveState();
+            if (typeof render === 'function') render();
+          } else {
+            const localMatch = Array.isArray(state.raffles) ? state.raffles.find(r => r.id === sharedId) : null;
+            state.sharedRaffleMissing = !localMatch;
             if (typeof render === 'function') render();
           }
         }
@@ -457,12 +462,12 @@
                     if (rf) {
                       const numsText = (b.numbers || []).map(n => String(n).padStart(2, '0')).join(', ');
                       const notice = `¡Nueva reserva de ${b.name} (${numsText}) en "${rf.title}"!`;
-                      if (state.currentView !== 'buyers') {
+                      if (state.currentView !== 'buyers' && !state.isPublicShare) {
                         state.newReservationsCount = (state.newReservationsCount || 0) + 1;
                       }
                       state.lastReservationNotice = notice;
                       addActivity(notice);
-                      if (state.isAuthenticated) {
+                      if (state.isAuthenticated && !state.isPublicShare) {
                         showToast(notice, 'success');
                         if (typeof window.notifyNewReservation === 'function') {
                           window.notifyNewReservation(notice);
@@ -1491,6 +1496,7 @@
       };
       state.isAuthenticated = true;
       state.isPublicShare = false;
+      navHistory.length = 0;
       try {
         sessionStorage.removeItem('colibri_force_login');
         if (window.location.hash === '#login') {
@@ -1547,6 +1553,16 @@
           showToast('Dominio no autorizado en Firebase: sesión local iniciada', 'info');
           return;
         }
+        if (err?.code === 'auth/operation-not-allowed') {
+          applyAuthenticatedUser({
+            uid: 'local-' + Date.now(),
+            name: nameInput || email.split('@')[0],
+            email,
+            photoURL: null
+          });
+          showToast('Firebase Auth deshabilitado: entraste en modo local. Activalo en Firebase Console.', 'info');
+          return;
+        }
         return showToast(msg, 'error');
       } finally {
         if (submitBtn) submitBtn.disabled = false;
@@ -1585,6 +1601,11 @@
           showToast('Dominio no autorizado en Firebase: sesión local iniciada', 'info');
           return;
         }
+        if (err?.code === 'auth/operation-not-allowed') {
+          applyAuthenticatedUser({ uid: 'local-social', name: 'Organizador', email: '', photoURL: null });
+          showToast('Firebase Auth deshabilitado: entraste en modo local. Activalo en Firebase Console.', 'info');
+          return;
+        }
         return showToast(getFriendlyAuthError(err), 'error');
       }
       applyAuthenticatedUser({ uid: 'local-social', name: 'Organizador', email: '', photoURL: null });
@@ -1599,6 +1620,7 @@
       } catch (e) {}
       state.isAuthenticated = false;
       state.isPublicShare = false;
+      navHistory.length = 0;
       try {
         sessionStorage.setItem('colibri_force_login', '1');
         window.history.replaceState({}, '', `${window.location.pathname}#login`);
@@ -1658,6 +1680,18 @@
       const visible = getVisibleRaffles();
       const rf = visible.find(r => r.id === state.selectedRaffleId) || visible[0];
       if (!rf) {
+        const sharedId = new URLSearchParams(window.location.search).get('rifa');
+        if (state.sharedRaffleMissing && sharedId) {
+          return `
+            <div class="card-modern p-8 text-center space-y-3">
+              <div class="text-base font-black text-slate-900">Este sorteo ya no está disponible</div>
+              <p class="text-xs text-slate-500">El enlace <span class="font-mono">${escapeHtml(sharedId)}</span> no se encontró en la nube (pudo haberse eliminado, vencido o reemplazado).</p>
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+                <button type="button" onclick="openOrganizerLogin()" class="btn btn-primary px-4 py-2 text-xs font-extrabold">Soy organizador</button>
+              </div>
+            </div>
+          `;
+        }
         return `<div class="card-modern p-8 text-center text-sm text-slate-500">No hay rifas disponibles para mostrar en la tienda.</div>`;
       }
 
