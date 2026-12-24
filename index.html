@@ -1442,45 +1442,159 @@
 
     async function downloadReservationReceiptPNG(rf, buyerName, numbers, total, timestamp, isCashPaid = false) {
       const canvas = document.createElement('canvas');
-      canvas.width = 720;
-      canvas.height = 520;
+      canvas.width = 1080;
+      canvas.height = 1920;
       const ctx = canvas.getContext('2d');
 
+      const W = canvas.width;
+      const H = canvas.height;
+      const coverH = 760;
+
+      // Fondo general claro
       ctx.fillStyle = '#f1f5f9';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(32, 32, canvas.width - 64, canvas.height - 64);
+      ctx.fillRect(0, 0, W, H);
 
-      ctx.fillStyle = isCashPaid ? '#16a34a' : '#0212b5';
-      ctx.fillRect(32, 32, canvas.width - 64, 92);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 28px Inter, Arial, sans-serif';
-      ctx.fillText('Colibrí de la Suerte', 60, 74);
-      ctx.font = '600 16px Inter, Arial, sans-serif';
-      ctx.fillText(isCashPaid ? 'COMPROBANTE — PAGADO EN EFECTIVO' : 'COMPROBANTE DE RESERVA', 60, 102);
+      // Función auxiliar para dibujar la portada con bordes desenfocados
+      const loadCoverImage = (src) => new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
 
+      const coverImg = await loadCoverImage(rf.coverImage);
+
+      if (coverImg) {
+        // 1) Fondo desenfocado llenando el área superior (a los costados y arriba/abajo)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, coverH);
+        ctx.clip();
+        try {
+          ctx.filter = 'blur(28px) brightness(0.8)';
+        } catch (e) {}
+        const bgScale = Math.max(W / coverImg.width, coverH / coverImg.height) * 1.12;
+        const bgW = coverImg.width * bgScale;
+        const bgH = coverImg.height * bgScale;
+        const bgX = (W - bgW) / 2;
+        const bgY = (coverH - bgH) / 2;
+        ctx.drawImage(coverImg, bgX, bgY, bgW, bgH);
+        ctx.restore();
+
+        // 2) Foto de portada nítida y completa en el centro
+        const fgScale = Math.min((W - 80) / coverImg.width, (coverH - 80) / coverImg.height);
+        const fgW = coverImg.width * fgScale;
+        const fgH = coverImg.height * fgScale;
+        const fgX = (W - fgW) / 2;
+        const fgY = (coverH - fgH) / 2;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.35)';
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 12;
+        ctx.drawImage(coverImg, fgX, fgY, fgW, fgH);
+        ctx.restore();
+      } else {
+        // Respaldo elegante si el sorteo no tiene foto de portada
+        const grad = ctx.createLinearGradient(0, 0, W, coverH);
+        grad.addColorStop(0, isCashPaid ? '#15803d' : '#0212b5');
+        grad.addColorStop(1, isCashPaid ? '#16a34a' : '#1e40af');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, coverH);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.font = '900 58px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Colibrí de la Suerte', W / 2, coverH / 2 - 12);
+        ctx.font = '600 28px Inter, Arial, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.fillText(rf.title || 'Sorteo', W / 2, coverH / 2 + 44);
+        ctx.textAlign = 'left';
+      }
+
+      // Tarjeta inferior con los datos del comprobante
+      const cardX = 56;
+      const cardY = coverH - 48;
+      const cardW = W - 112;
+      const cardH = H - cardY - 64;
+
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.12)';
+      ctx.shadowBlur = 36;
+      ctx.shadowOffsetY = 10;
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, 40);
+      ctx.fill();
+      ctx.restore();
+
+      // Franja de estado superior dentro de la tarjeta
+      const accentColor = isCashPaid ? '#16a34a' : '#0212b5';
+      ctx.save();
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, 136, [40, 40, 0, 0]);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 42px Inter, Arial, sans-serif';
+      ctx.fillText('Colibrí de la Suerte', cardX + 54, cardY + 62);
+      ctx.font = '700 24px Inter, Arial, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillText(isCashPaid ? 'COMPROBANTE — PAGADO EN EFECTIVO' : 'COMPROBANTE DE RESERVA', cardX + 54, cardY + 106);
+
+      // Datos del sorteo y comprador
       const alias = rf.alias || state.user?.alias || 'A confirmar';
       const titular = rf.holderName || state.user?.name || 'Administrador';
       const numsText = numbers.map(n => String(n).padStart(2, '0')).join(', ');
       const dateStr = new Date(timestamp || Date.now()).toLocaleString('es-AR');
 
+      let y = cardY + 214;
+      const padX = cardX + 54;
+      const maxTextW = cardW - 108;
+
+      // Título del sorteo
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 22px Inter, Arial, sans-serif';
+      ctx.fillText('SORTEO', padX, y);
+      y += 46;
       ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 22px Inter, Arial, sans-serif';
-      ctx.fillText(rf.title, 60, 175);
+      ctx.font = '900 38px Inter, Arial, sans-serif';
+      ctx.fillText(rf.title || 'Sorteo', padX, y, maxTextW);
 
-      ctx.font = '18px Inter, Arial, sans-serif';
-      ctx.fillStyle = '#334155';
-      ctx.fillText(`Participante: ${buyerName}`, 60, 222);
-      ctx.fillText(`Números: ${numsText}`, 60, 260);
-      ctx.fillStyle = isCashPaid ? '#16a34a' : '#0212b5';
-      ctx.font = 'bold 22px Inter, Arial, sans-serif';
-      ctx.fillText(`Total: $${Number(total || 0).toLocaleString('es-AR')}`, 60, 304);
+      y += 44;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(padX, y, maxTextW, 3);
+      y += 58;
 
-      ctx.fillStyle = '#334155';
-      ctx.font = '16px Inter, Arial, sans-serif';
-      ctx.fillText(`Alias: ${alias}`, 60, 348);
-      ctx.fillText(`Titular: ${titular}`, 60, 380);
-      ctx.fillText(`Fecha: ${dateStr}`, 60, 412);
+      // Función para dibujar cada fila de dato
+      const drawRow = (label, value, valueColor = '#0f172a', valueSize = 34) => {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 22px Inter, Arial, sans-serif';
+        ctx.fillText(label, padX, y);
+        y += 44;
+        ctx.fillStyle = valueColor;
+        ctx.font = `800 ${valueSize}px Inter, Arial, sans-serif`;
+        ctx.fillText(String(value), padX, y, maxTextW);
+        y += 66;
+      };
+
+      drawRow('PARTICIPANTE', buyerName, '#0f172a', 36);
+      drawRow('NÚMEROS ELEGIDOS', numsText, accentColor, 40);
+      drawRow('TOTAL', `$${Number(total || 0).toLocaleString('es-AR')}`, accentColor, 44);
+      drawRow('ALIAS', alias, '#0f172a', 32);
+      drawRow('TITULAR', titular, '#0f172a', 32);
+      drawRow('FECHA Y HORA', dateStr, '#334155', 30);
+
+      // Pie de página
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 24px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('¡Gracias por participar y mucha suerte!', W / 2, cardY + cardH - 48);
+      ctx.textAlign = 'left';
 
       const safeName = (buyerName || 'comprador').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'comprador';
       const link = document.createElement('a');
