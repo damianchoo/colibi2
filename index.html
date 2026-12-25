@@ -402,12 +402,8 @@
           const sharedId = new URLSearchParams(window.location.search).get('rifa');
           if (!sharedId) return;
           if (typeof state === 'undefined') return;
-          // Si el usuario pidió explícitamente entrar como organizador, no forzar modo público
-          if (window.location.hash === '#login' || sessionStorage.getItem('colibri_force_login') === '1') {
-            state.isPublicShare = false;
-            return;
-          }
           // Siempre abrir el sorteo compartido al entrar por el enlace (?rifa=...), incluso si hay sesión iniciada
+          try { sessionStorage.removeItem('colibri_force_login'); } catch (e) {}
           state.isPublicShare = true;
           state.currentView = 'store';
           state.selectedRaffleId = sharedId;
@@ -1768,12 +1764,19 @@
         state.lastReservationNotice = null;
       }
       state.isAuthenticated = true;
-      state.isPublicShare = false;
+      const hasSharedRaffle = Boolean(new URLSearchParams(window.location.search).get('rifa'));
+      if (hasSharedRaffle) {
+        state.isPublicShare = true;
+        state.currentView = 'store';
+        state.selectedRaffleId = new URLSearchParams(window.location.search).get('rifa');
+      } else {
+        state.isPublicShare = false;
+      }
       navHistory.length = 0;
       try {
         sessionStorage.removeItem('colibri_force_login');
         if (window.location.hash === '#login') {
-          window.history.replaceState({}, '', `${window.location.pathname}#dashboard`);
+          window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}#${hasSharedRaffle ? 'store' : 'dashboard'}`);
         }
       } catch (e) {}
       saveState();
@@ -3023,7 +3026,8 @@
     }
 
     const initialSharedRaffleId = new URLSearchParams(window.location.search).get('rifa');
-    if (initialSharedRaffleId && window.location.hash !== '#login' && sessionStorage.getItem('colibri_force_login') !== '1') {
+    if (initialSharedRaffleId) {
+      try { sessionStorage.removeItem('colibri_force_login'); } catch (e) {}
       state.isPublicShare = true;
       state.currentView = 'store';
       state.selectedRaffleId = initialSharedRaffleId;
