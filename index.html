@@ -282,6 +282,18 @@
     .countdown-urgent {
       animation: urgentRedGlow 1.2s ease-in-out infinite;
     }
+
+    @keyframes colibriHover {
+      0%, 100% { transform: translate(-50%, 0px) rotate(-4deg); }
+      25% { transform: translate(-50%, -6px) rotate(3deg); }
+      50% { transform: translate(-50%, -2px) rotate(-3deg); }
+      75% { transform: translate(-50%, -8px) rotate(4deg); }
+    }
+
+    .colibri-notif-float {
+      animation: colibriHover 1.6s ease-in-out infinite;
+      transform-origin: center center;
+    }
   </style>
 </head>
 <body>
@@ -2891,42 +2903,60 @@
       const adminName = state.user?.name || 'Administrador';
       const adminPhoto = state.user?.photoURL || '';
       const adminInitial = adminName.trim().charAt(0).toUpperCase() || 'A';
-
       return `
-        <div class="flex items-center mb-4">
-          <button type="button" onclick="openProfileModal()" class="flex items-center gap-3 p-1.5 pr-4 rounded-full hover:bg-slate-200/70 active:scale-[0.98] transition cursor-pointer" title="Editar mis datos personales">
+        <div class="mb-3">
+          <button type="button" onclick="openProfileModal()" class="inline-flex items-center gap-3 p-1.5 pr-4 rounded-full hover:bg-slate-100 active:scale-[0.98] transition text-left" title="Editar mis datos personales">
             ${adminPhoto
-              ? `<img src="${escapeHtml(adminPhoto)}" alt="${escapeHtml(adminName)}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-[#c7d2fe] shrink-0" />`
-              : `<span class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#e8ecff] text-[#0212b5] border-2 border-[#c7d2fe] font-black text-lg inline-flex items-center justify-center shrink-0">${adminInitial}</span>`
+              ? `<img src="${adminPhoto}" alt="${escapeHtml(adminName)}" class="w-11 h-11 rounded-full object-cover border-2 border-[#c7d2fe] shrink-0" onerror="this.style.display='none'" />`
+              : `<span class="w-11 h-11 rounded-full bg-[#e8ecff] text-[#0212b5] font-black inline-flex items-center justify-center text-lg border-2 border-[#c7d2fe] shrink-0">${adminInitial}</span>`
             }
-            <h2 class="text-xl sm:text-2xl font-black text-slate-900 truncate">${escapeHtml(adminName)}</h2>
+            <span class="text-xl sm:text-2xl font-black text-slate-900 truncate">${escapeHtml(adminName)}</span>
           </button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-          <button type="button" onclick="navigate('raffles')" class="card-sketch-accent p-5 text-center space-y-1">
-            <div class="flex justify-center">${SVG_ICONS.ticket('w-[72px] h-[72px]')}</div>
-            <div class="text-2xl font-black text-[#0212b5]">${activeRaffles}</div>
-            <div class="text-sm font-extrabold text-slate-900">Rifas Activas</div>
-            <div class="text-xs text-slate-500">Tocar para gestionar</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 pt-4">
+          <button type="button" onclick="navigate('raffles')" class="card-sketch-accent px-4 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-4 text-center">
+            <div class="flex items-center justify-center shrink-0">${SVG_ICONS.ticket('w-24 h-24 sm:w-28 sm:h-28')}</div>
+            <div class="flex-1 flex flex-col items-center justify-center space-y-0.5 min-w-0">
+              <div class="text-3xl sm:text-4xl font-black text-[#0212b5] leading-tight">${activeRaffles}</div>
+              <div class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">Rifas Activas</div>
+              <div class="text-xs sm:text-sm text-slate-500">Tocar para gestionar</div>
+            </div>
           </button>
-          <button type="button" onclick="navigate('buyers')" class="card-sketch-accent p-5 text-center space-y-1 relative">
-            ${state.newReservationsCount ? `<span class="absolute top-3 right-3 min-w-[24px] h-6 px-2 rounded-full bg-red-600 text-white text-xs font-black flex items-center justify-center shadow-sm">${state.newReservationsCount}</span>` : ''}
-            <div class="flex justify-center">${SVG_ICONS.redes('w-[72px] h-[72px]')}</div>
-            <div class="text-2xl font-black text-[#0212b5]">${myBuyers.length}</div>
-            <div class="text-sm font-extrabold text-slate-900">Compradores</div>
-            <div class="text-xs text-slate-500">Tocar para ver pagos</div>
+          <div class="relative">
+            ${state.newReservationsCount ? `
+              <div class="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center">
+                <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-red-600 text-white text-sm sm:text-base font-black flex items-center justify-center shadow-lg border-2 border-white">
+                  ${state.newReservationsCount > 99 ? '99+' : state.newReservationsCount}
+                  <div class="colibri-notif-float absolute -top-11 sm:-top-12 left-1/2 w-14 h-14 sm:w-16 sm:h-16 drop-shadow-md">
+                    ${SVG_ICONS.logo('w-full h-full')}
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+            <button type="button" onclick="navigate('buyers')" class="card-sketch-accent w-full px-4 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-4 text-center">
+              <div class="flex items-center justify-center shrink-0">${SVG_ICONS.redes('w-24 h-24 sm:w-28 sm:h-28')}</div>
+              <div class="flex-1 flex flex-col items-center justify-center space-y-0.5 min-w-0">
+                <div class="text-3xl sm:text-4xl font-black text-[#0212b5] leading-tight">${myBuyers.length}</div>
+                <div class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">Compradores</div>
+                <div class="text-xs sm:text-sm text-slate-500">Tocar para ver pagos</div>
+              </div>
+            </button>
+          </div>
+          <button type="button" onclick="navigate('buyers')" class="card-sketch-accent px-4 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-4 text-center">
+            <div class="flex items-center justify-center shrink-0">${SVG_ICONS.pesos('w-24 h-24 sm:w-28 sm:h-28')}</div>
+            <div class="flex-1 flex flex-col items-center justify-center space-y-0.5 min-w-0">
+              <div class="text-3xl sm:text-4xl font-black text-[#0212b5] leading-tight">$${totalSales.toLocaleString('es-AR')}</div>
+              <div class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">Ventas Totales</div>
+              <div class="text-xs sm:text-sm text-slate-500">Planilla A–Z de pagados</div>
+            </div>
           </button>
-          <button type="button" onclick="navigate('buyers')" class="card-sketch-accent p-5 text-center space-y-1">
-            <div class="flex justify-center">${SVG_ICONS.pesos('w-[72px] h-[72px]')}</div>
-            <div class="text-2xl font-black text-[#0212b5]">$${totalSales.toLocaleString('es-AR')}</div>
-            <div class="text-sm font-extrabold text-slate-900">Ventas Totales</div>
-            <div class="text-xs text-slate-500">Planilla A–Z de pagados</div>
-          </button>
-          <button type="button" onclick="navigate('draw')" class="card-sketch-accent p-5 text-center space-y-1">
-            <div class="flex justify-center">${SVG_ICONS.trophy('w-[72px] h-[72px]')}</div>
-            <div class="text-2xl font-black text-[#0212b5]">${drawsDone}</div>
-            <div class="text-sm font-extrabold text-slate-900">Sorteos</div>
-            <div class="text-xs text-slate-500">Listos para sortear</div>
+          <button type="button" onclick="navigate('draw')" class="card-sketch-accent px-4 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-4 text-center">
+            <div class="flex items-center justify-center shrink-0">${SVG_ICONS.trophy('w-24 h-24 sm:w-28 sm:h-28')}</div>
+            <div class="flex-1 flex flex-col items-center justify-center space-y-0.5 min-w-0">
+              <div class="text-3xl sm:text-4xl font-black text-[#0212b5] leading-tight">${drawsDone}</div>
+              <div class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">Sorteos</div>
+              <div class="text-xs sm:text-sm text-slate-500">Listos para sortear</div>
+            </div>
           </button>
         </div>
         <div class="card-modern p-4">
