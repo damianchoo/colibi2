@@ -303,264 +303,121 @@
   <div id="modal-root"></div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      FacebookAuthProvider,
-      signInWithPopup,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      updateProfile,
-      signInAnonymously,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getDatabase, ref, get, set, update, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    try {
-      const firebaseConfig = {
-        apiKey: "AIzaSyAHSbk-qThopXP2n2pZI7aOyOfALcz9oSM",
-        authDomain: "colibri-3ff31.firebaseapp.com",
-        databaseURL: "https://colibri-3ff31-default-rtdb.firebaseio.com",
-        projectId: "colibri-3ff31",
-        storageBucket: "colibri-3ff31.firebasestorage.app",
-        messagingSenderId: "708377025950",
-        appId: "1:708377025950:web:25163b7e72fb1317e30a8f",
-        measurementId: "G-6HCWR55H5H"
-      };
-      if (firebaseConfig) {
-        const fbApp = initializeApp(firebaseConfig);
-        const fbAuth = getAuth(fbApp);
+const app = initializeApp({
+  apiKey: "AIzaSyAHSbk-qThopXP2n2pZI7aOyOfALcz9oSM",
+  authDomain: "colibri-3ff31.firebaseapp.com",
+  databaseURL: "https://colibri-3ff31-default-rtdb.firebaseio.com",
+  projectId: "colibri-3ff31",
+  appId: "1:708377025950:web:25163b7e72fb1317e30a8f"
+});
+const auth = getAuth(app), db = getDatabase(app);
+window._fbAuth = { auth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signInAnonymously, signOut };
 
-        window._fbAuth = {
-          auth: fbAuth,
-          GoogleAuthProvider,
-          FacebookAuthProvider,
-          signInWithPopup,
-          signInWithEmailAndPassword,
-          createUserWithEmailAndPassword,
-          updateProfile,
-          signInAnonymously,
-          signOut
-        };
+const slots = {};           // raffleId -> { numero: {s, b} }
+let known = null, busy = false;
+const read = async p => (await get(ref(db, p))).val();
+const ensureUser = async () => auth.currentUser || (await signInAnonymously(auth)).user;
+const attempt = async (fn, msg) => {
+  try { await fn(); return true; }
+  catch (e) { console.warn(e); setTimeout(() => showToast(msg, 'error'), 100); return false; }
+};
+const findRaffleId = id => state.buyers.find(b => b.id === id)?.raffleId
+  || Object.keys(slots).find(r => Object.values(slots[r]).some(v => v?.b === id));
 
-        let knownBuyerIds = new Set();
-        let initialBuyersLoaded = false;
-        let lastCloudHash = '';
+window._fbDb = {
+  saveRaffle: r => attempt(async () => {
+    const { accessRequests, ...data } = r;
+    await set(ref(db, 'raffles/' + r.id), JSON.parse(JSON.stringify(data)));
+  }, 'No se pudo guardar la rifa'),
+  deleteRaffle: id => attempt(() => update(ref(db), {
+    ['raffles/' + id]: null, ['numbers/' + id]: null, ['buyers/' + id]: null, ['access/' + id]: null
+  }), 'No se pudo eliminar la rifa'),
+  saveBuyer: b => attempt(async () => {
+    const user = await ensureUser(), rid = b.raffleId;
+    const current = (await read('numbers/' + rid)) || {};
+    const nums = b.numbers.map(Number);
+    if (nums.some(n => current[n] && current[n].b !== b.id)) throw new Error('ocupado');
+    const changes = { [`buyers/${rid}/${b.id}`]: { ...b, uid: b.uid || user.uid } };
+    Object.entries(current).forEach(([n, v]) => { if (v?.b === b.id && !nums.includes(+n)) changes[`numbers/${rid}/${n}`] = null; });
+    nums.forEach(n => changes[`numbers/${rid}/${n}`] = { s: b.status, b: b.id });
+    await update(ref(db), changes);   // atómico: si un número está ocupado, no se guarda nada
+  }, 'No se guardó: revisá si el número sigue libre'),
+  deleteBuyer: id => attempt(async () => {
+    const rid = findRaffleId(id);
+    const changes = { [`buyers/${rid}/${id}`]: null };
+    Object.entries((await read('numbers/' + rid)) || {}).forEach(([n, v]) => { if (v?.b === id) changes[`numbers/${rid}/${n}`] = null; });
+    await update(ref(db), changes);
+  }, 'No se pudo eliminar'),
+  saveAccess: (rid, req) => attempt(async () => {
+    const user = await ensureUser();
+    await set(ref(db, `access/${rid}/${user.uid}`), { ...req, id: user.uid });
+    setMyAccessRequestId(rid, user.uid);
+  }, 'No se pudo enviar la solicitud'),
+  setAccess: (rid, uid, status) => attempt(() => set(ref(db, `access/${rid}/${uid}/status`), status), 'No se pudo actualizar')
+};
 
-        window._fbDb = {
-          saveRaffle: async (raffle) => {
-            if (!raffle?.id) return false;
-            try {
-              const res = await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/raffles/${encodeURIComponent(raffle.id)}.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(raffle)
-              });
-              if (!res.ok) throw new Error('HTTP ' + res.status);
-              return true;
-            } catch (err) {
-              console.warn('Error guardando rifa en Realtime DB:', err);
-              if (typeof showToast === 'function') showToast('Error al publicar la rifa en la nube', 'error');
-              return false;
-            }
-          },
-          getRaffleById: async (raffleId) => {
-            if (!raffleId) return null;
-            try {
-              const res = await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/raffles/${encodeURIComponent(raffleId)}.json`);
-              if (!res.ok) return null;
-              const data = await res.json();
-              return data || null;
-            } catch (err) {
-              console.warn('Error leyendo rifa pública:', err);
-              return null;
-            }
-          },
-          deleteRaffle: async (raffleId) => {
-            if (!raffleId) return;
-            try {
-              await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/raffles/${encodeURIComponent(raffleId)}.json`, { method: 'DELETE' });
-            } catch (err) {
-              console.warn('Error eliminando rifa:', err);
-            }
-          },
-          saveBuyer: async (buyer) => {
-            if (!buyer?.id) return false;
-            try {
-              const res = await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/buyers/${encodeURIComponent(buyer.id)}.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(buyer)
-              });
-              return res.ok;
-            } catch (err) {
-              console.warn('Error guardando reserva/compra:', err);
-              if (typeof showToast === 'function') showToast('Error al guardar la reserva online', 'error');
-              return false;
-            }
-          },
-          deleteBuyer: async (buyerId) => {
-            if (!buyerId) return;
-            try {
-              await fetch(`https://colibri-3ff31-default-rtdb.firebaseio.com/buyers/${encodeURIComponent(buyerId)}.json`, { method: 'DELETE' });
-            } catch (err) {
-              console.warn('Error eliminando comprador:', err);
-            }
-          }
-        };
-
-        async function loadSharedRaffleIfNeeded() {
-          const sharedId = new URLSearchParams(window.location.search).get('rifa');
-          if (!sharedId) return;
-          if (typeof state === 'undefined') return;
-          // Siempre abrir el sorteo compartido al entrar por el enlace (?rifa=...), incluso si hay sesión iniciada
-          try { sessionStorage.removeItem('colibri_force_login'); } catch (e) {}
-          state.isPublicShare = true;
-          state.currentView = 'store';
-          state.selectedRaffleId = sharedId;
-          const rf = await window._fbDb.getRaffleById(sharedId);
-          if (rf) {
-            state.sharedRaffleMissing = false;
-            const exists = state.raffles.findIndex(r => r.id === rf.id);
-            if (exists === -1) state.raffles.push(rf);
-            else state.raffles[exists] = rf;
-            if (typeof saveState === 'function') saveState();
-            if (typeof render === 'function') render();
-          } else {
-            const localMatch = Array.isArray(state.raffles) ? state.raffles.find(r => r.id === sharedId) : null;
-            state.sharedRaffleMissing = !localMatch;
-            if (typeof render === 'function') render();
-          }
-        }
-
-        async function syncFromRealtimeDb() {
-          if (typeof state === 'undefined' || typeof getVisibleRaffles !== 'function') return;
-          try {
-            const [rRes, bRes] = await Promise.all([
-              fetch('https://colibri-3ff31-default-rtdb.firebaseio.com/raffles.json'),
-              fetch('https://colibri-3ff31-default-rtdb.firebaseio.com/buyers.json')
-            ]);
-            let dataChanged = false;
-
-            if (rRes.ok) {
-              const rObj = await rRes.json();
-              const cloudRaffles = rObj ? Object.values(rObj).filter(Boolean) : [];
-              cloudRaffles.sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
-              const rHash = JSON.stringify(cloudRaffles);
-              if (!lastCloudHash.startsWith(rHash + '|')) {
-                dataChanged = true;
-              }
-              state.raffles = cloudRaffles;
-              const urlRaffleId = new URLSearchParams(window.location.search).get('rifa');
-              if (urlRaffleId && cloudRaffles.some(r => r.id === urlRaffleId)) {
-                state.selectedRaffleId = urlRaffleId;
-              } else {
-                const visible = getVisibleRaffles();
-                if (visible.length && !visible.some(r => r.id === state.selectedRaffleId)) {
-                  state.selectedRaffleId = visible[0].id;
-                }
-              }
-            }
-            if (bRes.ok) {
-              const bObj = await bRes.json();
-              const cloudBuyers = bObj ? Object.values(bObj).filter(Boolean) : [];
-              cloudBuyers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-              const bHash = JSON.stringify(cloudBuyers);
-              const nextHash = JSON.stringify(state.raffles) + '|' + bHash;
-
-              if (nextHash !== lastCloudHash) {
-                dataChanged = true;
-                lastCloudHash = nextHash;
-              }
-
-              if (initialBuyersLoaded) {
-                cloudBuyers.forEach(b => {
-                  if (!knownBuyerIds.has(b.id) && b.status === 'reservado') {
-                    const visible = getVisibleRaffles();
-                    const rf = visible.find(r => r.id === b.raffleId);
-                    if (rf) {
-                      const numsText = (b.numbers || []).map(n => String(n).padStart(2, '0')).join(', ');
-                      const notice = `¡Nueva reserva de ${b.name} (${numsText}) en "${rf.title}"!`;
-                      if (state.currentView !== 'buyers' && !state.isPublicShare) {
-                        state.newReservationsCount = (state.newReservationsCount || 0) + 1;
-                      }
-                      state.lastReservationNotice = notice;
-                      addActivity(notice);
-                      if (state.isAuthenticated && !state.isPublicShare) {
-                        showToast(notice, 'success');
-                        if (typeof window.notifyNewReservation === 'function') {
-                          window.notifyNewReservation(notice);
-                        }
-                      }
-                    }
-                  }
-                });
-              }
-
-              knownBuyerIds = new Set(cloudBuyers.map(b => b.id));
-              initialBuyersLoaded = true;
-              state.buyers = cloudBuyers;
-            }
-            state.cloudConnected = true;
-
-            if (dataChanged) {
-              if (typeof saveState === 'function') saveState();
-              const activeTag = document.activeElement?.tagName;
-              const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
-              if (!isTyping && typeof render === 'function') {
-                render();
-              }
-            }
-          } catch (err) {
-            if (typeof state !== 'undefined') state.cloudConnected = false;
-            console.warn('syncFromRealtimeDb:', err);
-          }
-        }
-
-        function startCloudSync() {
-          if (window._cloudSyncStarted) return;
-          if (typeof state === 'undefined' || typeof getVisibleRaffles !== 'function' || typeof render !== 'function') {
-            setTimeout(startCloudSync, 50);
-            return;
-          }
-          window._cloudSyncStarted = true;
-          loadSharedRaffleIfNeeded();
-          syncFromRealtimeDb();
-          setInterval(syncFromRealtimeDb, 4000);
-        }
-
-        startCloudSync();
-
-        onAuthStateChanged(fbAuth, async (user) => {
-          if (!user) {
-            // Si el usuario cerró sesión o pidió login explícito, no forzar sesión anónima
-            if (window.location.hash === '#login' || sessionStorage.getItem('colibri_force_login') === '1') {
-              return;
-            }
-            try {
-              await signInAnonymously(fbAuth);
-            } catch (e) {
-              console.warn('No se pudo iniciar sesión anónima:', e);
-            }
-            return;
-          }
-          startCloudSync();
-          if (!user.isAnonymous && typeof window.applyAuthenticatedUser === 'function') {
-            window.applyAuthenticatedUser({
-              uid: user.uid,
-              name: user.displayName || user.email?.split('@')[0] || 'Usuario',
-              email: user.email || '',
-              photoURL: user.photoURL || null,
-              provider: user.providerData?.[0]?.providerId || 'email'
-            });
-          }
-        });
+async function sync() {
+  if (busy) return;
+  busy = true;
+  try {
+    const user = auth.currentUser;
+    const sharedId = new URLSearchParams(location.search).get('rifa');
+    const owner = user && !user.isAnonymous && !state.isPublicShare;
+    let raffles = [], buyers = [];
+    if (owner) {
+      const own = (await get(query(ref(db, 'raffles'), orderByChild('ownerId'), equalTo(user.uid)))).val();
+      raffles = Object.values(own || {}).sort((a, b) => b.createdAt - a.createdAt);
+      for (const r of raffles) {
+        slots[r.id] = (await read('numbers/' + r.id)) || {};
+        buyers.push(...Object.values((await read('buyers/' + r.id)) || {}));
+        r.accessRequests = Object.values((await read('access/' + r.id)) || {});
       }
-    } catch (err) {
-      console.warn('Auth real en espera de configuración de Firebase:', err);
+    } else if (sharedId && /^[\w-]+$/.test(sharedId)) {
+      const r = await read('raffles/' + sharedId);
+      state.sharedRaffleMissing = !r;
+      if (r) {
+        raffles = [r];
+        slots[r.id] = (await read('numbers/' + r.id)) || {};
+        buyers = Object.entries(slots[r.id]).filter(([, v]) => v).map(([n, v]) => ({ id: v.b, raffleId: r.id, numbers: [+n], status: v.s }));
+        const mine = user && await read(`access/${r.id}/${user.uid}`);
+        r.accessRequests = mine ? [mine] : [];
+      }
     }
-  </script>
+    const hash = JSON.stringify([raffles, buyers]);
+    const changed = hash !== window._lastHash;
+    window._lastHash = hash;
+    state.raffles = raffles;
+    state.buyers = buyers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    sanitize(state);
+    if (owner) {
+      if (known) state.buyers.filter(b => !known.has(b.id) && b.status === 'reservado').forEach(b => {
+        const notice = `¡Nueva reserva de ${b.name}!`;
+        state.newReservationsCount = (state.newReservationsCount || 0) + 1;
+        addActivity(notice); showToast(notice, 'success'); notifyNewReservation(notice);
+      });
+      known = new Set(state.buyers.map(b => b.id));
+    } else known = null;
+    if (changed) { saveState(); render(); }
+  } catch (e) { console.warn('sync:', e); }
+  finally { busy = false; }
+}
+
+onAuthStateChanged(auth, user => {
+  if (!user || user.isAnonymous) {
+    state.isAuthenticated = false;
+    if (!user && sessionStorage.getItem('colibri_force_login') !== '1') signInAnonymously(auth).catch(console.warn);
+    render();
+  } else applyAuthenticatedUser({ uid: user.uid, name: user.displayName || user.email?.split('@')[0], email: user.email || '', photoURL: user.photoURL });
+  window._lastHash = '';
+  sync();
+});
+setInterval(sync, 4000);
+</script>
+
 
   <script>
     // =========================================================================
@@ -646,6 +503,22 @@
       buyers: [],
       activities: []
     };
+
+    // Neutraliza caracteres que permiten inyectar código (modifica el objeto en el lugar)
+    const SAFE_URL = /^(https:\/\/[^\s"'<>`\\]+|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+)$/;
+    const CHARS = { '<': '‹', '>': '›', '"': '”', "'": '’', '`': '’', '&': '＆', '\\': '/' };
+    function sanitize(o) {
+      for (const k in o) {
+        const v = o[k];
+        if (v && typeof v === 'object') sanitize(v);
+        else if (typeof v === 'string') {
+          if (k === 'coverImage' || k === 'photoURL') o[k] = SAFE_URL.test(v) ? v : '';
+          else if (k === 'coverPosition') o[k] = /^[\d.]+% [\d.]+%$/.test(v) ? v : '50% 50%';
+          else o[k] = v.replace(/[<>"'`&\\]/g, c => CHARS[c]);
+        }
+      }
+      return o;
+    }
 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     try {
@@ -1365,7 +1238,7 @@
               class="input-modern flex-1 min-w-[200px] py-2 text-xs"
               placeholder="Buscar por nombre o teléfono..."
               value="${(state.buyerSearch || '').replace(/"/g, '&quot;')}"
-              oninput="state.buyerSearch=this.value; render();"
+              id="buyer-search" oninput="state.buyerSearch=this.value; render();"
             />
             <div class="flex items-center gap-1.5">
               ${['todos', 'pagado', 'reservado'].map(f => `
@@ -1470,6 +1343,7 @@
     }
 
     async function deleteBuyer(buyerId) {
+      if (!confirm('¿Eliminar esta reserva?')) return;
       const b = state.buyers.find(x => x.id === buyerId);
       state.buyers = state.buyers.filter(x => x.id !== buyerId);
       if (window._fbDb?.deleteBuyer) await window._fbDb.deleteBuyer(buyerId);
@@ -1672,6 +1546,7 @@
     }
 
     async function deleteRaffle(raffleId) {
+      if (!confirm('¿Eliminar la rifa y todos sus compradores?')) return;
       if (!raffleId) return;
       state.raffles = state.raffles.filter(r => r.id !== raffleId);
       state.buyers = state.buyers.filter(b => b.raffleId !== raffleId);
@@ -1834,39 +1709,11 @@
         }
       } catch (err) {
         console.warn('Auth email:', err);
-        const msg = getFriendlyAuthError(err);
-        if (err?.code === 'auth/unauthorized-domain') {
-          applyAuthenticatedUser({
-            uid: 'local-' + Date.now(),
-            name: nameInput || email.split('@')[0],
-            email,
-            photoURL: null
-          });
-          showToast('Dominio no autorizado en Firebase: sesión local iniciada', 'info');
-          return;
-        }
-        if (err?.code === 'auth/operation-not-allowed') {
-          applyAuthenticatedUser({
-            uid: 'local-' + Date.now(),
-            name: nameInput || email.split('@')[0],
-            email,
-            photoURL: null
-          });
-          showToast('Firebase Auth deshabilitado: entraste en modo local. Activalo en Firebase Console.', 'info');
-          return;
-        }
-        return showToast(msg, 'error');
+        return showToast(getFriendlyAuthError(err), 'error');
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
-
-      applyAuthenticatedUser({
-        uid: 'local-' + Date.now(),
-        name: nameInput || email.split('@')[0],
-        email,
-        photoURL: null
-      });
-      showToast('Sesión iniciada', 'success');
+      showToast('Sin conexión con el servidor de acceso', 'error');
     }
 
     async function handleSocialAuth(providerName) {
@@ -1888,19 +1735,8 @@
         }
       } catch (err) {
         console.warn('Social auth:', err);
-        if (err?.code === 'auth/unauthorized-domain') {
-          applyAuthenticatedUser({ uid: 'local-social', name: 'Organizador', email: '', photoURL: null });
-          showToast('Dominio no autorizado en Firebase: sesión local iniciada', 'info');
-          return;
-        }
-        if (err?.code === 'auth/operation-not-allowed') {
-          applyAuthenticatedUser({ uid: 'local-social', name: 'Organizador', email: '', photoURL: null });
-          showToast('Firebase Auth deshabilitado: entraste en modo local. Activalo en Firebase Console.', 'info');
-          return;
-        }
-        return showToast(getFriendlyAuthError(err), 'error');
+        showToast(getFriendlyAuthError(err), 'error');
       }
-      applyAuthenticatedUser({ uid: 'local-social', name: 'Organizador', email: '', photoURL: null });
     }
 
     async function logout() {
@@ -1963,11 +1799,12 @@
         createdAt: Date.now()
       };
 
+      if (numbers.length > 10) return showToast('Máximo 10 números por reserva', 'error');
+      if (!(await window._fbDb?.saveBuyer(newBuyer))) return;
       state.buyers.unshift(newBuyer);
       state.storeSelectedNumbers = [];
       addActivity(`Nueva reserva: ${name} (${numbers.map(n => String(n).padStart(2, '0')).join(', ')})`);
       saveState();
-      if (window._fbDb?.saveBuyer) await window._fbDb.saveBuyer(newBuyer);
 
       const aliasToCopy = rf.alias || (state.user && state.user.alias) || '';
       if (aliasToCopy) copyTextValue(aliasToCopy, `Reserva creada. Alias "${aliasToCopy}" copiado`);
@@ -2003,7 +1840,7 @@
       rf.accessRequests.unshift(req);
       setMyAccessRequestId(raffleId, reqId);
       saveState();
-      if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(rf);
+      if (!(await window._fbDb?.saveAccess(raffleId, req))) return;
       showToast('Solicitud enviada. Esperando aprobación del administrador.', 'success');
       render();
     }
@@ -2016,7 +1853,7 @@
       target.status = nextStatus;
       addActivity(`Acceso ${nextStatus} para ${target.name} en "${rf.title}"`);
       saveState();
-      if (window._fbDb?.saveRaffle) await window._fbDb.saveRaffle(rf);
+      if (!(await window._fbDb?.setAccess(raffleId, reqId, nextStatus))) return;
       showToast(nextStatus === 'aprobado' ? 'Participante aprobado' : 'Solicitud rechazada', nextStatus === 'aprobado' ? 'success' : 'info');
       render();
     }
@@ -2291,7 +2128,7 @@
       let ticks = 0;
       const totalTicks = 22;
       const interval = setInterval(async () => {
-        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const pick = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
         drawState.spinningNumber = pick.number;
         render();
         ticks++;
@@ -2327,6 +2164,7 @@
     }
 
     async function resetDrawWinners(raffleId) {
+      if (!confirm('¿Borrar los ganadores y reiniciar el sorteo?')) return;
       const rf = state.raffles.find(r => r.id === raffleId);
       if (!rf) return;
       rf.winners = [];
@@ -2975,7 +2813,21 @@
       `;
     }
 
+    // Redibuja sin borrar lo que la persona está escribiendo
     function render() {
+      const focused = document.activeElement?.id;
+      const typed = [...document.querySelectorAll('#app input[id], #app textarea[id]')].map(el => [el.id, el.value, el.selectionStart]);
+      sanitize(state);
+      renderNow();
+      for (const [id, value, pos] of typed) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        el.value = value;
+        if (id === focused) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} }
+      }
+    }
+
+    function renderNow() {
       const app = document.getElementById('app');
       if (!app) return;
 
