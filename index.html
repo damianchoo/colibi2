@@ -582,7 +582,9 @@
       cuadro: './cuadro.svg',
       envivo1: './envivo1.svg',
       envivo2: './envivo2.svg',
-      compartir: './compartir.svg'
+      compartir: './compartir.svg',
+      donar: './donar.svg',
+      estadistica: './estadística.svg'
     };
 
     const SVG_FALLBACKS = {
@@ -613,7 +615,9 @@
       cerrar: (cls = 'w-5 h-5') => imgIcon('cerrar', cls, 'Cerrar'),
       circulo: (cls = 'w-full h-full') => imgIcon('circulo', cls, ''),
       cuadro: (cls = 'w-6 h-6') => imgIcon('cuadro', cls, ''),
-      compartir: (cls = 'w-5 h-5') => imgIcon('compartir', cls, 'Compartir')
+      compartir: (cls = 'w-5 h-5') => imgIcon('compartir', cls, 'Compartir'),
+      donar: (cls = 'w-5 h-5') => imgIcon('donar', cls, 'Donaciones'),
+      estadistica: (cls = 'w-5 h-5') => imgIcon('estadistica', cls, 'Estadística')
     };
 
     // =========================================================================
@@ -2918,8 +2922,14 @@
             <div class="flex items-center justify-center shrink-0">${SVG_ICONS.ticket('w-12 h-12 sm:w-28 sm:h-28')}</div>
             <div class="flex-1 flex flex-col items-center justify-center space-y-0.5 min-w-0">
               <div class="text-2xl sm:text-4xl font-black text-[#0212b5] leading-tight">${activeRaffles}</div>
-              <div class="text-xs sm:text-lg font-extrabold text-slate-900 leading-tight">Rifas Activas</div>
-              <div class="text-[10px] sm:text-sm text-slate-500 leading-tight">Tocar para gestionar</div>
+              <div class="text-xs sm:text-xl font-bold text-[#0212b5] leading-tight">Mis sorteos</div>
+            </div>
+          </button>
+          <button type="button" onclick="navigate('buyers')" class="card-sketch-accent px-2 py-2.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-1.5 sm:gap-4 text-center">
+            <div class="flex items-center justify-center shrink-0">${SVG_ICONS.pesos('w-12 h-12 sm:w-28 sm:h-28')}</div>
+            <div class="flex-1 flex flex-col items-center justify-center space-y-0.5 min-w-0">
+              <div class="text-2xl sm:text-4xl font-black text-[#0212b5] leading-tight">$${totalSales.toLocaleString('es-AR')}</div>
+              <div class="text-xs sm:text-xl font-bold text-[#0212b5] leading-tight">venta</div>
             </div>
           </button>
           <div class="relative">
@@ -2933,29 +2943,19 @@
                 </div>
               </div>
             ` : ''}
-            <button type="button" onclick="navigate('buyers')" class="card-sketch-accent w-full px-2 py-2.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-1.5 sm:gap-4 text-center">
+            <button type="button" onclick="navigate('store')" class="card-sketch-accent w-full px-2 py-2.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-1.5 sm:gap-4 text-center">
               <div class="flex items-center justify-center shrink-0">${SVG_ICONS.redes('w-12 h-12 sm:w-28 sm:h-28')}</div>
               <div class="flex-1 flex flex-col items-center justify-center space-y-0.5 min-w-0">
                 <div class="text-2xl sm:text-4xl font-black text-[#0212b5] leading-tight">${myBuyers.length}</div>
-                <div class="text-xs sm:text-lg font-extrabold text-slate-900 leading-tight">Compradores</div>
-                <div class="text-[10px] sm:text-sm text-slate-500 leading-tight">Tocar para ver pagos</div>
+                <div class="text-xs sm:text-xl font-bold text-[#0212b5] leading-tight">Sorte público</div>
               </div>
             </button>
           </div>
-          <button type="button" onclick="navigate('buyers')" class="card-sketch-accent px-2 py-2.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-1.5 sm:gap-4 text-center">
-            <div class="flex items-center justify-center shrink-0">${SVG_ICONS.pesos('w-12 h-12 sm:w-28 sm:h-28')}</div>
-            <div class="flex-1 flex flex-col items-center justify-center space-y-0.5 min-w-0">
-              <div class="text-2xl sm:text-4xl font-black text-[#0212b5] leading-tight">$${totalSales.toLocaleString('es-AR')}</div>
-              <div class="text-xs sm:text-lg font-extrabold text-slate-900 leading-tight">Ventas Totales</div>
-              <div class="text-[10px] sm:text-sm text-slate-500 leading-tight">Planilla A–Z de pagados</div>
-            </div>
-          </button>
           <button type="button" onclick="navigate('draw')" class="card-sketch-accent px-2 py-2.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-1.5 sm:gap-4 text-center">
-            <div class="flex items-center justify-center shrink-0">${SVG_ICONS.trophy('w-12 h-12 sm:w-28 sm:h-28')}</div>
+            <div class="flex items-center justify-center shrink-0">${SVG_ICONS.dado('w-12 h-12 sm:w-28 sm:h-28')}</div>
             <div class="flex-1 flex flex-col items-center justify-center space-y-0.5 min-w-0">
               <div class="text-2xl sm:text-4xl font-black text-[#0212b5] leading-tight">${drawsDone}</div>
-              <div class="text-xs sm:text-lg font-extrabold text-slate-900 leading-tight">Sorteos</div>
-              <div class="text-[10px] sm:text-sm text-slate-500 leading-tight">Listos para sortear</div>
+              <div class="text-xs sm:text-xl font-bold text-[#0212b5] leading-tight">Sorteo</div>
             </div>
           </button>
         </div>
@@ -3012,19 +3012,25 @@
       }
 
       let content = '';
-      if (state.currentView === 'dashboard') content = renderDashboardView();
-      else if (state.currentView === 'raffles') content = renderRafflesView();
+      if (state.currentView === 'raffles') content = renderRafflesView();
       else if (state.currentView === 'buyers') content = renderBuyersView();
       else if (state.currentView === 'store') content = renderStoreView();
       else if (state.currentView === 'draw') content = renderDrawView();
       else content = renderDashboardView();
 
+      const navAdminName = state.user?.name || 'Administrador';
+      const navAdminPhoto = state.user?.photoURL || '';
+      const navAdminInitial = navAdminName.trim().charAt(0).toUpperCase() || 'A';
+      const navProfileIcon = navAdminPhoto
+        ? `<img src="${navAdminPhoto}" alt="${escapeHtml(navAdminName)}" class="w-6 h-6 rounded-full object-cover border border-[#c7d2fe]" onerror="this.style.display='none'" />`
+        : `<span class="w-6 h-6 rounded-full bg-[#e8ecff] text-[#0212b5] font-black inline-flex items-center justify-center text-[11px] border border-[#c7d2fe]">${navAdminInitial}</span>`;
+
       const navItems = [
-        { id: 'dashboard', label: 'Inicio', icon: SVG_ICONS.logo('w-5 h-5') },
-        { id: 'raffles', label: 'Rifas', icon: SVG_ICONS.ticket('w-5 h-5') },
-        { id: 'buyers', label: 'Pagos', icon: SVG_ICONS.redes('w-5 h-5'), badge: state.newReservationsCount || 0 },
-        { id: 'store', label: 'Mis Sorteos', icon: SVG_ICONS.pesos('w-5 h-5') },
-        { id: 'draw', label: 'Sorteo', icon: SVG_ICONS.dado('w-5 h-5') }
+        { id: 'perfil', label: 'perfil', icon: navProfileIcon, action: 'openProfileModal()' },
+        { id: 'buyers', label: 'estadistica', icon: SVG_ICONS.estadistica('w-6 h-6'), action: "navigate('buyers')", badge: state.newReservationsCount || 0 },
+        { id: 'dashboard', label: 'Inicio', icon: SVG_ICONS.logo('w-6 h-6'), action: "navigate('dashboard')" },
+        { id: 'donaciones', label: 'donaciones', icon: SVG_ICONS.donar('w-6 h-6'), action: "showToast('Sección de donaciones próximamente', 'info')" },
+        { id: 'ajustes', label: 'ajustes', icon: SVG_ICONS.ajustes('w-6 h-6'), action: 'openProfileModal()' }
       ];
 
       app.innerHTML = `
@@ -3058,7 +3064,7 @@
               ${navItems.map(it => {
                 const active = state.currentView === it.id;
                 return `
-                  <button type="button" onclick="navigate('${it.id}')" class="relative flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl transition ${active ? 'text-[#0212b5] font-black' : 'text-slate-500 font-semibold'}">
+                  <button type="button" onclick="${it.action}" class="relative flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl transition ${active ? 'text-[#0212b5] font-black' : 'text-slate-700 font-semibold'}">
                     ${it.icon}
                     <span class="text-[10px] sm:text-xs leading-none">${it.label}</span>
                     ${it.badge ? `<span class="absolute top-0.5 right-3 sm:right-6 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center">${it.badge}</span>` : ''}
@@ -3083,6 +3089,8 @@
       state.currentView = 'store';
       state.selectedRaffleId = initialSharedRaffleId;
     }
+
+    render();
   </script>
 </body>
 </html>
