@@ -2772,9 +2772,18 @@
       }
     }
 
-    function closeModal() {
-      const root = document.getElementById('modal-root');
-      if (root) root.innerHTML = '';
+    function goToDashboardFromHeader() {
+      if (state.isPublicShare) {
+        state.isPublicShare = false;
+        try {
+          window.history.replaceState({}, '', `${window.location.pathname}#dashboard`);
+        } catch (e) {}
+      }
+      if (state.isAuthenticated) {
+        navigate('dashboard');
+      } else {
+        openOrganizerLogin();
+      }
     }
 
     function selectRaffle(raffleId) {
@@ -2875,9 +2884,18 @@
           return acc + (Array.isArray(b.numbers) ? b.numbers.length : 0) * (Number(rf?.price) || 0);
         }, 0);
       const drawsDone = visible.filter(r => r.status === 'sorteada' || (r.winners && r.winners.length)).length;
+      const adminName = state.user?.name || 'Administrador';
+      const adminPhoto = state.user?.photoURL || '';
+      const adminInitial = adminName.trim().charAt(0).toUpperCase() || 'A';
 
       return `
-        <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-4">Panel Principal</h2>
+        <div class="flex items-center gap-3 mb-4">
+          ${adminPhoto
+            ? `<img src="${escapeHtml(adminPhoto)}" alt="${escapeHtml(adminName)}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-[#c7d2fe] shrink-0" />`
+            : `<span class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#e8ecff] text-[#0212b5] border-2 border-[#c7d2fe] font-black text-lg inline-flex items-center justify-center shrink-0">${adminInitial}</span>`
+          }
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 truncate">${escapeHtml(adminName)}</h2>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
           <button type="button" onclick="navigate('raffles')" class="card-sketch-accent p-5 text-center space-y-1">
             <div class="flex justify-center">${SVG_ICONS.ticket('w-[72px] h-[72px]')}</div>
@@ -2933,7 +2951,7 @@
           <div class="min-h-screen bg-[#f8fafc] pb-12">
             <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
               <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-                <button type="button" onclick="navigate('store')" class="flex items-center justify-center" title="Inicio">
+                <button type="button" onclick="goToDashboardFromHeader()" class="flex items-center justify-center" title="Ir al Panel Principal">
                   ${SVG_ICONS.logo('w-12 h-12 sm:w-14 sm:h-14')}
                 </button>
                 <div class="flex items-center gap-2 max-w-[75%]">
@@ -2981,12 +2999,12 @@
           <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 overflow-visible">
             <div class="max-w-4xl mx-auto px-4 h-16 grid grid-cols-3 items-center gap-2 relative">
               <div class="flex items-center justify-start">
-                <button type="button" onclick="navigate('dashboard')" class="flex items-center justify-center relative z-50 -mb-5 sm:-mb-6 hover:scale-105 transition-transform" title="Ir al panel general">
+                <button type="button" onclick="goToDashboardFromHeader()" class="flex items-center justify-center relative z-50 -mb-5 sm:-mb-6 hover:scale-105 transition-transform" title="Ir al Panel Principal">
                   ${SVG_ICONS.logo('w-20 h-20 sm:w-24 sm:h-24 drop-shadow-sm')}
                 </button>
               </div>
               <div class="flex items-center justify-center">
-                <button type="button" onclick="openProfileModal()" class="btn btn-soft px-4 py-1.5 text-xs font-extrabold whitespace-nowrap">
+                <button type="button" onclick="goToDashboardFromHeader()" class="btn btn-soft px-4 py-1.5 text-xs font-extrabold whitespace-nowrap" title="Ir al Panel Principal">
                   Mi Perfil
                 </button>
               </div>
