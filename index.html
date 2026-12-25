@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Colibrí de la Suerte — Plataforma de Sorteos</title>
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="shortcut icon" type="image/png" href="./icon-192.png" />
+  <link rel="icon" type="image/jpeg" href="./colibri_isotipo.jpg" />
+  <link rel="shortcut icon" type="image/jpeg" href="./colibri_isotipo.jpg" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0212b5" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./colibri_isotipo.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -555,8 +555,8 @@
     // 1. RECURSOS GRÁFICOS ORIGINALES (SVG)
     // =========================================================================
     const SVG_ASSETS = {
-      logo: './logocolibri(1).svg',
-      logoAlt: './logocolibri.svg',
+      logo: './colibri_isotipo.jpg',
+      logoAlt: './colibri_isotipo.jpg',
       ticket: './ticket.svg',
       pesos: './pesos.svg',
       trophy: './copa.svg',
@@ -723,8 +723,8 @@
         try {
           new Notification('¡Nueva reserva en Colibrí!', {
             body: notice,
-            icon: './icon-192.png',
-            badge: './icon-192.png',
+            icon: './colibri_isotipo.jpg',
+            badge: './colibri_isotipo.jpg',
             tag: 'colibri-nueva-reserva'
           });
         } catch (e) {}
@@ -2648,6 +2648,11 @@
       }, 3200);
     }
 
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      if (root) root.innerHTML = '';
+    }
+
     function addActivity(text) {
       if (!Array.isArray(state.activities)) state.activities = [];
       state.activities.unshift({ text, at: Date.now(), ownerId: getCurrentOwnerId() });
@@ -2945,7 +2950,7 @@
 
       if (state.isPublicShare) {
         const publicRaffle = getVisibleRaffles().find(r => r.id === state.selectedRaffleId) || getVisibleRaffles()[0];
-        const orgName = publicRaffle?.holderName || state.user?.name || 'Administrador';
+        const orgName = (publicRaffle?.holderName && publicRaffle.holderName.trim()) || publicRaffle?.alias || 'Organizador';
         const orgInitial = orgName.trim().charAt(0).toUpperCase();
         app.innerHTML = `
           <div class="min-h-screen bg-[#f8fafc] pb-12">
@@ -2958,9 +2963,6 @@
                   <button type="button" onclick="openOrganizerProfileModal('${publicRaffle ? publicRaffle.id : ''}')" class="btn btn-soft pl-1.5 pr-3 py-1 rounded-full text-xs font-extrabold truncate" title="Ver perfil del administrador">
                     <span class="w-7 h-7 rounded-full bg-[#0212b5] text-white font-black inline-flex items-center justify-center text-xs shrink-0">${orgInitial}</span>
                     <span class="truncate">${orgName}</span>
-                  </button>
-                  <button type="button" onclick="openOrganizerLogin()" class="btn btn-outline px-2.5 py-1.5 rounded-full text-[11px] font-bold shrink-0" title="Acceso para organizadores">
-                    Soy organizador
                   </button>
                 </div>
               </div>
