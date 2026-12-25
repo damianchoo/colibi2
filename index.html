@@ -556,7 +556,7 @@
     // =========================================================================
     const SVG_ASSETS = {
       logo: './colibri_isotipo.jpg',
-      logoAlt: './colibri_isotipo.jpg',
+      logoAlt: './logo.svg',
       ticket: './ticket.svg',
       pesos: './pesos.svg',
       trophy: './copa.svg',
@@ -2894,12 +2894,14 @@
       const adminInitial = adminName.trim().charAt(0).toUpperCase() || 'A';
 
       return `
-        <div class="flex items-center gap-3 mb-4">
-          ${adminPhoto
-            ? `<img src="${escapeHtml(adminPhoto)}" alt="${escapeHtml(adminName)}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-[#c7d2fe] shrink-0" />`
-            : `<span class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#e8ecff] text-[#0212b5] border-2 border-[#c7d2fe] font-black text-lg inline-flex items-center justify-center shrink-0">${adminInitial}</span>`
-          }
-          <h2 class="text-xl sm:text-2xl font-black text-slate-900 truncate">${escapeHtml(adminName)}</h2>
+        <div class="flex items-center mb-4">
+          <button type="button" onclick="openProfileModal()" class="flex items-center gap-3 p-1.5 pr-4 rounded-full hover:bg-slate-200/70 active:scale-[0.98] transition cursor-pointer" title="Editar mis datos personales">
+            ${adminPhoto
+              ? `<img src="${escapeHtml(adminPhoto)}" alt="${escapeHtml(adminName)}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-[#c7d2fe] shrink-0" />`
+              : `<span class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#e8ecff] text-[#0212b5] border-2 border-[#c7d2fe] font-black text-lg inline-flex items-center justify-center shrink-0">${adminInitial}</span>`
+            }
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 truncate">${escapeHtml(adminName)}</h2>
+          </button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
           <button type="button" onclick="navigate('raffles')" class="card-sketch-accent p-5 text-center space-y-1">
