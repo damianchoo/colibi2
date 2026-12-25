@@ -2813,12 +2813,11 @@
     function renderAuthView() {
       const isRegister = state.authTab === 'register';
       return `
-        <div class="min-h-screen bg-[#f8fafc] flex items-center justify-center p-4">
+        <div class="min-h-screen bg-[#f8fafc] flex flex-col items-center justify-center p-4 gap-4">
+          <div class="flex justify-center">
+            ${SVG_ICONS.logo('w-48 h-48 sm:w-56 sm:h-56 drop-shadow-sm')}
+          </div>
           <div class="card-modern w-full max-w-md p-6 bg-white space-y-5">
-            <div class="flex flex-col items-center text-center gap-2">
-              ${SVG_ICONS.logo('w-16 h-16')}
-            </div>
-
             <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
               <button
                 type="button"
